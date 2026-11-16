@@ -14,7 +14,7 @@ export function CategoryIntroduction({ text, more }: { text: string; more?: stri
   return <div className="mt-3 max-w-4xl">
     <p className="text-sm leading-6 text-muted-foreground"><CopyText text={text} /></p>
     {more && <><p id="category-introduction-more" hidden={!expanded} className="mt-2 text-sm leading-6 text-muted-foreground"><CopyText text={more} /></p>
-    <Button variant="link" className="mt-1 h-auto p-0" aria-expanded={expanded} aria-controls="category-introduction-more" onClick={() => setExpanded(v => !v)}>{expanded ? 'Ler menos' : 'Ler mais'}</Button></>}
+    <Button variant="link" className="mt-1 h-auto p-0 max-md:min-h-11" aria-expanded={expanded} aria-controls="category-introduction-more" onClick={() => setExpanded(v => !v)}>{expanded ? 'Ler menos' : 'Ler mais'}</Button></>}
   </div>;
 }
 export function CategoryEditorial({ name, copy, guides }: { name: string; copy?: CategoryCopy | null | undefined; guides: BlogArticle[] }) {

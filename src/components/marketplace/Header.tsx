@@ -18,21 +18,60 @@ export function Header({
   const navigate = useNavigate();
   useEffect(()=>setTerm(initialTerm),[initialTerm]);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [searchHidden, setSearchHidden] = useState(false);
+  const searchHiddenRef = useRef(false);
   const headerRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Mobile only: the search row slides away while scrolling down and returns on scroll up.
+  // The header keeps its layout height (it is translated, not resized) so content never jumps.
+  const updateHeight = () => {
+    const header = headerRef.current;
+    const form = formRef.current;
+    if (!header) return;
+    const gap = form?.parentElement ? parseFloat(getComputedStyle(form.parentElement).rowGap) || 0 : 0;
+    const collapse = form ? form.offsetHeight + gap : 0;
+    header.style.setProperty("--search-collapse", `${collapse}px`);
+    const visible = header.offsetHeight - (searchHiddenRef.current ? collapse : 0);
+    document.documentElement.style.setProperty("--header-height", `${visible}px`);
+  };
 
   useEffect(() => {
-    const updateHeaderShadow = () => setIsScrolled(window.scrollY > 8);
-    updateHeaderShadow();
-    window.addEventListener("scroll", updateHeaderShadow, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeaderShadow);
+    const mobile = window.matchMedia("(max-width: 767.98px)");
+    let lastY = window.scrollY;
+    const apply = (next: boolean) => {
+      if (searchHiddenRef.current === next) return;
+      searchHiddenRef.current = next;
+      setSearchHidden(next);
+      updateHeight();
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 8);
+      const header = headerRef.current;
+      const searchFocused = !!formRef.current?.contains(document.activeElement);
+      if (!mobile.matches || !header || y <= header.offsetHeight || searchFocused) {
+        lastY = y;
+        apply(false);
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < 8) return;
+      lastY = y;
+      apply(delta > 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mobile.addEventListener("change", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mobile.removeEventListener("change", onScroll);
+    };
   }, []);
 
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const updateHeight = () => {
-      document.documentElement.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
-    };
     updateHeight();
     const observer = new ResizeObserver(updateHeight);
     observer.observe(header);
@@ -46,16 +85,22 @@ export function Header({
     <header
       ref={headerRef}
       data-scrolled={isScrolled}
+      data-search-hidden={searchHidden}
       className={cn(
-        "sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md transition-shadow duration-200",
+        "group sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md transition-shadow duration-200 max-md:transition-[box-shadow,transform] max-md:data-[search-hidden=true]:-translate-y-(--search-collapse)",
         isScrolled && "shadow-card",
       )}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:flex md:gap-8 lg:px-8">
-        <BrandLogo />
+        <div className="flex max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse) md:contents">
+          <BrandLogo />
+        </div>
 
         <form
-          className="col-span-2 row-start-2 flex min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-transparent bg-muted p-1 pl-3.5 transition-colors focus-within:border-primary/30 focus-within:bg-card md:mx-auto md:max-w-2xl"
+          ref={formRef}
+          inert={searchHidden}
+          aria-hidden={searchHidden || undefined}
+          className="col-span-2 row-start-2 flex min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-transparent bg-muted p-1 pl-3.5 transition-colors focus-within:border-primary/30 focus-within:bg-card max-md:transition-[border-color,background-color,opacity] max-md:duration-200 max-md:group-data-[search-hidden=true]:pointer-events-none max-md:group-data-[search-hidden=true]:opacity-0 md:mx-auto md:max-w-2xl"
           onSubmit={(event) => {
             event.preventDefault();
             if (term.trim()) {
@@ -77,7 +122,7 @@ export function Header({
             Buscar
           </Button>
         </form>
-        <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center">
+        <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse)">
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/ofertas"><Tags className="size-4" aria-hidden="true"/>Ofertas</Link></Button>
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm">
             <Link to="/cupons"><Ticket className="size-4" aria-hidden="true" />Cupons</Link>

@@ -415,6 +415,18 @@
   }
 }
 
+/* Mobile breadcrumb touch targets: every breadcrumb nav uses one of these labels. */
+@media (max-width: 767.98px) {
+  nav:is([aria-label="Você está em"], [aria-label="Trilha de navegação"]) {
+    align-items: center;
+  }
+  nav:is([aria-label="Você está em"], [aria-label="Trilha de navegação"]) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

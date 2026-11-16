@@ -4,7 +4,7 @@ import { BrandLogo } from "./BrandLogo";
 import { Button } from '@/components/ui/button';
 import { openCookiePreferences } from '@/lib/cookie-consent';
 
-const linkClass = "text-sm text-footer-muted transition-colors hover:text-footer-accent";
+const linkClass = "max-md:inline-flex max-md:min-h-11 max-md:items-center text-sm text-footer-muted transition-colors hover:text-footer-accent";
 
 export function SiteFooter() {
   return (
@@ -24,7 +24,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="mb-4 text-sm font-bold text-footer-foreground">Sobre</h2>
-          <ul className="space-y-3">
+          <ul className="max-md:space-y-0 space-y-3">
             <li><Link to="/sobre-nos" className={linkClass}>Quem somos</Link></li>
             <li><Link to="/blog" className={linkClass}>Blog</Link></li>
             <li><Link to="/ofertas" className={linkClass}>Ofertas</Link></li>
@@ -35,7 +35,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="mb-4 text-sm font-bold text-footer-foreground">Ajuda e Suporte</h2>
-          <ul className="space-y-3">
+          <ul className="max-md:space-y-0 space-y-3">
             <li><Link to="/busca" className={linkClass}>Buscar produtos</Link></li>
             <li><a href="mailto:contato@compareecompre.com.br" className={linkClass}>Fale conosco</a></li>
           </ul>
@@ -43,7 +43,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="mb-4 text-sm font-bold text-footer-foreground">Legal</h2>
-          <ul className="space-y-3">
+          <ul className="max-md:space-y-0 space-y-3">
             <li><Link to="/termos-de-uso" className={linkClass}>Termos de Uso</Link></li>
             <li><Link to="/politica-de-privacidade" className={linkClass}>Política de Privacidade</Link></li>
             <li><Button variant="link" onClick={openCookiePreferences} className={`${linkClass} h-auto justify-start p-0 font-normal`}>Preferências de cookies</Button></li>

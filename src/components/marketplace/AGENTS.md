@@ -1,2 +1,3 @@
 - Category and /ofertas editorial copy (intro, Ler mais, checklist, FAQ with [text](/path) links) lives in src/lib/category-copy.ts; the database projection is only a fallback, and FAQ structured data strips link markup from the same answers.
 - Category pages pass filterPanel to SearchResults so mobile keeps filters behind a "Filtros" button opening a side panel and products follow the sort control; store and catalog pages keep collapsibleFilters instead.
+- Mobile header keeps its layout height and translates the search row away on scroll-down (Header.tsx) so content never reflows; --header-height reports only the visible part. Mobile breadcrumb 44px touch targets are styled in styles.css by the shared nav aria-labels ("Você está em" / "Trilha de navegação").
