@@ -1,12 +1,22 @@
 import {ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
+import {useState,type ReactNode} from 'react';
 import {Button} from '@/components/ui/button';
 import {Skeleton} from '@/components/ui/skeleton';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
+import {Sheet,SheetContent,SheetDescription,SheetTitle,SheetTrigger} from '@/components/ui/sheet';
 import {OfferCard} from './OfferCard';
 import {categoryHref,categoryByName,categorySlug} from '@/lib/category-pages';
 import type {Offer,OfferFilter,OfferSort} from '@/lib/search-offers';
-import type {ReactNode} from 'react';
 export type ActiveFilter = { id: string; value: string };
+
+type FilterSidebarProps = {
+  filters: OfferFilter[];
+  isLoading: boolean;
+  active?: ActiveFilter[];
+  onToggle?: (filter: ActiveFilter) => void;
+  categoryFilterHref?:((value:string)=>string)|undefined;
+  extra?:ReactNode;
+};
 
 function FilterSidebar({
   filters,
@@ -15,14 +25,7 @@ function FilterSidebar({
   onToggle,
   categoryFilterHref,
   extra,
-}: {
-  filters: OfferFilter[];
-  isLoading: boolean;
-  active?: ActiveFilter[];
-  onToggle?: (filter: ActiveFilter) => void;
-  categoryFilterHref?:((value:string)=>string)|undefined;
-  extra?:ReactNode;
-}) {
+}: FilterSidebarProps) {
   if (isLoading) {
     return (
       <aside className="space-y-5" aria-label="Carregando filtros">
@@ -68,6 +71,32 @@ function FilterSidebar({
       {extra}
     </aside>
   );
+}
+
+function MobileFilterPanel({label='Filtros',...sidebar}:FilterSidebarProps&{label?:string}){
+  const [open,setOpen]=useState(false);
+  const count=(sidebar.active??[]).length;
+  return <div className="mt-4 md:hidden">
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="outline" className="w-full justify-center gap-2">
+          <SlidersHorizontal className="size-4" />
+          <span>{label}</span>
+          {count>0?<span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold tabular-nums text-primary-foreground">{count}</span>:null}
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="flex w-[88%] max-w-sm flex-col gap-0 p-0 sm:max-w-sm">
+        <SheetTitle className="sr-only">{label}</SheetTitle>
+        <SheetDescription className="sr-only">Refine os produtos desta lista.</SheetDescription>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          <FilterSidebar {...sidebar} />
+        </div>
+        <div className="border-t border-border p-4">
+          <Button className="w-full" onClick={()=>setOpen(false)}>Ver produtos</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  </div>;
 }
 
 function Pagination({
@@ -137,6 +166,8 @@ export function SearchResults({
   showStore=false,
   emptyContent,
   collapsibleFilters=false,
+  filterPanel=false,
+  filterPanelLabel='Filtros',
   categoryFilterHref,
   extraFilters,
   filtersLabel='Filtrar por loja e marca',
@@ -162,6 +193,8 @@ export function SearchResults({
   showStore?:boolean;
   emptyContent?:ReactNode;
   collapsibleFilters?:boolean;
+  filterPanel?:boolean;
+  filterPanelLabel?:string;
   categoryFilterHref?:((value:string)=>string)|undefined;
   extraFilters?:ReactNode;
   filtersLabel?:string;
@@ -188,8 +221,10 @@ export function SearchResults({
         </div>
       </div>
 
+      {filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
+
       <div className="grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
-        {collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}
+        {filterPanel?<div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div>:collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}
         <div className="min-w-0">
           {isLoading ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

@@ -1,1 +1,2 @@
 - Category and /ofertas editorial copy (intro, Ler mais, checklist, FAQ with [text](/path) links) lives in src/lib/category-copy.ts; the database projection is only a fallback, and FAQ structured data strips link markup from the same answers.
+- Category pages pass filterPanel to SearchResults so mobile keeps filters behind a "Filtros" button opening a side panel and products follow the sort control; store and catalog pages keep collapsibleFilters instead.
