@@ -327,6 +327,30 @@ function ProductPage() {
                   </div>
                 </div>
 
+                {data.variantSizes && data.variantSizes.length > 1 ? (
+                  <div className="mt-4">
+                    <p className="text-xs font-semibold text-foreground">Tamanhos disponíveis nesta loja</p>
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {data.variantSizes.map((variant) => (
+                        <li key={variant.id}>
+                          <Link
+                            to="/produto/$id"
+                            params={{ id: variant.id }}
+                            aria-current={variant.id === data.id ? "true" : undefined}
+                            title={variant.price ? formatBRL(variant.price) : undefined}
+                            className={cn(
+                              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-xs font-semibold transition-colors sm:min-h-9 sm:min-w-9",
+                              variant.id === data.id ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-primary/50",
+                            )}
+                          >
+                            {variant.size}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
                 <Button className="mt-4 h-10 w-full rounded-md bg-brand text-sm text-brand-foreground hover:bg-brand/90" asChild>
                   <a href={data.affiliateUrl} onClick={() => recordOutboundClick(data, "best_offer")} target="_blank" rel="noopener noreferrer sponsored">
                     Ver melhor oferta <ExternalLink className="size-3.5" />

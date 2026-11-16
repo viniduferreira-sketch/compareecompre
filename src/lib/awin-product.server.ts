@@ -8,6 +8,7 @@ import type { PartnerQA } from "./partner-qa.server";
 import { readRealPriceHistory } from './price-history.server';
 import { partnerDescription, partnerAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
+import { sortedVariantSizes } from './popularity';
 
 export async function getAwinProductDetail(id: string): Promise<ProductDetail | null> {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -33,10 +34,26 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
   const ratingCount = num(p["review_count"] ?? p["reviews"] ?? p["number_of_reviews"]);
   const source = id.startsWith("lomadee-") ? "lomadee" : "awin";
   const rating = ratingValue > 0 && ratingValue <= 5 && ratingCount > 0 ? { value: ratingValue, count: Math.round(ratingCount), source } : null;
+  const groupKey = typeof p["group_key"] === "string" ? p["group_key"] : "";
+  let variantSizes: NonNullable<ProductDetail["variantSizes"]> = [];
+  if (groupKey && !groupKey.startsWith("single:")) {
+    const siblings = await db.rpc("catalog_group_variants", { _source: source, _group_key: groupKey });
+    if (!siblings.error) {
+      variantSizes = sortedVariantSizes((siblings.data ?? []).flatMap((row) => {
+        const size = typeof row.size === "string" ? row.size.trim() : "";
+        const price = row.price === null ? null : Number(row.price);
+        const visible = row.quality_status !== "rejected" && row.price_review_status !== "pending" && row.site_hidden !== "true"
+          && !isOfferExpired({ last_synced_at: row.last_synced_at });
+        return size && (visible || row.object_id === p.objectID) ? [{ id: row.object_id, size, price }] : [];
+      }));
+      if (variantSizes.length < 2) variantSizes = [];
+    }
+  }
   const eanRaw = p["ean"] ?? p["gtin"] ?? p["product_GTIN"];
   const ean = typeof eanRaw === "string" && /^\d{8,14}$/.test(eanRaw) ? eanRaw : null;
   return {
     comparisonKey: comparisonKey(p),
+    variantSizes,
     shippingCost: typeof p['shippingCost'] === 'number' ? p['shippingCost'] : null,
     seoIndexable: policy.indexable, stale: policy.stale, priceHistory: policy.history,
     status: policy.unavailable ? "unavailable" : p.status,

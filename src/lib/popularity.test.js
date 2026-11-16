@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculatePopularity, productGroupId, defaultVariantGrouping } from "./popularity";
+import { calculatePopularity, productGroupId, defaultVariantGrouping, sortedVariantSizes } from "./popularity";
 
 const product = { objectID: "one", store: "Nike", source: "awin", title: "Tênis Nike Azul tamanho 42", gtin: "7891234567890", status: "active", inStock: true, imageUrl: "https://example.com/shoe.jpg", price: 70, originalPrice: 100 };
 describe("popularity and variants", () => {
@@ -50,7 +50,7 @@ describe("popularity and variants", () => {
     expect(productGroupId({ ...product, colour: "Azul" })).not.toBe(productGroupId({ ...product, store: "Outra", colour: "Azul" }));
   });
   it("keeps Nike records without a reliable product or colour singleton", () => {
-    expect(productGroupId({ ...product, colour: null })).toBe("single:one");
+    expect(productGroupId({ ...product, title: "Tênis Nike Azul", colour: null })).toBe("single:one");
     expect(productGroupId({ ...product, title: "", colour: "Azul" })).toBe("single:one");
   });
   it("does not merge capacities or ML catalog products", () => {
@@ -59,5 +59,28 @@ describe("popularity and variants", () => {
   });
   it("keeps KaBuM duplicate titles separate without parent evidence", () => {
     expect(productGroupId({ ...product, store: "Kabum BR" })).not.toBe(productGroupId({ ...product, store: "Kabum BR", objectID: "two" }));
+  });
+});
+describe("feeds with the size only in the title", () => {
+  const shoe = { objectID: "a", source: "awin", store: "17698", title: "Tênis Olympikus Proof 3 42 Preto", size: "42" };
+  it("groups sizes 30 to 48 of the same store and title", () => {
+    expect(productGroupId(shoe, true)).toBe(productGroupId({ ...shoe, objectID: "b", title: "Tênis Olympikus Proof 3 38 Preto", size: "38" }, true));
+    expect(productGroupId({ ...shoe, title: "Tênis Olympikus Proof 3 30 Preto", size: "30" }, true)).toBe(productGroupId({ ...shoe, title: "Tênis Olympikus Proof 3 48 Preto", size: "48" }, true));
+  });
+  it("keeps different colours, stores and disabled stores separate", () => {
+    expect(productGroupId(shoe, true)).not.toBe(productGroupId({ ...shoe, objectID: "b", title: "Tênis Olympikus Proof 3 38 Azul", size: "38" }, true));
+    expect(productGroupId(shoe, true)).not.toBe(productGroupId({ ...shoe, objectID: "b", store: "51271" }, true));
+    expect(productGroupId(shoe, false)).toBe("single:a");
+  });
+  it("only strips sizes from 30 to 48 found in the title", () => {
+    expect(productGroupId({ ...shoe, title: "Tênis Olympikus Proof 3 29 Preto", size: "29" }, true)).toBe("single:a");
+    expect(productGroupId({ ...shoe, title: "Tênis Olympikus Proof 3 49 Preto", size: "49" }, true)).toBe("single:a");
+    expect(productGroupId({ ...shoe, title: "Camiseta Mizuno Masculina GG Branco", size: "gg" }, true)).toBe("single:a");
+    expect(productGroupId({ ...shoe, title: "Tênis Samba OG J Kids adidas", size: "35" }, true)).toBe("single:a");
+  });
+});
+describe("sizes shown on a grouped product", () => {
+  it("orders sizes numerically and removes repeats", () => {
+    expect(sortedVariantSizes([{ size: "42" }, { size: "38" }, { size: "40" }, { size: "38" }]).map((v) => v.size)).toEqual(["38", "40", "42"]);
   });
 });

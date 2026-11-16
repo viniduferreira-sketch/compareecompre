@@ -54,7 +54,7 @@ export function productGroupId(record: PopularityRecord, enabled = record.source
   const attributes = record.attributes ?? [];
   const attributeValue = (name: RegExp) => attributes.find((a) => name.test(a.name ?? ""))?.value;
   const colour = normalizePolicyText(record.colour ?? attributeValue(/^cor$/i) ?? "");
-  if (!colour) return `single:${record.objectID}`;
+  if (!colour) return titleSizeGroupId(record, store);
   let title = normalizePolicyText(record.title ?? "");
   // Remove only explicit size values. Colour remains a separate key component and
   // arbitrary numbers (capacity, model etc.) are never stripped from the product name.
@@ -70,6 +70,49 @@ export function productGroupId(record: PopularityRecord, enabled = record.source
   const product = parent ? `parent:${parent}` : `title:${title}`;
   if (!parent && !title) return `single:${record.objectID}`;
   return `${record.source}|${store}|${product}|colour:${colour}`;
+}
+
+/** Shoe sizes accepted when a feed only carries the size inside the title. */
+export const TITLE_SIZE_RANGE = { min: 30, max: 48 } as const;
+
+function titleSize(value: string): boolean {
+  if (!/^\d{2}$/.test(value)) return false;
+  const size = Number(value);
+  return size >= TITLE_SIZE_RANGE.min && size <= TITLE_SIZE_RANGE.max;
+}
+
+/**
+ * Feeds without colour or parent code (e.g. Olympikus, Mizuno) repeat the same title
+ * per size: "Tênis X 42 Preto". Remove only that standalone size number; the rest of
+ * the title, including its colour words, must match exactly. Without a size number in
+ * the title the colour is unknown, so the record stays on its own card.
+ */
+function titleSizeGroupId(record: PopularityRecord, store: string): string {
+  const single = `single:${record.objectID}`;
+  if (normalizePolicyText(record.parent_product_id ?? "")) return single;
+  const words = normalizePolicyText(record.title ?? "").split(" ").filter(Boolean);
+  const declared = normalizePolicyText(record.size ?? "");
+  if (declared && !titleSize(declared)) return single;
+  const positions = words.flatMap((word, index) => (declared ? word === declared : titleSize(word)) ? [index] : []);
+  if (positions.length !== 1) return single;
+  const title = words.filter((_, index) => index !== positions[0]).join(" ");
+  if (!title) return single;
+  return `${record.source}|${store}|title:${title}|colour:title`;
+}
+
+/** Sizes of the same grouped product, numerically when possible; sizes repeated across offers appear once. */
+export function sortedVariantSizes<T extends { size: string }>(variants: T[]): T[] {
+  const seen = new Set<string>();
+  return variants.filter((variant) => {
+    const key = normalizePolicyText(variant.size);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a, b) => {
+    const left = Number(a.size.replace(",", ".")), right = Number(b.size.replace(",", "."));
+    if (Number.isFinite(left) && Number.isFinite(right)) return left - right;
+    return a.size.localeCompare(b.size, "pt-BR", { numeric: true });
+  });
 }
 
 export const POPULARITY_INDEX_SETTINGS = {

@@ -42,6 +42,8 @@ export type ProductDetail = {
   ean?: string | null;
   comparisonKey?: string | null;
   shippingCost?: number | null;
+  /** Sizes of the same store product and colour when variants are grouped; empty hides the list. */
+  variantSizes?: Array<{ id: string; size: string; price: number | null }>;
 };
 
 function isPartnerQA(value: unknown): value is PartnerQA {

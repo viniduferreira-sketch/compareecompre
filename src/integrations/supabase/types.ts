@@ -938,6 +938,18 @@ export type Database = {
         Args: { _id: string; _record: Json; _source: string }
         Returns: undefined
       }
+      catalog_group_variants: {
+        Args: { _group_key: string; _source: string }
+        Returns: {
+          last_synced_at: string
+          object_id: string
+          price: number
+          price_review_status: string
+          quality_status: string
+          site_hidden: string
+          size: string
+        }[]
+      }
       claim_awin_merchant_slots: {
         Args: {
           _batch: number

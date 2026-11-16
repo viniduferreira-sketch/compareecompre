@@ -218,6 +218,20 @@
       "when": 1794867969874,
       "tag": "0030_sitemap_price_histories",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794872398670,
+      "tag": "0031_partner_catalog_group_key_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794872799662,
+      "tag": "0032_catalog_group_variants",
+      "breakpoints": true
     }
   ]
 }
