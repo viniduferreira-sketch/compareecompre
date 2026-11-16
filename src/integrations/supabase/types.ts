@@ -1030,6 +1030,13 @@ export type Database = {
         Args: { _enabled: boolean; _id: string }
         Returns: undefined
       }
+      sitemap_price_histories: {
+        Args: never
+        Returns: {
+          object_id: string
+          points: Json
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
