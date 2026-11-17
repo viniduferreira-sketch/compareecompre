@@ -3,6 +3,7 @@ import { mercadoLivreIdentifiers, type CatalogAttribute } from "./product-identi
 import { classifyMeliItemsList, classifyMeliProduct, shouldAbortRevalidation } from "./ml-revalidate";
 import { enrichPopularity } from "./popularity.server";
 import { applyPriceReviewToRecords } from "./price-review.server";
+import { listingFields } from "./listing-fields";
 import { comparisonVariant } from './product-comparison';
 
 const STALE_AFTER_HOURS = 12;
@@ -282,7 +283,7 @@ export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; 
       const enriched = await applyPriceReviewToRecords(await enrichPopularity(complete));
       const rankedUpdates = updates.map((update, index) => {
         const reviewed = enriched[index];
-        return { ...update, comparison_key: reviewed?.comparison_key ?? null, comparison_variant: reviewed?.comparison_variant,
+        return { ...update, ...listingFields({ imageUrl: (update["imageUrl"] as string | undefined) ?? complete[index]?.imageUrl, last_synced_at: now }), comparison_key: reviewed?.comparison_key ?? null, comparison_variant: reviewed?.comparison_variant,
           popularity_score: reviewed?.popularity_score ?? 0, group_key: reviewed?.group_key,
           ...(reviewed?.price_review_status ? {
             price_review_status: reviewed.price_review_status,

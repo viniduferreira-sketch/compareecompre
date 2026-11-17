@@ -1,0 +1,31 @@
+import { validProductImage } from './rail-products';
+import { OFFER_FRESHNESS_HOURS } from './offer-freshness';
+
+/** Records without last_synced_at are legacy and stay fresh (isOfferExpired returns false), so they get a far-future stamp. */
+export const LEGACY_SYNC_TS = 9_999_999_999;
+
+/**
+ * Index-only copies of the listing rules, so Algolia can count exactly what listings show:
+ * image_missing mirrors validProductImage and last_synced_ts (Unix seconds) mirrors the 48-hour freshness rule.
+ */
+export function listingFields(record: { imageUrl?: string | null | undefined; last_synced_at?: string | null | undefined }) {
+  const synced = record.last_synced_at ? Date.parse(record.last_synced_at) : NaN;
+  return {
+    image_missing: !validProductImage(record.imageUrl),
+    last_synced_ts: record.last_synced_at ? (Number.isFinite(synced) ? Math.floor(synced / 1000) : 0) : LEGACY_SYNC_TS,
+  };
+}
+
+export function withListingFields<T extends { imageUrl?: string | null | undefined; last_synced_at?: string | null | undefined }>(records: T[]) {
+  return records.map(record => ({ ...record, ...listingFields(record) }));
+}
+
+/** Filter for listings whose counts must match what is shown; `freshOnly` applies the 48-hour rule. */
+export function listedFilter(freshOnly: boolean, now = Date.now()) {
+  // Rounded to the minute so cached queries share one cutoff.
+  const cutoff = Math.floor((now - OFFER_FRESHNESS_HOURS * 3600_000) / 60_000) * 60;
+  return ['NOT image_missing:true', freshOnly ? `last_synced_ts >= ${cutoff}` : ''].filter(Boolean).join(' AND ');
+}
+
+/** Records that have neither image_missing value lack the listing fields (written by an older writer). */
+export const MISSING_LISTING_FIELDS = 'NOT image_missing:true AND NOT image_missing:false';

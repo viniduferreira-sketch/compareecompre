@@ -49,7 +49,10 @@ export function pageOgImage(html, pageUrl) {
   return null;
 }
 
-/** Reads the product page; a redirect to the shop's home page (removed product) gives no image. */
+/**
+ * Reads the product page. { gone: true } only on explicit evidence that the product left the shop:
+ * HTTP 404/410 or a redirect to the home page. Rate limits, timeouts and other errors return null (unknown).
+ */
 export async function resolvePageImage(pageUrl, fetchImpl = fetch) {
   try {
     if (new URL(pageUrl).protocol !== 'https:') return null;
@@ -62,9 +65,10 @@ export async function resolvePageImage(pageUrl, fetchImpl = fetch) {
       const wait = Math.min(20, Number(res.headers.get('retry-after')) || 2 ** (attempt + 1));
       await new Promise(resolve => setTimeout(resolve, wait * 1000));
     }
+    if (res.status === 404 || res.status === 410) { await res.body?.cancel?.(); return { gone: true }; }
     if (!res.ok || !/html/i.test(res.headers.get('content-type') ?? '')) return null;
     const finalUrl = res.url || pageUrl;
-    if (new URL(finalUrl).pathname.replace(/\/+$/, '') === '') return null;
+    if (new URL(finalUrl).pathname.replace(/\/+$/, '') === '') { await res.body?.cancel?.(); return { gone: true }; }
     const image = pageOgImage(await res.text(), finalUrl);
     return image ? { image, page: finalUrl } : null;
   } catch { return null; }
@@ -72,10 +76,12 @@ export async function resolvePageImage(pageUrl, fetchImpl = fetch) {
 
 /**
  * When the feed's own image URLs are gone, sets row.page_image_url from each product page.
- * An og:image shared by more than 5 different pages is a shop-wide banner, not a product photo, and is dropped.
+ * An og:image shared by more than 5 different pages is the shop logo/banner (e.g. a category page or a product
+ * page without photos), not a product photo. Those rows and pages answering 404/410 or redirecting home get
+ * row.page_unavailable = '1', which the normalizer turns into status "unavailable".
  */
 export async function repairDeadFeedImages(rows, { fetchImpl = fetch, maxRows = 3000, concurrency = 1, delayMs = 1000 } = {}) {
-  if (!rows.length || rows.length > maxRows || !(await feedImagesAreDead(rows, fetchImpl))) return { repaired: 0, missing: 0, checked: false };
+  if (!rows.length || rows.length > maxRows || !(await feedImagesAreDead(rows, fetchImpl))) return { repaired: 0, missing: 0, unavailable: 0, checked: false };
   const byPage = new Map();
   for (const row of rows) { const link = row.merchant_deep_link?.trim(); if (link && !byPage.has(link)) byPage.set(link, null); }
   const links = [...byPage.keys()];
@@ -88,13 +94,15 @@ export async function repairDeadFeedImages(rows, { fetchImpl = fetch, maxRows = 
     }
   }));
   const pagesPerImage = new Map();
-  for (const r of byPage.values()) if (r) pagesPerImage.set(r.image, (pagesPerImage.get(r.image) ?? new Set()).add(r.page));
-  let repaired = 0, missing = 0;
+  for (const r of byPage.values()) if (r?.image) pagesPerImage.set(r.image, (pagesPerImage.get(r.image) ?? new Set()).add(r.page));
+  let repaired = 0, missing = 0, unavailable = 0;
   for (const row of rows) {
     const r = byPage.get(row.merchant_deep_link?.trim());
+    const shared = Boolean(r?.image && pagesPerImage.get(r.image).size > 5);
     // Feed images are known to be gone: an empty value tells awinImages to show the site placeholder.
-    row.page_image_url = r && pagesPerImage.get(r.image).size <= 5 ? r.image : '';
+    row.page_image_url = r?.image && !shared ? r.image : '';
+    if (r?.gone || shared) { row.page_unavailable = '1'; unavailable++; }
     if (row.page_image_url) repaired++; else missing++;
   }
-  return { repaired, missing, checked: true };
+  return { repaired, missing, unavailable, checked: true };
 }

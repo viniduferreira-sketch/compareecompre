@@ -17,9 +17,9 @@ export const Route = createFileRoute('/lojas-monitoradas')({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): StoreSearch => ({ loja: typeof s['loja'] === 'string' ? s['loja'] : undefined, marca: typeof s['marca'] === 'string' ? s['marca'] : undefined, frete: typeof s['frete'] === 'string' ? s['frete'] : undefined, ordem: s['ordem'] === 'price_asc' || s['ordem'] === 'price_desc' ? s['ordem'] : undefined, pagina: s['pagina']===undefined?undefined:Math.max(1, Math.floor(Number(s['pagina']) || 1)) }),
   loaderDeps: ({ search }) => search,
-  beforeLoad:async({search,context})=>{if(search.loja){const stores=await context.queryClient.ensureQueryData(monitoredStoresQuery());const store=stores.find(s=>s.searchName===search.loja||storeSlug(s.name)===storeSlug(search.loja??''));if(store)throw redirect({to:'/loja/$slug',params:{slug:storeSlug(store.name)},search:{marca:search.marca,ordem:search.ordem==='price_asc'?'menor-preco':search.ordem==='price_desc'?'maior-preco':undefined,pagina:search.pagina},statusCode:301});}},
+  beforeLoad:async({search,context})=>{if(search.loja){const stores=await context.queryClient.ensureQueryData(monitoredStoresQuery(true));const store=stores.find(s=>s.searchName===search.loja||storeSlug(s.name)===storeSlug(search.loja??''));if(store)throw redirect({to:'/loja/$slug',params:{slug:storeSlug(store.name)},search:{marca:search.marca,ordem:search.ordem==='price_asc'?'menor-preco':search.ordem==='price_desc'?'maior-preco':undefined,pagina:search.pagina},statusCode:301});}},
   loader: async ({ context, deps }) => {
-    const stores = await context.queryClient.ensureQueryData(monitoredStoresQuery());
+    const stores = await context.queryClient.ensureQueryData(monitoredStoresQuery(true));
     if (deps.loja && stores.some(s => s.searchName === deps.loja)) await context.queryClient.ensureQueryData(storeOffersQuery(deps));
     return stores;
   },
@@ -37,7 +37,7 @@ function FilteredStoreOffers() {
 }
 
 function MonitoredStoresPage() {
-  const { data: stores } = useSuspenseQuery(monitoredStoresQuery());
+  const { data: stores } = useSuspenseQuery(monitoredStoresQuery(true));
   const { loja } = Route.useSearch();
   const total = stores.reduce((n, store) => n + store.count, 0);
   return <PartnerInformationPage title="Lojas monitoradas" breadcrumb="Lojas monitoradas" subtitle="Comparamos preços em lojas conhecidas, todas com parceria oficial. Veja onde procuramos o menor preço para você.">

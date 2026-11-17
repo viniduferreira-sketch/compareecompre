@@ -11,3 +11,8 @@ export function monitoredStores(identities: Record<string, PublicStoreIdentity>,
     href: `/loja/${storeSlug(store.name)}`,
   })).filter(store => storeHasProducts(store.count)).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'));
 }
+
+/** Per store: fresh listed products, or all listed products when the store has none fresh (the listing's fallback). */
+export function listedStoreCounts(fresh: Record<string, number>, withPhoto: Record<string, number>) {
+  return Object.fromEntries(Object.entries(withPhoto).map(([store, count]) => [store, (fresh[store] ?? 0) > 0 ? fresh[store]! : count]));
+}

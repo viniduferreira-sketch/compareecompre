@@ -5,14 +5,26 @@ import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
 import { selectCatalog, uniqueCatalog } from './catalog-pages';
 import type { StorePageSearch } from './store-pages';
+import { listedFilter } from './listing-fields';
 
 const FACETS = ['productType', 'audience', 'brand', 'categoryName'];
 const storeFacets = (names: string[]) => [names.map(name => `store:${name}`)];
 
-/** Facets/counts contain no product records and are reusable across every page/filter. */
+/**
+ * Facets/counts contain no product records and are reusable across every page/filter.
+ * `listed` holds the listing rules (valid photo, and the 48-hour freshness unless the store has no fresh
+ * product at all), so nbHits, facets and pages all count exactly the products the listing shows.
+ */
 export const storeCatalogMetadataQuery = (names: string[]) => queryOptions({
-  queryKey: ['store-catalog-metadata', names], staleTime: 300000,
-  queryFn: () => searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS }),
+  queryKey: ['store-catalog-metadata-listed', names], staleTime: 300000,
+  queryFn: async () => {
+    const now = Date.now();
+    const fresh = listedFilter(true, now);
+    const result = await searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS, filters: fresh });
+    if (result.nbHits) return { ...result, listed: fresh };
+    const listed = listedFilter(false, now);
+    return { ...(await searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS, filters: listed })), listed };
+  },
 });
 
 export function storeGuideCategories(facets: Record<string, Record<string, number>> = {}) {
@@ -31,7 +43,7 @@ export const pagedStoreCatalogQuery = (client: QueryClient, names: string[], sea
       const values = Object.keys(metadata.facets?.[id] ?? {}).filter(value => categorySlug(value) === categorySlug(slug));
       return [{ id, values: (values.length ? values : [slug]).map(value => `${id}:${value}`) }];
     });
-    const filters = [search.min && Number.isFinite(Number(search.min)) ? `price >= ${Math.max(0, Number(search.min))}` : '',
+    const filters = [metadata.listed, search.min && Number.isFinite(Number(search.min)) ? `price >= ${Math.max(0, Number(search.min))}` : '',
       search.max && Number.isFinite(Number(search.max)) ? `price <= ${Math.max(0, Number(search.max))}` : ''].filter(Boolean).join(' AND ');
     const fixed = storeFacets(names);
     if (search.categoria) fixed.push([`categoryName:${categoryBySlug(search.categoria)?.name ?? search.categoria}`]);

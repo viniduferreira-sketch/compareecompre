@@ -66,7 +66,9 @@ export function normalizeAwinProduct(row: AwinRow, syncedAt: string, allowedMerc
   const unavailable = ["0", "false", "no", "n", "out of stock", "out_of_stock"].includes(stock)
     || ["0", "false", "no", "n"].includes(sale)
     || ["out of stock", "out_of_stock", "unavailable"].includes(stockStatus)
-    || (Boolean(row["valid_to"]) && Date.parse(row["valid_to"] ?? "") < Date.parse(syncedAt));
+    || (Boolean(row["valid_to"]) && Date.parse(row["valid_to"] ?? "") < Date.parse(syncedAt))
+    // Set by the workflow when the store's product page is gone (404/410, home page or logo-only page).
+    || row["page_unavailable"] === "1";
   const old = amount(row["product_price_old"]) ?? amount(row["rrp_price"]);
   const originalPrice = old && old > price ? old : null;
   const images = awinImages(row);

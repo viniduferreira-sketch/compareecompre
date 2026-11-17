@@ -35,7 +35,7 @@ try {
       const all = [];
       for await (const row of parseCsv(await openFeed(url))) { count(); all.push(row); }
       const images = await repairDeadFeedImages(all);
-      if (images.checked) console.info(`Feed images unavailable; product page photos: ${images.repaired}, without photo: ${images.missing}.`);
+      if (images.checked) console.info(`Feed images unavailable; product page photos: ${images.repaired}, without photo: ${images.missing}, no longer sold: ${images.unavailable}.`);
       const gtin = v => /^\d{8,14}$/.test(String(v ?? '').replace(/\D/g,'')) && /[1-9]/.test(String(v ?? ''));
       const off = v => ['0','false','no','n','out of stock','out_of_stock','unavailable'].includes(String(v ?? '').trim().toLowerCase());
       const score = r => (gtin(r.ean)||gtin(r.product_GTIN)?4:0)+(!off(r.in_stock)&&!off(r.stock_status)?2:0)+(awinImages(r).length?1:0);

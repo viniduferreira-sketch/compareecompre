@@ -8,6 +8,7 @@ import { addDiscard, type DiscardReasons } from "./import-discards";
 import { enrichPopularity } from "./popularity.server";
 import { POPULARITY_INDEX_SETTINGS } from "./popularity";
 import { applyStoreDisplay } from "./partner-stores";
+import { withListingFields } from "./listing-fields";
 import { applyPriceReviewToRecords } from "./price-review.server";
 import { comparisonVariant } from './product-comparison';
 
@@ -286,10 +287,12 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     },
   });
   // Upsert only: existing records are never deleted or replaced during synchronization.
-  const enriched = applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(records)), controls.data ?? []);
+  const enriched = withListingFields(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(records)), controls.data ?? []));
   await client.saveObjects({ indexName, objects: enriched, batchSize: 500, waitForTasks: true });
   const { recordMercadoLivrePrices } = await import('./price-history.server');
   await recordMercadoLivrePrices(enriched);
+  // Records saved by other importers without listing fields would disappear from store pages; fill them in.
+  await import('./listing-fields.server').then(m => m.healListingFields()).catch(error => console.error('Listing fields heal failed', error));
   await Promise.all([
     client.setSettings({
       indexName: `${indexName}_price_asc`,

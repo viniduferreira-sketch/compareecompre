@@ -46,11 +46,11 @@ describe('Awin dead feed photos (Stanley)', () => {
       { merchant_image_url: 'https://old.example/a.jpg', merchant_deep_link: 'https://www.stanley1913.com.br/produto/copo' },
       { merchant_image_url: 'https://old.example/b.jpg', merchant_deep_link: 'https://www.stanley1913.com.br/produto/copo' },
     ];
-    expect(await repairDeadFeedImages(rows, { fetchImpl, delayMs: 0 })).toEqual({ repaired: 2, missing: 0, checked: true });
+    expect(await repairDeadFeedImages(rows, { fetchImpl, delayMs: 0 })).toEqual({ repaired: 2, missing: 0, unavailable: 0, checked: true });
     expect(rows[0]!['page_image_url']).toBe('https://www.stanley1913.com.br/cdn/shop/files/copo.png?v=1&w=1');
     const live = [{ merchant_image_url: 'https://live.example/a.jpg' }];
     const ok = async () => new Response('', { headers: { 'content-type': 'image/jpeg' } });
-    expect(await repairDeadFeedImages(live, { fetchImpl: ok, delayMs: 0 })).toEqual({ repaired: 0, missing: 0, checked: false });
+    expect(await repairDeadFeedImages(live, { fetchImpl: ok, delayMs: 0 })).toEqual({ repaired: 0, missing: 0, unavailable: 0, checked: false });
     expect(live[0]).not.toHaveProperty('page_image_url');
   });
 });
