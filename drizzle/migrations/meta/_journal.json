@@ -267,6 +267,13 @@
       "when": 1794879469220,
       "tag": "0037_price_drops_max_percent",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794886144631,
+      "tag": "0038_product_page_images",
+      "breakpoints": true
     }
   ]
 }

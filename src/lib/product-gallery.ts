@@ -1,12 +1,8 @@
 /** Product-page gallery only: Awin's images2.productserve.com resizes are requested at 800 px, and resized copies of the same photo collapse into one. */
+import { photoKey } from "../../scripts/photo-key.mjs";
+
 const PRODUCTSERVE_HOST = "images2.productserve.com";
 export const GALLERY_IMAGE_SIZE = 800;
-
-function photoKey(value: string) {
-  return value.trim().replace(/^(?:ssl:|https?:\/\/)/i, "").replace(/^([^/]+)/, host => host.toLowerCase())
-    // VTEX stores serve one photo at several sizes: /arquivos/ids/123, /arquivos/ids/123-1000-1000/name.jpg
-    .replace(/(\/arquivos\/ids\/\d+(?:_\d+)?)(?:-\d+-\d+)?(?:\/[^?#]*)?(?:[?#].*)?$/i, "$1");
-}
 
 function productserve(value: string) {
   try {

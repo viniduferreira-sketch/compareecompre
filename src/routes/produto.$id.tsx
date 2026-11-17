@@ -196,7 +196,17 @@ function ProductPage() {
       return true;
     }).map(point => point.ts);
   }, [history]);
-  const gallery = useMemo(() => productGalleryImages(data?.images ?? []), [data?.images]);
+  // Store-page photos that fail to load leave the gallery; the feed photo always stays (placeholder when broken).
+  const [brokenImages, setBrokenImages] = useState<string[]>([]);
+  const gallery = useMemo(
+    () => productGalleryImages([...(data?.images ?? []), ...(data?.pageImages ?? [])]).filter((image, index) => index === 0 || !brokenImages.includes(image)),
+    [data?.images, data?.pageImages, brokenImages],
+  );
+  const dropBroken = (image: string | undefined, index: number) => {
+    if (!image || index === 0 || gallery[0] === image) return;
+    setBrokenImages((current) => (current.includes(image) ? current : [...current, image]));
+    setActiveImage(0);
+  };
   const historyStats = useMemo(() => priceHistoryStats(data?.priceHistory ?? [], data?.price), [data?.priceHistory, data?.price]);
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
@@ -300,7 +310,7 @@ function ProductPage() {
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
               <div className="rounded-xl border border-border bg-card p-3">
                 <div className="mx-auto flex aspect-square max-w-[320px] items-center justify-center overflow-hidden rounded-lg bg-muted/40">
-                  <ProductImage src={gallery[activeImage] ?? gallery[0]} alt={data.title} className="h-full w-full object-contain p-4" />
+                  <ProductImage src={gallery[activeImage] ?? gallery[0]} alt={data.title} className="h-full w-full object-contain p-4" onUnavailable={() => dropBroken(gallery[activeImage], activeImage)} />
                 </div>
 
                 {gallery.length > 1 ? (
@@ -316,7 +326,7 @@ function ProductPage() {
                           index === activeImage ? "border-primary" : "border-border hover:border-primary/50",
                         )}
                       >
-                        <ProductImage src={image} alt="" className="h-full w-full object-contain" />
+                        <ProductImage src={image} alt="" className="h-full w-full object-contain" onUnavailable={() => dropBroken(image, index)} />
                       </button>
                     ))}
                   </div>

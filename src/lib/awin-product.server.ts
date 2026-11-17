@@ -9,6 +9,7 @@ import { readRealPriceHistory } from './price-history.server';
 import { partnerDescription, productSpecAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
 import { sortedVariantSizes } from './popularity';
+import { productGalleryImages } from './product-gallery';
 
 export async function getAwinProductDetail(id: string): Promise<ProductDetail | null> {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -27,6 +28,13 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
   if (error || !data) return null;
   const p = data.record as unknown as AwinProduct & Record<string, unknown>;
   const history = await readRealPriceHistory(id);
+  const feedImages = p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : [];
+  // Extra photos read from the store's own product page, only for products whose feed brings a single photo.
+  let pageImages: string[] = [];
+  if (productGalleryImages(feedImages).length === 1) {
+    const page = await db.from("product_page_images").select("images").eq("object_id", id).eq("status", "ok").maybeSingle();
+    if (!page.error && Array.isArray(page.data?.images)) pageImages = page.data.images.filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
+  }
   const policy = productIndexability({ ...p, price_history: history.get(id) ?? [], last_synced_at: p.last_synced_at ?? data.last_synced_at });
   if (p["price_review_status"] === "pending") return null;
   const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(",", ".")) : NaN);
@@ -59,7 +67,8 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
     status: policy.unavailable ? "unavailable" : p.status,
     categoryName: p.categoryName,
     id: p.objectID, source: id.startsWith("lomadee-") ? "lomadee" : "awin", store: p.store, title: typeof p["grouped_title"] === "string" && p["grouped_title"] ? p["grouped_title"] : p.title,
-    images: p.images.length ? p.images : p.imageUrl ? [p.imageUrl] : [],
+    images: feedImages,
+    pageImages,
     price: policy.unavailable || isOfferExpired(p) ? null : p.price,
     originalPrice: p.originalPrice, discountPercent: p.discountPercent,
     freeShipping: p.freeShipping, affiliateUrl: p.affiliateUrl,

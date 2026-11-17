@@ -835,6 +835,33 @@ export type Database = {
         }
         Relationships: []
       }
+      product_page_images: {
+        Row: {
+          checked_at: string
+          images: Json
+          object_id: string
+          page_url: string
+          status: string
+          store: string
+        }
+        Insert: {
+          checked_at?: string
+          images?: Json
+          object_id: string
+          page_url: string
+          status: string
+          store: string
+        }
+        Update: {
+          checked_at?: string
+          images?: Json
+          object_id?: string
+          page_url?: string
+          status?: string
+          store?: string
+        }
+        Relationships: []
+      }
       product_price_history: {
         Row: {
           id: number

@@ -25,6 +25,8 @@ export type ProductDetail = {
   id: string;
   title: string;
   images: string[];
+  /** Extra photos from the store's product page (gallery only). */
+  pageImages?: string[];
   price: number | null;
   originalPrice: number | null;
   discountPercent: number | null;
