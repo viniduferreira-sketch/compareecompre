@@ -862,6 +862,63 @@ export type Database = {
         }
         Relationships: []
       }
+      product_price_alerts: {
+        Row: {
+          cancelled_at: string | null
+          consent_at: string
+          consent_text_version: string
+          created_at: string
+          email: string
+          id: string
+          last_checked_at: string | null
+          last_notified_at: string | null
+          last_notified_price: number | null
+          notifications_sent: number
+          product_id: string
+          product_title: string
+          reference_price: number
+          status: string
+          store: string
+          updated_at: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          consent_at: string
+          consent_text_version: string
+          created_at?: string
+          email: string
+          id?: string
+          last_checked_at?: string | null
+          last_notified_at?: string | null
+          last_notified_price?: number | null
+          notifications_sent?: number
+          product_id: string
+          product_title: string
+          reference_price: number
+          status?: string
+          store?: string
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          consent_at?: string
+          consent_text_version?: string
+          created_at?: string
+          email?: string
+          id?: string
+          last_checked_at?: string | null
+          last_notified_at?: string | null
+          last_notified_price?: number | null
+          notifications_sent?: number
+          product_id?: string
+          product_title?: string
+          reference_price?: number
+          status?: string
+          store?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_price_history: {
         Row: {
           id: number
@@ -961,6 +1018,24 @@ export type Database = {
     }
     Functions: {
       admin_dashboard_metrics: { Args: never; Returns: Json }
+      admin_product_price_alerts: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          cancelled_at: string
+          created_at: string
+          email: string
+          id: string
+          last_notified_at: string
+          last_notified_price: number
+          notifications_sent: number
+          product_id: string
+          product_title: string
+          reference_price: number
+          status: string
+          store: string
+          total: number
+        }[]
+      }
       capture_comparison_offer: {
         Args: { _id: string; _record: Json; _source: string }
         Returns: undefined

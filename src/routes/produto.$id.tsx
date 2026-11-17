@@ -40,6 +40,7 @@ import {
 import { formatBRL } from "@/components/marketplace/OfferCard";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
+import { PriceAlertButton } from "@/components/marketplace/PriceAlertButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CompareOffers, RatingStars, SpecsTable, StoreDescription } from "@/components/marketplace/ProductDetailSections";
@@ -280,7 +281,7 @@ function ProductPage() {
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5 lg:order-2">
                 <Button
                   variant="outline"
                   size="icon"
@@ -307,6 +308,7 @@ function ProductPage() {
                   <Share2 className="size-3.5" />
                 </Button>
               </div>
+              {data.price && data.status !== "unavailable" ? <div className="col-span-2 lg:order-1 lg:ml-auto"><PriceAlertButton productId={data.id} title={data.title} /></div> : null}
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
