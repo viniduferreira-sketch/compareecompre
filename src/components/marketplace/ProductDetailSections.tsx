@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { Link } from '@tanstack/react-router';
 import {storeSlug} from '@/lib/store-pages';
-import { partnerDescription } from '@/lib/product-content';
+import { DESCRIPTION_SUMMARY_BLOCKS, descriptionBlocks, type DescriptionBlock } from '@/lib/product-description';
+import { useMemo, useState } from 'react';
 
 const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "Awin", lomadee: "Lomadee" };
 
@@ -92,23 +93,48 @@ export function SpecsTable({ rows }: { rows: Array<readonly [string, string]> })
   );
 }
 
-/** Split partner descriptions on \n, <br> and <p>; long single blocks are split every ~3 sentences. */
-export function descriptionParagraphs(raw: string): string[] {
-  const text = partnerDescription(raw);
-  const blocks = text.split(/\n+/).map((p) => p.trim()).filter(Boolean);
-  if (blocks.length > 1) return blocks;
-  const sentences = (blocks[0] ?? "").split(/(?<=[.!?])\s+/);
-  const out: string[] = [];
-  for (let i = 0; i < sentences.length; i += 3) out.push(sentences.slice(i, i + 3).join(" ").trim());
-  return out.filter(Boolean);
-}
+export { descriptionParagraphs } from '@/lib/product-description';
 
-export function FormattedDescription({ text }: { text: string }) {
+/** One block per paragraph; consecutive "TÍTULO – texto" topics render as a list with the title in bold. */
+export function FormattedDescription({ blocks }: { blocks: DescriptionBlock[] }) {
+  const groups: Array<DescriptionBlock | Extract<DescriptionBlock, { kind: 'topic' }>[]> = [];
+  for (const block of blocks) {
+    const last = groups[groups.length - 1];
+    if (block.kind === 'topic' && Array.isArray(last)) last.push(block);
+    else groups.push(block.kind === 'topic' ? [block] : block);
+  }
   return (
     <div className="max-w-3xl text-base leading-[1.6] text-graphite">
-      {descriptionParagraphs(text).map((paragraph, index) => (
-        <p key={index} className="mb-4 last:mb-0">{paragraph}</p>
+      {groups.map((group, index) => Array.isArray(group) ? (
+        <ul key={index} className="mb-4 list-disc space-y-2 pl-5 last:mb-0">
+          {group.map((topic, i) => <li key={i}><strong className="font-semibold">{topic.title}</strong>{topic.text ? ` – ${topic.text}` : ''}</li>)}
+        </ul>
+      ) : (
+        <p key={index} className="mb-4 last:mb-0">{group.text}</p>
       ))}
+    </div>
+  );
+}
+
+/** Store description summary: the first paragraphs stay visible, the rest opens with "Ver descrição completa" (kept in the HTML). */
+export function StoreDescription({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const blocks = useMemo(() => descriptionBlocks(text), [text]);
+  const summary = blocks.slice(0, DESCRIPTION_SUMMARY_BLOCKS);
+  const rest = blocks.slice(DESCRIPTION_SUMMARY_BLOCKS);
+  return (
+    <div className="mt-3">
+      <FormattedDescription blocks={summary} />
+      {rest.length > 0 && (
+        <>
+          <div id="store-description-rest" hidden={!open} className="mt-4"><FormattedDescription blocks={rest} /></div>
+          {!open && (
+            <Button variant="link" className="mt-2 h-11 px-0 text-primary" aria-expanded={open} aria-controls="store-description-rest" onClick={() => setOpen(true)}>
+              Ver descrição completa
+            </Button>
+          )}
+        </>
+      )}
     </div>
   );
 }

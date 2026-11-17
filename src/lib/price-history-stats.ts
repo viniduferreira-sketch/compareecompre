@@ -35,6 +35,13 @@ export function averageComparisonText(diffPercent: number | null) {
   return `Preço atual ${Math.abs(diffPercent)}% ${diffPercent < 0 ? "abaixo" : "acima"} da média registrada`;
 }
 
+/** Short verdict next to the price, e.g. "Preço 12% abaixo da média". */
+export function priceVerdictText(diffPercent: number | null) {
+  if (diffPercent === null) return null;
+  if (diffPercent === 0) return "Preço igual à média";
+  return `Preço ${Math.abs(diffPercent)}% ${diffPercent < 0 ? "abaixo" : "acima"} da média`;
+}
+
 /** Y-axis range hugging the registered prices instead of starting at R$ 0. */
 export function priceAxisDomain(prices: number[]): [number, number] {
   const valid = prices.filter(price => Number.isFinite(price) && price > 0);

@@ -41,16 +41,15 @@ import { formatBRL } from "@/components/marketplace/OfferCard";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { CompareOffers, FormattedDescription, RatingStars, SpecsTable } from "@/components/marketplace/ProductDetailSections";
+import { CompareOffers, RatingStars, SpecsTable, StoreDescription } from "@/components/marketplace/ProductDetailSections";
 import { getProductDetail } from "@/lib/product-detail.functions";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
 import { productGalleryImages } from '@/lib/product-gallery';
-import { averageComparisonText, priceAxisDomain, priceHistoryStats } from '@/lib/price-history-stats';
+import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: true },
@@ -201,6 +200,11 @@ function ProductPage() {
   const historyStats = useMemo(() => priceHistoryStats(data?.priceHistory ?? [], data?.price), [data?.priceHistory, data?.price]);
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
+  const priceVerdict = priceVerdictText(historyStats?.diffPercent ?? null);
+  const specRows = useMemo(
+    () => partnerAttributes({ attributes: data?.attributes ?? [], ean: data?.ean }, data?.source ?? '').map(item => [item.name, item.value] as const),
+    [data?.attributes, data?.ean, data?.source],
+  );
 
   const attribute = (needle: string) =>
     data?.attributes.find((item) => item.name.toLowerCase().includes(needle))?.value ?? "—";
@@ -338,6 +342,11 @@ function ProductPage() {
                     <p className="font-display text-2xl font-bold text-foreground">
                       {data.price ? formatBRL(data.price) : "Indisponível"}
                     </p>
+                    {priceVerdict ? (
+                      <p className={cn("mt-1 text-xs font-semibold", (historyStats?.diffPercent ?? 0) < 0 ? "text-savings" : "text-muted-foreground")}>
+                        {priceVerdict}
+                      </p>
+                    ) : null}
                     {data.freeShipping ? (
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-savings">
                         <Truck className="size-3.5" /> Frete grátis
@@ -386,17 +395,13 @@ function ProductPage() {
               </div>
             </section>
 
-            {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
-              <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
-              <div className="mt-3"><FormattedDescription text={data.description} /></div>
-            </section>}
-
             <CompareOffers product={data} />
 
             {data.last_synced_at && <p className="mt-3 text-xs text-muted-foreground">Preço atualizado em {new Date(data.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p>}
-            <RelatedAlternatives key={`alternatives-${data.id}`} id={data.id} />
-            <ProductBuying id={data.id} title={data.title} />
-            <BlogPromotions posts={blogPosts} variant="product" />
+            {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
+              <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
+              <StoreDescription text={data.description} />
+            </section>}
             {hasRealPriceHistory(data.priceHistory) && (
               <section className="mt-8 rounded-xl border border-border bg-card p-5" aria-labelledby="price-history-heading">
                 <h2 id="price-history-heading" className="font-display text-lg font-semibold text-graphite">Histórico de preços</h2>
@@ -491,13 +496,19 @@ function ProductPage() {
                 </p>
               </section>
             )}
-            <Tabs defaultValue="specs" className="mt-8">
-              <TabsList className="flex w-full justify-start gap-1 overflow-x-auto rounded-lg bg-muted/60 p-1 text-xs">
-                <TabsTrigger value="specs">Ficha técnica</TabsTrigger>
-                {(data.pros.length > 0 || data.cons.length > 0) && <TabsTrigger value="pros">Prós e Contras</TabsTrigger>}
-              </TabsList>
-
-              <TabsContent value="pros" className="mt-3">
+            {specRows.length > 0 && (
+              <section className="mt-8 rounded-xl border border-border bg-card p-5" aria-labelledby="specs-heading">
+                <h2 id="specs-heading" className="mb-3 font-display text-lg font-semibold text-graphite">Ficha técnica</h2>
+                <div className="overflow-x-auto">
+                  <SpecsTable rows={specRows} />
+                </div>
+              </section>
+            )}
+            <BlogPromotions posts={blogPosts} variant="product" />
+            <ProductBuying id={data.id} title={data.title} />
+            <RelatedAlternatives key={`alternatives-${data.id}`} id={data.id} />
+            {(data.pros.length > 0 || data.cons.length > 0) && (
+              <section className="mt-8" aria-label="Prós e Contras">
                 <div className="grid gap-5 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
                   <div>
                     <h2 className="flex items-center gap-2 font-display text-sm font-semibold">
@@ -520,21 +531,9 @@ function ProductPage() {
                     </ul>
                   </div>
                 </div>
-              </TabsContent>
+              </section>
+            )}
 
-              <TabsContent value="specs" className="mt-3">
-                <div className="grid gap-6 rounded-xl border border-border bg-card p-5">
-                  <div className="overflow-x-auto">
-                    <h2 className="mb-3 font-display text-lg font-semibold text-graphite">Informações básicas</h2>
-                    <SpecsTable
-                      rows={partnerAttributes({ attributes: data.attributes, ean: data.ean }, data.source).map(item => [item.name, item.value] as const)}
-                    />
-                  </div>
-
-                </div>
-              </TabsContent>
-
-            </Tabs>
 
             {data.qa.length > 0 ? (
               <section className="mt-8">
