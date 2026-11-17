@@ -408,8 +408,8 @@ export function attributeFields(input: AttributeInput, department: string, type:
     if (value !== null) present.push(key);
   }
   fields['attr_present'] = present;
-  // Size filters count store product groups: the healer gives every variant the sizes of the whole group.
-  if (hasGroupAttributes(keys) && typeof input.group_key === 'string' && input.group_key && input.group_key !== input.objectID) fields['attr_group_pending'] = true;
+  // Listings count store product groups: the healer gives every variant the values of the whole group.
+  if (typeof input.group_key === 'string' && input.group_key && !input.group_key.startsWith('single:') && input.group_key !== input.objectID) fields['attr_group_pending'] = true;
   return fields;
 }
 
@@ -445,8 +445,32 @@ export function formatAttributeParam(selection: Partial<Record<AttributeKey, str
   for (const key of ATTRIBUTE_KEYS) for (const slug of selection[key] ?? []) parts.push(`${DEFS[key].slug}.${slug}`);
   return parts.length ? parts.join(',') : undefined;
 }
-/** Group-level values (sizes): every record of a store product group carries the sizes of all its variants. */
-export function groupUnion(values: Array<unknown>) {
+/** Group-level values: every record of a store product group carries the values of all its variants. */
+export function groupUnion(values: Array<unknown>, key: AttributeKey = 'attr_tamanho') {
   const all = uniq(values.flatMap(v => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []));
-  return sortAttributeValues('attr_tamanho', all.map(value => ({ value, count: 0 }))).map(v => v.value);
+  return sortAttributeValues(key, all.map(value => ({ value, count: 0 }))).map(v => v.value);
+}
+/**
+ * Applies group unions to per-record attribute fields: a value found on any variant is filterable on every
+ * variant, so the count after grouping equals the products a tick returns.
+ */
+export function mergeGroupAttributes<T extends Record<string, unknown>>(records: Array<{ group: string; keys: AttributeKey[]; fields: T }>) {
+  const union = new Map<string, Map<AttributeKey, unknown[]>>();
+  for (const { group, keys, fields } of records) {
+    const byKey = union.get(group) ?? new Map<AttributeKey, unknown[]>();
+    for (const key of keys) if (fields[key] != null) byKey.set(key, [...(byKey.get(key) ?? []), fields[key]]);
+    union.set(group, byKey);
+  }
+  return records.map(({ group, keys, fields }) => {
+    const byKey = union.get(group)!;
+    const out: Record<string, unknown> = { ...fields, attr_group_pending: false };
+    const present: string[] = [];
+    for (const key of keys) {
+      const values = groupUnion(byKey.get(key) ?? [], key);
+      out[key] = values.length === 0 ? null : values.length === 1 && !DEFS[key].multi ? values[0] : values;
+      if (values.length) present.push(key);
+    }
+    out['attr_present'] = present;
+    return out as T & { attr_group_pending: false; attr_present: string[] };
+  });
 }

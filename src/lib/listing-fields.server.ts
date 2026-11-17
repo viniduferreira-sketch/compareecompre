@@ -2,7 +2,7 @@ import { getAlgoliaIndexingConfig } from './algolia-indexing.server';
 import { listingFields, MISSING_LISTING_FIELDS } from './listing-fields';
 import { OUTDATED_TAXONOMY, TAXONOMY_INPUT_ATTRIBUTES, taxonomyFields, type ProductTaxonomyInput } from './product-taxonomy';
 import { storeMatches, type StoreControl } from './partner-stores';
-import { ATTRIBUTE_INPUT_ATTRIBUTES, OUTDATED_ATTRIBUTES, attributeFields, groupUnion, normalizeSize, typeAttributeKeys, type AttributeInput } from './product-attributes';
+import { ATTRIBUTE_INPUT_ATTRIBUTES, OUTDATED_ATTRIBUTES, attributeFields, mergeGroupAttributes, typeAttributeKeys, type AttributeInput } from './product-attributes';
 
 type TaxonomyHit = ProductTaxonomyInput & { objectID: string; medicine?: boolean; source?: string; merchant_id?: string; organizationId?: string };
 /** Partial update for one record: new taxonomy plus the site_hidden change a medicine flag implies. */
@@ -79,16 +79,11 @@ export async function healAttributeFields(limit = 5000) {
 }
 
 const quoteFacet = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-type GroupHit = { objectID: string; group_key?: string; size?: unknown; attributes?: unknown; department?: string; site_type?: string; attr_present?: string[]; attr_tamanho?: unknown };
-const ownSizeOf = (hit: GroupHit) => {
-  const sheet = Array.isArray(hit.attributes) ? (hit.attributes as Array<{ name?: string; value?: string }>).find(a => /^tamanho$/i.test(String(a?.name ?? '')))?.value : undefined;
-  return normalizeSize(hit.size) ?? normalizeSize(sheet);
-};
-/** Every record of a pending store product group gets the sizes of all its variants (counts follow product groups). */
+/** Every record of a pending store product group gets the attribute values of all its variants (counts follow product groups). */
 export async function healGroupAttributes(maxGroups = 3000) {
   const { client, indexName } = getAlgoliaIndexingConfig();
   const keys = new Set<string>();
-  await client.browseObjects<GroupHit>({
+  await client.browseObjects<{ objectID: string; group_key?: string }>({
     indexName,
     browseParams: { query: '', hitsPerPage: 1000, filters: 'attr_group_pending:true', attributesToRetrieve: ['group_key'] },
     aggregator: (response) => { for (const hit of response.hits) if (hit.group_key && keys.size < maxGroups) keys.add(hit.group_key); },
@@ -97,24 +92,16 @@ export async function healGroupAttributes(maxGroups = 3000) {
   let updated = 0;
   for (let i = 0; i < list.length; i += 50) {
     const chunk = list.slice(i, i + 50);
-    const members: GroupHit[] = [];
-    await client.browseObjects<GroupHit>({
+    const members: AttributeHit[] = [];
+    await client.browseObjects<AttributeHit>({
       indexName,
-      browseParams: { query: '', hitsPerPage: 1000, filters: chunk.map(key => `group_key:${quoteFacet(key)}`).join(' OR '), attributesToRetrieve: ['group_key', 'size', 'attributes', 'department', 'site_type', 'attr_present'] },
+      browseParams: { query: '', hitsPerPage: 1000, filters: chunk.map(key => `group_key:${quoteFacet(key)}`).join(' OR '), attributesToRetrieve: [...ATTRIBUTE_INPUT_ATTRIBUTES, 'department', 'site_type'] },
       aggregator: (response) => { members.push(...response.hits); },
     });
-    const sizes = new Map<string, string[]>();
-    for (const hit of members) { const size = ownSizeOf(hit); if (size && hit.group_key) { const known = sizes.get(hit.group_key) ?? []; known.push(size); sizes.set(hit.group_key, known); } }
-    const updates = members.map(hit => {
-      const usesSize = typeAttributeKeys(hit.department, hit.site_type).includes('attr_tamanho');
-      if (!usesSize) return { objectID: hit.objectID, attr_group_pending: false };
-      const union = groupUnion(sizes.get(hit.group_key ?? '') ?? []);
-      const present = new Set(hit.attr_present ?? []);
-      if (union.length) present.add('attr_tamanho'); else present.delete('attr_tamanho');
-      return { objectID: hit.objectID, attr_tamanho: union.length ? union : null, attr_present: [...present], attr_group_pending: false };
-    });
-    for (let j = 0; j < updates.length; j += 1000) await client.partialUpdateObjects({ indexName, objects: updates.slice(j, j + 1000), createIfNotExists: false, waitForTasks: false });
-    updated += updates.length;
+    // Recomputed from each variant's own data, so values of removed variants drop out.
+    const merged = mergeGroupAttributes(members.map(hit => ({ group: String(hit.group_key), keys: typeAttributeKeys(hit.department, hit.site_type), fields: { objectID: hit.objectID, ...attributeFields(hit, hit.department ?? '', hit.site_type ?? '') } })));
+    for (let j = 0; j < merged.length; j += 1000) await client.partialUpdateObjects({ indexName, objects: merged.slice(j, j + 1000), createIfNotExists: false, waitForTasks: false });
+    updated += merged.length;
   }
   return updated;
 }
@@ -126,25 +113,28 @@ export async function healGroupAttributes(maxGroups = 3000) {
 export async function preserveGroupAttributes<T extends Record<string, unknown> & { objectID: string }>(records: T[]): Promise<T[]> {
   const pending = records.filter(record => record['attr_group_pending'] === true);
   if (!pending.length) return records;
-  const byGroup = new Map<string, string[]>();
-  for (const record of pending) { const key = String(record['group_key']); byGroup.set(key, [...(byGroup.get(key) ?? []), ...((record['attr_tamanho'] as string[] | null) ?? [])]); }
+  const keysOf = (record: Record<string, unknown>) => typeAttributeKeys(record['department'] as string, record['site_type'] as string);
+  const stored = new Map<string, Record<string, unknown>>();
   try {
     const { client, indexName } = getAlgoliaIndexingConfig();
-    const { results } = await client.getObjects<{ objectID: string; group_key?: string; attr_tamanho?: unknown }>({ requests: pending.map(record => ({ indexName, objectID: record.objectID, attributesToRetrieve: ['group_key', 'attr_tamanho'] })) });
-    for (const stored of results) {
-      if (!stored?.group_key || !Array.isArray(stored.attr_tamanho)) continue;
-      const known = byGroup.get(stored.group_key);
-      if (known) known.push(...stored.attr_tamanho.filter((v): v is string => typeof v === 'string'));
-    }
+    const { results } = await client.getObjects<Record<string, unknown> & { objectID: string }>({ requests: pending.map(record => ({ indexName, objectID: record.objectID, attributesToRetrieve: ['group_key', ...keysOf(record)] })) });
+    for (const hit of results) if (hit?.objectID) stored.set(hit.objectID, hit);
   } catch (error) {
     console.error('Group attribute lookup failed', error instanceof Error ? error.message : error);
   }
+  // Stored values already hold the rest of the group; the batch adds its own variants.
+  const entries = pending.flatMap(record => {
+    const group = String(record['group_key']);
+    const own = { group, keys: keysOf(record), fields: record as Record<string, unknown> };
+    const old = stored.get(record.objectID);
+    return old && old['group_key'] === group ? [own, { group, keys: own.keys, fields: old }] : [own];
+  });
+  const merged = mergeGroupAttributes(entries);
+  const byId = new Map<string, Record<string, unknown>>();
+  merged.forEach((fields, index) => { const entry = entries[index]!; if (entry.fields === stored.get(String(entry.fields['objectID']))) return; byId.set(String(fields['objectID']), fields); });
   return records.map(record => {
-    if (record['attr_group_pending'] !== true) return record;
-    const union = groupUnion(byGroup.get(String(record['group_key'])) ?? []);
-    if (!union.length) return record;
-    const present = new Set((record['attr_present'] as string[] | undefined) ?? []);
-    present.add('attr_tamanho');
-    return { ...record, attr_tamanho: union, attr_present: [...present] };
+    const fields = byId.get(record.objectID);
+    // Still pending: the scheduled heal recomputes the whole group from every variant.
+    return fields ? { ...record, ...fields, attr_group_pending: true } as T : record;
   });
 }

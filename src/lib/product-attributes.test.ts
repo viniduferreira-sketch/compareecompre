@@ -57,3 +57,17 @@ describe('attribute filters in listings', () => {
     expect(head.links[0]?.href).toBe('https://compareecompre.com/categoria/casa/ar-condicionado');
   });
 });
+
+describe('group attributes', () => {
+  it('a value found on any variant is filterable on every variant of the store group', async () => {
+    const { mergeGroupAttributes } = await import('./product-attributes');
+    const keys = typeAttributeKeys('Moda', 'Tênis');
+    const a = attributeFields({ objectID: 'a', group_key: 'awin|1|x', title: 'Tênis Nike Pegasus', audience: 'Masculino', size: '40' }, 'Moda', 'Tênis');
+    const b = attributeFields({ objectID: 'b', group_key: 'awin|1|x', title: 'Tênis Nike Pegasus', audience: 'Unissex', size: '38' }, 'Moda', 'Tênis');
+    expect(a['attr_group_pending']).toBe(true);
+    const [ma] = mergeGroupAttributes([{ group: 'awin|1|x', keys, fields: a }, { group: 'awin|1|x', keys, fields: b }]);
+    expect(ma?.['attr_tamanho']).toEqual(['38', '40']);
+    expect(ma?.['attr_genero']).toEqual(['Masculino', 'Unissex']);
+    expect(attributeFields({ objectID: 'c', group_key: 'single:c', title: 'Tênis' }, 'Moda', 'Tênis')['attr_group_pending']).toBeUndefined();
+  });
+});
