@@ -35,7 +35,7 @@ const TYPES: readonly [string, RegExp][] = [
   ['Liquidificadores', /\b(liquidificadores?|blenders?)\b/], ['Cafeteiras', /\b(cafeteiras?)\b/],
   ['Brinquedos', /\b(brinquedos?|toys|lego)\b/],
 ];
-function typeFrom(value: string) {
+function typeFrom(value: string, singularPlurals = false) {
   const n = normalized(value);
   // Explicit accessories/components are not the device they are compatible with.
   if (/^(?:suporte|cabo|capa|adaptador|carregador|pelicula|meias?|mochila|bolsa|bone)\b/.test(n.trim())) return 'Acessórios';
@@ -47,7 +47,9 @@ function typeFrom(value: string) {
   // A path's final segment is more specific than its parent category.
   const segments = n.split(/\s*[>|/]\s*/).reverse();
   for (const segment of segments) {
-    const matches = TYPES.filter(([, pattern]) => pattern.test(segment));
+    // Optionally also read singular words whose plural adds "es" (celular, monitor, ventilador).
+    const plural = singularPlurals ? segment.replace(/\b([a-z]+r)\b/g, '$1es') : segment;
+    const matches = TYPES.filter(([, pattern]) => pattern.test(segment) || pattern.test(plural));
     if (matches.length === 1) return matches[0]?.[0] ?? null;
     if (matches.length > 1) return null;
   }
@@ -62,9 +64,9 @@ function audienceFrom(value: string): string[] {
   if (/\b(infantil|infantis|criancas?|kids|children|junior|bebes?|babies|boys|girls|meninos?|meninas?)\b/.test(n)) result.push('Infantil');
   return result;
 }
-export function classifyStoreProduct(input: ProductFilterInput) {
+export function classifyStoreProduct(input: ProductFilterInput, options: { singularPlurals?: boolean } = {}) {
   const paths = [input.product_type, input.merchant_category_path, input.category_path, input.merchant_category, input.category_name, input.category].filter((v): v is string => Boolean(v?.trim()));
-  const productType = input.productType || paths.map(typeFrom).find(Boolean) || typeFrom(input.title ?? '');
+  const productType = input.productType || paths.map(path => typeFrom(path, options.singularPlurals)).find(Boolean) || typeFrom(input.title ?? '', options.singularPlurals);
   const feedAudience = audienceFrom(paths.join(' '));
   const audience = input.audience?.length ? input.audience : feedAudience.length ? feedAudience : audienceFrom(input.title ?? '');
   return { productType: productType || null, audience };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RELATED_CONFIG, selectRelated, similarScreen, titleFeatures, type RelatedHit } from './related-products';
+import { RELATED_CONFIG, chooseCategoryBlock, selectRelated, similarScreen, titleFeatures, type RelatedHit } from './related-products';
 const current: RelatedHit = { objectID: 'current', title: 'Atual', price: 100, categoryName: 'Casa', group_key: 'same' };
 const hit = (id: string, extra: Partial<RelatedHit> = {}): RelatedHit => ({ ...current, objectID: id, group_key: id, ...extra });
 describe('related product rules', () => {
@@ -62,5 +62,21 @@ describe('related product rules', () => {
     expect(similarScreen(50, 55)).toBe(true);
     expect(similarScreen(50, 65)).toBe(false);
     expect(similarScreen(null, 65)).toBe(true);
+  });
+  it('limits the "Mais em" block to 50% to 200% of the current price', () => {
+    expect(RELATED_CONFIG.categoryPriceRange).toEqual([0.5, 2]);
+    const [lower, upper] = RELATED_CONFIG.categoryPriceRange;
+    expect(selectRelated([hit('49', { price: 49 }), hit('50', { price: 50 }), hit('200', { price: 200 }), hit('201', { price: 201 })], current, { limit: 8, min: 100 * lower, max: 100 * upper, preferOtherBrands: true }).map(h => h.price)).toEqual([50, 200]);
+  });
+  it('shows the same-type products that exist when fewer than four qualify and the category has none', () => {
+    const tvs = [hit('tv1'), hit('tv2')];
+    expect(chooseCategoryBlock(tvs, [])).toEqual({ sameType: true, hits: tvs });
+    expect(chooseCategoryBlock([hit('a'), hit('b'), hit('c'), hit('d')], [hit('x')]).sameType).toBe(true);
+  });
+  it('recognizes singular "Celular" titles as phones in the "Mais em" block', () => {
+    const iphone = hit('iphone', { title: 'iPhone 16 Apple 128GB', categoryName: 'Celulares', merchant_category: 'Celular & Smartphone > Smartphones > iPhone' });
+    const realme = hit('realme', { title: 'Celular Realme 16 Pro Plus 5g 12gb 512gb', brand: 'Realme', categoryName: 'Celulares', category: 'MLB1055' });
+    expect(selectRelated([realme], iphone, { limit: 8, sameType: true, singularPlurals: true }).map(h => h.objectID)).toEqual(['realme']);
+    expect(selectRelated([realme], iphone, { limit: 8, sameType: true }).map(h => h.objectID)).toEqual([]);
   });
 });

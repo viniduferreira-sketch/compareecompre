@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { publicSearchClient } from './algolia-public';
 import { getPublicStores } from './partner-stores.functions';
 import { selectVisibleOffers } from './offer-freshness';
-import { RELATED_CONFIG, RELATED_VISIBILITY, selectRelated, alternativeProductType, typeSearchTerm, type RelatedHit } from './related-products';
+import { RELATED_CONFIG, RELATED_VISIBILITY, selectRelated, alternativeProductType, typeSearchTerm, chooseCategoryBlock, type RelatedHit } from './related-products';
 
 const indexName = 'produtos_mercado_livre';
 function config() {
@@ -55,16 +55,18 @@ export const alternativesQuery = (current: RelatedHit) => queryOptions({
     return selectRelated(pool, current, { limit: RELATED_CONFIG.alternativeCount, min, max, sameType: true, preferOtherBrands: true, preferSimilarScreen: true });
   },
 });
-/** Same-type products when there are at least four; otherwise the site-category block (shown only when full). */
+/** Only 50%-200% of the current price, varied brands, never repeating the alternatives; fewer than four are shown as they are. */
 export const categoryRelatedQuery = (current: RelatedHit, exclude: string[], excludeGroups: string[]) => queryOptions({
-  queryKey: ['related-category', 'type-v1', current.objectID, exclude, excludeGroups], staleTime: 300000,
+  queryKey: ['related-category', 'type-v2', current.objectID, current.price, exclude, excludeGroups], staleTime: 300000,
   queryFn: async (): Promise<{ label: string; hits: RelatedHit[] }> => {
-    const type = alternativeProductType(current);
-    if (type) {
-      const sameType = selectRelated(merge(await candidates(current, 0, Infinity, type), await typeCandidates(type)), current, { limit: RELATED_CONFIG.categoryCount, exclude, excludeGroups, sameType: true });
-      if (sameType.length >= 4) return { label: type, hits: sameType };
-    }
-    const selected = selectRelated(await candidates(current), current, { limit: RELATED_CONFIG.categoryCount, exclude, excludeGroups });
-    return { label: current.categoryName ?? current.category ?? 'Produtos', hits: selected.length === RELATED_CONFIG.categoryCount ? selected : [] };
+    const [lower, upper] = RELATED_CONFIG.categoryPriceRange;
+    const min = current.price * lower, max = current.price * upper;
+    const options = { limit: RELATED_CONFIG.categoryCount, min, max, exclude, excludeGroups, preferOtherBrands: true };
+    const type = alternativeProductType(current, { singularPlurals: true });
+    const pool = type ? merge(await candidates(current, min, max, type), await typeCandidates(type, min, max)) : [];
+    const sameType = type ? selectRelated(pool, current, { ...options, sameType: true, singularPlurals: true }) : [];
+    const category = sameType.length >= RELATED_CONFIG.categoryMinimum ? [] : selectRelated(await candidates(current, min, max), current, options);
+    const block = chooseCategoryBlock(sameType, category);
+    return { label: block.sameType && type ? type : current.categoryName ?? current.category ?? 'Produtos', hits: block.hits };
   },
 });

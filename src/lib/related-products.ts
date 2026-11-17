@@ -12,12 +12,12 @@ export type RelatedHit = StorefrontRecord & {
   brand?: string | null; popularity_score?: number; status?: string; quality_status?: string;
   site_hidden?: boolean; price_review_status?: string; last_synced_at?: string;
 };
-export const RELATED_CONFIG = { alternativeCount: 4, categoryCount: 8, maxPerBrand: 2, alternativePriceRange: [0.6, 1.5] } as const;
+export const RELATED_CONFIG = { alternativeCount: 4, categoryCount: 8, maxPerBrand: 2, alternativePriceRange: [0.6, 1.5], categoryPriceRange: [0.5, 2], categoryMinimum: 4 } as const;
 export const RELATED_VISIBILITY = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
 const normalize = (text: string) => text.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-export function alternativeProductType(hit: RelatedHit) {
-  const type = classifyStoreProduct(hit).productType;
+export function alternativeProductType(hit: RelatedHit, options: { singularPlurals?: boolean } = {}) {
+  const type = classifyStoreProduct(hit, options).productType;
   // These catch-all families do not prove that two products are the same type.
   return type && !['Acessórios', 'Brinquedos'].includes(type) ? type : null;
 }
@@ -60,8 +60,9 @@ export function similarScreen(current: number | null, other: number | null) {
 /** Long letter+digit model codes (50NU850BPSA); a shared one means the same model listed again. */
 const modelCodes = (title: string) => new Set(title.toUpperCase().match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/g) ?? []);
 
-export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: { limit: number; brandLimit?: number; min?: number; max?: number; exclude?: string[]; excludeGroups?: string[]; sameType?: boolean; preferOtherBrands?: boolean; preferSimilarScreen?: boolean }) {
-  const currentType = options.sameType ? alternativeProductType(current) : null;
+export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: { limit: number; brandLimit?: number; min?: number; max?: number; exclude?: string[]; excludeGroups?: string[]; sameType?: boolean; singularPlurals?: boolean; preferOtherBrands?: boolean; preferSimilarScreen?: boolean }) {
+  const typeOptions = { singularPlurals: options.singularPlurals };
+  const currentType = options.sameType ? alternativeProductType(current, typeOptions) : null;
   if (options.sameType && !currentType) return [];
   const seen = new Set([current.objectID, ...(options.exclude ?? [])]);
   const groups = new Set([...(current.group_key ? [current.group_key] : []), ...(options.excludeGroups ?? [])]);
@@ -71,7 +72,7 @@ export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: 
   const eligible = [...hits].sort((a,b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0)).filter(hit => {
     // Same type means the same kind of product from any store, even when the store files it in another site category.
     if (options.sameType) {
-      if (alternativeProductType(hit) !== currentType || !sameSubcategory(hit, current)) return false;
+      if (alternativeProductType(hit, typeOptions) !== currentType || !sameSubcategory(hit, current)) return false;
       if ([...modelCodes(hit.title)].some(code => currentModels.has(code))) return false;
     } else if ((hit.categoryName ?? hit.category) !== (current.categoryName ?? current.category)) return false;
     if (!Number.isFinite(hit.price) || hit.price <= 0 || hit.status === 'unavailable' || hit.quality_status === 'rejected' || hit.site_hidden || hit.price_review_status === 'pending') return false;
@@ -117,6 +118,14 @@ export function titleFeatures(title: string): string[] {
   const volume = /(?<![\w.,])(\d{1,3}(?:[.,]\d)?)\s?(?:L|litros)\b/.exec(title);
   if (volume) add(`${volume[1]!.replace('.', ',')}L`);
   return features.slice(0, 3);
+}
+
+/** "Mais em ..." block: same-type products when at least the minimum qualify, else the site category; with fewer, whatever exists. */
+export function chooseCategoryBlock(sameType: RelatedHit[], category: RelatedHit[]) {
+  const minimum = RELATED_CONFIG.categoryMinimum;
+  if (sameType.length >= minimum) return { sameType: true, hits: sameType };
+  if (category.length >= minimum || category.length > sameType.length) return { sameType: false, hits: category };
+  return { sameType: true, hits: sameType };
 }
 
 export function relatedOffer(hit: RelatedHit): Offer {
