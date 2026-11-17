@@ -49,6 +49,7 @@ import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
+import { averageComparisonText, priceAxisDomain, priceHistoryStats } from '@/lib/price-history-stats';
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: true },
@@ -153,6 +154,11 @@ const PERIODS = [
   { label: "1 ano", days: 365 },
 ];
 
+const formatAxisBRL = (value: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(value);
+
+const formatChartDate = (ts: number) => new Date(ts).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
 function prettyCategory(domain: string | null) {
   if (!domain) return "Produtos";
   const raw = domain.split("-").slice(1).join(" ").toLowerCase().replace(/_/g, " ");
@@ -176,9 +182,23 @@ function ProductPage() {
 
   const history = useMemo(
     () => (data?.priceHistory ?? []).filter(point => Date.parse(point.date) >= Date.now() - period * 86400000)
-      .map(point => ({ ...point, date: new Date(point.date).toLocaleDateString("pt-BR", { timeZone: "UTC" }) })),
+      .map(point => ({ ...point, ts: Date.parse(point.date) }))
+      // Step chart: the latest registered price holds until now, so its step stays visible at the right edge.
+      .flatMap((point, index, all) => index === all.length - 1 && Date.now() > point.ts ? [point, { ...point, ts: Date.now() }] : [point]),
     [data?.priceHistory, period],
   );
+  const historyTicks = useMemo(() => {
+    const seen = new Set<string>();
+    return history.filter(point => {
+      const day = formatChartDate(point.ts);
+      if (seen.has(day)) return false;
+      seen.add(day);
+      return true;
+    }).map(point => point.ts);
+  }, [history]);
+  const historyStats = useMemo(() => priceHistoryStats(data?.priceHistory ?? [], data?.price), [data?.priceHistory, data?.price]);
+  const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
+  const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
 
   const attribute = (needle: string) =>
     data?.attributes.find((item) => item.name.toLowerCase().includes(needle))?.value ?? "—";
@@ -370,11 +390,104 @@ function ProductPage() {
             <RelatedAlternatives key={`alternatives-${data.id}`} id={data.id} />
             <ProductBuying id={data.id} title={data.title} />
             <BlogPromotions posts={blogPosts} variant="product" />
+            {hasRealPriceHistory(data.priceHistory) && (
+              <section className="mt-8 rounded-xl border border-border bg-card p-5" aria-labelledby="price-history-heading">
+                <h2 id="price-history-heading" className="font-display text-lg font-semibold text-graphite">Histórico de preços</h2>
+                {historyStats && (
+                  <>
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-lg bg-muted/60 p-2">
+                        <dt className="text-[11px] text-muted-foreground">Menor preço</dt>
+                        <dd className="font-display text-sm font-semibold text-foreground">{formatBRL(historyStats.min)}</dd>
+                      </div>
+                      <div className="rounded-lg bg-muted/60 p-2">
+                        <dt className="text-[11px] text-muted-foreground">Preço médio</dt>
+                        <dd className="font-display text-sm font-semibold text-foreground">{formatBRL(historyStats.average)}</dd>
+                      </div>
+                      <div className="rounded-lg bg-muted/60 p-2">
+                        <dt className="text-[11px] text-muted-foreground">Maior preço</dt>
+                        <dd className="font-display text-sm font-semibold text-foreground">{formatBRL(historyStats.max)}</dd>
+                      </div>
+                    </dl>
+                    {averageComparisonText(historyStats.diffPercent) && (
+                      <p className="mt-2 text-sm font-medium text-foreground">{averageComparisonText(historyStats.diffPercent)}.</p>
+                    )}
+                  </>
+                )}
+                <div className="mt-3 h-52 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={history} margin={{ left: 4, right: 8, top: 8, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="var(--savings)" stopOpacity={0.35} />
+                          <stop offset="100%" stopColor="var(--savings)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                      <XAxis
+                        dataKey="ts"
+                        type="number"
+                        scale="time"
+                        domain={["dataMin", "dataMax"]}
+                        ticks={historyTicks}
+                        tick={{ fontSize: 11 }}
+                        stroke="var(--muted-foreground)"
+                        minTickGap={24}
+                        tickFormatter={formatChartDate}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 11 }}
+                        stroke="var(--muted-foreground)"
+                        width={yAxisWidth}
+                        domain={yDomain}
+                        allowDataOverflow
+                        tickFormatter={formatAxisBRL}
+                      />
+                      <ChartTooltip
+                        formatter={(value: number) => [formatBRL(value), "Preço"]}
+                        labelFormatter={(value: number) => formatChartDate(value)}
+                        contentStyle={{
+                          borderRadius: 12,
+                          border: "1px solid var(--border)",
+                          background: "var(--card)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Area
+                        type="stepAfter"
+                        dataKey="price"
+                        baseValue={yDomain[0]}
+                        stroke="var(--savings)"
+                        strokeWidth={2}
+                        fill="url(#priceFill)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {PERIODS.map((item) => (
+                    <Button
+                      key={item.days}
+                      size="sm"
+                      variant={period === item.days ? "ink" : "outline"}
+                      className="rounded-full"
+                      onClick={() => setPeriod(item.days)}
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
+
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Preços registrados em datas anteriores para esta oferta.
+                </p>
+              </section>
+            )}
             <Tabs defaultValue="specs" className="mt-8">
               <TabsList className="flex w-full justify-start gap-1 overflow-x-auto rounded-lg bg-muted/60 p-1 text-xs">
                 <TabsTrigger value="specs">Ficha técnica</TabsTrigger>
                 {(data.pros.length > 0 || data.cons.length > 0) && <TabsTrigger value="pros">Prós e Contras</TabsTrigger>}
-                {hasRealPriceHistory(data.priceHistory) && <TabsTrigger value="history">Histórico de preços</TabsTrigger>}
               </TabsList>
 
               <TabsContent value="pros" className="mt-3">
@@ -414,65 +527,6 @@ function ProductPage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="history" className="mt-3">
-                <div className="rounded-xl border border-border bg-card p-5">
-                  <h2 className="font-display text-sm font-semibold">Histórico de preços</h2>
-                  <div className="mt-3 h-52 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={history} margin={{ left: 4, right: 8, top: 8, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="var(--savings)" stopOpacity={0.35} />
-                            <stop offset="100%" stopColor="var(--savings)" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={24} />
-                        <YAxis
-                          tick={{ fontSize: 11 }}
-                          stroke="var(--muted-foreground)"
-                          width={64}
-                          tickFormatter={(value: number) => formatBRL(value)}
-                        />
-                        <ChartTooltip
-                          formatter={(value: number) => [formatBRL(value), "Preço"]}
-                          contentStyle={{
-                            borderRadius: 12,
-                            border: "1px solid var(--border)",
-                            background: "var(--card)",
-                            fontSize: 12,
-                          }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="price"
-                          stroke="var(--savings)"
-                          strokeWidth={2}
-                          fill="url(#priceFill)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {PERIODS.map((item) => (
-                      <Button
-                        key={item.days}
-                        size="sm"
-                        variant={period === item.days ? "ink" : "outline"}
-                        className="rounded-full"
-                        onClick={() => setPeriod(item.days)}
-                      >
-                        {item.label}
-                      </Button>
-                    ))}
-                  </div>
-
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Preços registrados em datas anteriores para esta oferta.
-                  </p>
-                </div>
-              </TabsContent>
             </Tabs>
             {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
               <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
