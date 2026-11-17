@@ -58,7 +58,7 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
     seoIndexable: policy.indexable, stale: policy.stale, priceHistory: policy.history,
     status: policy.unavailable ? "unavailable" : p.status,
     categoryName: p.categoryName,
-    id: p.objectID, source: id.startsWith("lomadee-") ? "lomadee" : "awin", store: p.store, title: p.title,
+    id: p.objectID, source: id.startsWith("lomadee-") ? "lomadee" : "awin", store: p.store, title: typeof p["grouped_title"] === "string" && p["grouped_title"] ? p["grouped_title"] : p.title,
     images: p.images.length ? p.images : p.imageUrl ? [p.imageUrl] : [],
     price: policy.unavailable || isOfferExpired(p) ? null : p.price,
     originalPrice: p.originalPrice, discountPercent: p.discountPercent,

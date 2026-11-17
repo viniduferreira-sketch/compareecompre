@@ -93,11 +93,42 @@ function titleSizeGroupId(record: PopularityRecord, store: string): string {
   const words = normalizePolicyText(record.title ?? "").split(" ").filter(Boolean);
   const declared = normalizePolicyText(record.size ?? "");
   if (declared && !titleSize(declared)) return single;
-  const positions = words.flatMap((word, index) => (declared ? word === declared : titleSize(word)) ? [index] : []);
-  if (positions.length !== 1) return single;
-  const title = words.filter((_, index) => index !== positions[0]).join(" ");
+  const position = titleSizePosition(words, declared);
+  if (position < 0) return single;
+  const title = words.filter((_, index) => index !== position).join(" ");
   if (!title) return single;
   return `${record.source}|${store}|title:${title}|colour:title`;
+}
+
+/**
+ * Index of the one size number in the title. The declared size wins; when the feed's
+ * size field disagrees with the title (e.g. title "35", size "36"), the single in-range
+ * number of the title is used instead. Ambiguous titles return -1.
+ */
+function titleSizePosition(words: string[], declared: string): number {
+  const matching = declared ? words.flatMap((word, index) => word === declared ? [index] : []) : [];
+  const positions = matching.length ? matching : words.flatMap((word, index) => titleSize(word) ? [index] : []);
+  return positions.length === 1 ? positions[0]! : -1;
+}
+
+export function isTitleSizeGroup(groupKey: string | null | undefined): boolean {
+  return typeof groupKey === "string" && !groupKey.startsWith("single:") && groupKey.endsWith("|colour:title");
+}
+
+/** Original title (case and accents kept) without the size number used for grouping. */
+export function titleWithoutSize(title: string, size?: string | null): string {
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  const declared = normalizePolicyText(size ?? "");
+  const position = titleSizePosition(words.map((word) => normalizePolicyText(word)), declared && titleSize(declared) ? declared : "");
+  return position < 0 ? title : words.filter((_, index) => index !== position).join(" ");
+}
+
+/** Shared card/page name only for title-size groups with at least two active offers. */
+export function sizeGroupTitles(members: Array<{ objectID: string; title?: string | null; size?: string | null; group_key?: string | null; status?: string | null }>) {
+  const counts = new Map<string, number>();
+  for (const member of members) if (isTitleSizeGroup(member.group_key) && member.status === "active") counts.set(member.group_key!, (counts.get(member.group_key!) ?? 0) + 1);
+  return new Map(members.map((member) => [member.objectID,
+    member.status === "active" && (counts.get(member.group_key ?? "") ?? 0) >= 2 && member.title ? titleWithoutSize(member.title, member.size) : null]));
 }
 
 /** Sizes of the same grouped product, numerically when possible; sizes repeated across offers appear once. */

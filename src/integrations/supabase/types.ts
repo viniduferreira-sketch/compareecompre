@@ -950,6 +950,18 @@ export type Database = {
           size: string
         }[]
       }
+      catalog_size_group_members: {
+        Args: { _keys: string[] }
+        Returns: {
+          group_key: string
+          grouped_title: string
+          object_id: string
+          size: string
+          source: string
+          status: string
+          title: string
+        }[]
+      }
       claim_awin_merchant_slots: {
         Args: {
           _batch: number
@@ -971,6 +983,10 @@ export type Database = {
       count_blog_view: { Args: { _id: string }; Returns: undefined }
       expire_idle_awin_jobs: { Args: never; Returns: number }
       outbound_click_report: { Args: never; Returns: Json }
+      patch_catalog_grouped_titles: {
+        Args: { _updates: Json }
+        Returns: number
+      }
       patch_catalog_popularity: { Args: { _updates: Json }; Returns: number }
       patch_catalog_price_review: { Args: { _updates: Json }; Returns: number }
       patch_store_display: {

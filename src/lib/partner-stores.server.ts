@@ -3,17 +3,24 @@ import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
 import type { LomadeeBrand } from "./lomadee-catalog";
 import { storeMatches, type StoreControl } from "./partner-stores";
 import { productGroupId, type PopularityRecord } from "./popularity";
+import { applySizeGroupTitles, saveSizeGroupTitles } from "./popularity.server";
 
 /** Updates only grouping keys, never imports, visibility, prices or affiliate links. */
 export async function groupingPage(store: StoreControl & { group_variants: boolean }, cursor?: string) {
   const { client, indexName } = getAlgoliaIndexingConfig();
-  const page = await client.browse<PopularityRecord & { merchant_id?: string; organizationId?: string }>({ indexName, browseParams: cursor ? { cursor } : { hitsPerPage: 500 } });
-  const updates = page.hits.filter((record) => storeMatches(store, record)).map((record) => ({ objectID: record.objectID, group_key: productGroupId({ ...record, store: store.external_id }, store.group_variants) }));
+  const page = await client.browse<PopularityRecord & { merchant_id?: string; organizationId?: string; grouped_title?: string | null }>({ indexName, browseParams: cursor ? { cursor } : { hitsPerPage: 500 } });
+  const matching = page.hits.filter((record) => storeMatches(store, record));
+  const updates = matching.map((record) => ({ objectID: record.objectID, group_key: productGroupId({ ...record, store: store.external_id }, store.group_variants) }));
   if (updates.length) {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const saved = await db.rpc("patch_store_groups", { _updates: updates, _network: store.network });
     if (saved.error) throw new Error(`Falha ao salvar agrupamento: ${saved.error.code} ${saved.error.message}`);
     await client.partialUpdateObjects({ indexName, objects: updates, createIfNotExists: false, waitForTasks: true });
+    // Shared names without the size number follow the new keys; stored group members are patched too.
+    const keyed = matching.map((record, index) => ({ ...record, source: record.source ?? store.network, group_key: updates[index]!.group_key }));
+    const named = await applySizeGroupTitles(keyed);
+    await saveSizeGroupTitles(named.flatMap((record, index) => (record.grouped_title ?? null) !== (keyed[index]!.grouped_title ?? null)
+      ? [{ objectID: record.objectID, source: record.source, grouped_title: record.grouped_title ?? null }] : []));
   }
   return { count: updates.length, cursor: page.cursor ?? null };
 }

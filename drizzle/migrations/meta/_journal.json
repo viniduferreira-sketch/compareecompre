@@ -232,6 +232,13 @@
       "when": 1794872799662,
       "tag": "0032_catalog_group_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794873898543,
+      "tag": "0033_size_group_titles",
+      "breakpoints": true
     }
   ]
 }

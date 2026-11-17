@@ -11,6 +11,7 @@ export type { Offer, OfferFilter, OfferSort } from "./search-offers.functions";
 type AlgoliaOffer = StorefrontRecord & {
   objectID: string;
   title: string;
+  grouped_title?: string | null;
   imageUrl: string | null;
   store: string;
   price: number;
@@ -107,7 +108,7 @@ export async function searchOffers({ data: input }: { data: { query: string; lim
           ...(facetFilters.length > 0 ? { facetFilters } : {}),
           typoTolerance: true,
           attributesToRetrieve: [
-            "objectID", "title", "imageUrl", "store", "price", "originalPrice",
+            "objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice",
             "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at",
             "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link",
           ],
@@ -117,7 +118,7 @@ export async function searchOffers({ data: input }: { data: { query: string; lim
         if (!Number.isFinite(hit.price) || hit.price <= 0) return [];
         return [{
           id: hit.objectID,
-          title: hit.title,
+          title: hit.grouped_title || hit.title,
           imageUrl: hit.imageUrl,
           ...storefrontIdentity(hit),
           price: hit.price,
@@ -161,7 +162,7 @@ export async function getHomeOffers(): Promise<{
         { name: "Beleza", query: "" },
         { name: "Esportes", query: "" },
       ];
-      const ATTRS = ["objectID", "title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link"];
+      const ATTRS = ["objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link"];
       const activeFilter = PUBLIC_OFFER_FILTER;
       const publicStores = await getPublicStores();
       const storesResponse = await client.searchSingleIndex<AlgoliaOffer>({
@@ -199,7 +200,7 @@ export async function getHomeOffers(): Promise<{
         if (!Number.isFinite(hit.price) || hit.price <= 0 || !validProductImage(hit.imageUrl)) return [];
         return [{
           id: hit.objectID,
-          title: hit.title,
+          title: hit.grouped_title || hit.title,
           imageUrl: hit.imageUrl,
           ...storefrontIdentity(hit),
           price: hit.price,

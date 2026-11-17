@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculatePopularity, productGroupId, defaultVariantGrouping, sortedVariantSizes } from "./popularity";
+import { calculatePopularity, productGroupId, defaultVariantGrouping, sortedVariantSizes, titleWithoutSize, sizeGroupTitles } from "./popularity";
 
 const product = { objectID: "one", store: "Nike", source: "awin", title: "Tênis Nike Azul tamanho 42", gtin: "7891234567890", status: "active", inStock: true, imageUrl: "https://example.com/shoe.jpg", price: 70, originalPrice: 100 };
 describe("popularity and variants", () => {
@@ -82,5 +82,29 @@ describe("feeds with the size only in the title", () => {
 describe("sizes shown on a grouped product", () => {
   it("orders sizes numerically and removes repeats", () => {
     expect(sortedVariantSizes([{ size: "42" }, { size: "38" }, { size: "40" }, { size: "38" }]).map((v) => v.size)).toEqual(["38", "40", "42"]);
+  });
+});
+
+describe("names of products grouped by size", () => {
+  const shoe = { objectID: "a", source: "awin", store: "17698", title: "Tênis Olympikus Treino 44 Preto", size: "44" };
+  it("groups an item whose size field disagrees with the size in its title", () => {
+    expect(productGroupId({ ...shoe, objectID: "b", title: "Tênis Olympikus Treino 35 Preto", size: "36" }, true)).toBe(productGroupId(shoe, true));
+  });
+  it("removes only the size number from the shown name", () => {
+    expect(titleWithoutSize("Tênis Olympikus Proof 3 42 Preto", "42")).toBe("Tênis Olympikus Proof 3 Preto");
+    expect(titleWithoutSize("Tênis Olympikus Treino 35 Preto", "36")).toBe("Tênis Olympikus Treino Preto");
+  });
+  it("renames only groups with two or more active offers", () => {
+    const key = productGroupId(shoe, true);
+    const names = sizeGroupTitles([
+      { ...shoe, group_key: key, status: "active" },
+      { ...shoe, objectID: "b", title: "Tênis Olympikus Treino 38 Preto", size: "38", group_key: key, status: "active" },
+      { ...shoe, objectID: "c", title: "Tênis Olympikus Treino 40 Azul", size: "40", group_key: "awin|17698|title:tenis olympikus treino azul|colour:title", status: "active" },
+      { ...shoe, objectID: "d", title: "Tênis Nike Azul 42", group_key: "single:d", status: "active" },
+    ]);
+    expect(names.get("a")).toBe("Tênis Olympikus Treino Preto");
+    expect(names.get("b")).toBe("Tênis Olympikus Treino Preto");
+    expect(names.get("c")).toBeNull();
+    expect(names.get("d")).toBeNull();
   });
 });
