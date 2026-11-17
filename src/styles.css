@@ -320,7 +320,37 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: right center;
+}
+
+/* Box ratio matches the banner artwork (mobile 768x1460, desktop 2432x880). */
+.banner-image-box {
+  width: 100%;
+  aspect-ratio: 768 / 1460;
+}
+
+/* Wide phones/small tablets: cap the height; the artwork keeps its products in the lower band. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .banner-image-box {
+    max-height: 860px;
+  }
+}
+
+@media (min-width: 768px) {
+  .banner-image-box {
+    aspect-ratio: 2432 / 880;
+  }
+}
+
+/* Tablets: the text wraps taller than the ratio, so pin the artwork to the bottom at full width
+   instead of enlarging it under the text; its top edge fades into the box background. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .banner-image-box .category-scene-image {
+    inset: auto 0 0;
+    height: auto;
+    aspect-ratio: 2432 / 880;
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
 }
 
 :where(section[id], [id]) {
@@ -409,9 +439,7 @@
 
 @media (max-width: 767px) {
   .category-scene-image {
-    inset: auto 0 0;
-    height: 48%;
-    object-position: right center;
+    object-position: center bottom;
   }
 }
 

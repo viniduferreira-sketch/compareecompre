@@ -4,7 +4,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Header } from "@/components/marketplace/Header";
-import { HeroCarousel } from "@/components/marketplace/HeroCarousel";
+import { FIRST_BANNER_PRELOAD_LINKS, HeroCarousel } from "@/components/marketplace/HeroCarousel";
 import { SearchResults, type ActiveFilter } from "@/components/marketplace/OfferResults";
 import {categoryByName,categoryHref} from "@/lib/category-pages";
 import {storeSlug} from '@/lib/store-pages';
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://compareecompre.com/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://compareecompre.com/" }],
+    links: [{ rel: "canonical", href: "https://compareecompre.com/" }, ...FIRST_BANNER_PRELOAD_LINKS],
   }),
   validateSearch: (search: Record<string, unknown>): { q?: string|undefined;categoria?:string|undefined;category?:string|undefined;loja?:string|undefined } => ({loja:typeof search['loja']==='string'?search['loja']:undefined,q:typeof search['q']==='string'?search['q']:undefined,categoria:typeof search['categoria']==='string'?search['categoria']:undefined,category:typeof search['category']==='string'?search['category']:undefined}),
   component: Home,
