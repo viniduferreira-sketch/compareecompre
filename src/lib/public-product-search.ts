@@ -7,7 +7,7 @@ export const PUBLIC_PRODUCT_ATTRIBUTES = ['objectID','title','grouped_title','pr
 /** Bounded public-key requests: never recursively load or serialize the whole catalog. */
 export async function searchPublicProducts(options: {
   query?: string; page?: number; limit?: number; priceOrder?: boolean; priceDescending?: boolean;
-  filters?: string; facetFilters?: string[][]; facets?: string[];
+  filters?: string; facetFilters?: string[][]; facets?: string[]; extraAttributes?: string[];
 }) {
   const app = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
   const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
@@ -20,7 +20,7 @@ export async function searchPublicProducts(options: {
     filters: [RELATED_VISIBILITY, options.filters].filter(Boolean).join(' AND '),
     ...(options.facetFilters?.length ? { facetFilters: options.facetFilters } : {}),
     facets: options.facets ?? [], maxValuesPerFacet: 1000,
-    attributesToRetrieve: PUBLIC_PRODUCT_ATTRIBUTES,
+    attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, ...(options.extraAttributes ?? [])],
     // Do not turn a missing phrase into unrelated products by dropping its words.
     removeWordsIfNoResults: 'none',
   }] });

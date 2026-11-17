@@ -5,7 +5,7 @@ import { searchPublicProducts } from './public-product-search';
 
 export type PriceDrop = { id: string; title: string; imageUrl: string | null; store: string; category: string | null; categorySlug: string | null; previousPrice: number; currentPrice: number; dropPercent: number; changedAt: string };
 
-/** Real drops (>=5% in 7 days) from our own price history, joined to visible catalog records whose current price matches. */
+/** Mercado Livre products with more than one seller are excluded. Real drops (>=5% in 7 days) from our own price history, joined to visible catalog records whose current price matches. */
 export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async (): Promise<PriceDrop[]> => {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
@@ -16,14 +16,14 @@ export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async ():
   for (let i = 0; i < rows.length; i += 100) {
     const ids = rows.slice(i, i + 100).map(r => `objectID:${JSON.stringify(r.object_id)}`);
     if (!ids.length) continue;
-    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100 });
+    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount'] });
     for (const hit of result.hits) hits.set(hit.objectID, hit);
   }
   const out: PriceDrop[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
     const hit = hits.get(row.object_id);
-    if (!hit || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
+    if (!hit || (hit.source === 'mercadolivre' && Number((hit as { sellerCount?: number }).sellerCount) > 1) || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
     const offer = relatedOffer(hit);
     const key = (hit as { group_key?: string }).group_key || hit.objectID;
     if (seen.has(key)) continue;
