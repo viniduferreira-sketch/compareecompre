@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import type { CategorySearch } from '@/lib/category-pages';
+import { departmentLabel } from '@/lib/departments';
 import { activeFilterCount, applyListingChange, groupTypesByDepartment, sameListingSearch, TYPE_FILTER_VISIBLE, type FacetCount, type ListingChange, type ListingFacets, type ListingSelection, type TypeRef } from '@/lib/listing-search';
 export type { ListingChange } from '@/lib/listing-search';
 
@@ -38,7 +39,7 @@ function TypeFilter({ facets, selection, grouped, onChange }: { facets: ListingF
   if (!items.length) return null;
   const render = (list: typeof items) => <ul className="space-y-1">{list.map(t => <li key={`${t.department}>${t.type}`}><Check checked={chosen(t)} label={t.type} results={t.count} onChange={() => onChange({ kind: 'type', ref: { department: t.department, type: t.type } })} /></li>)}</ul>;
   return <Section title="Categoria">
-    {grouped ? <div className="space-y-3">{groupTypesByDepartment(visible).map(group => <div key={group.department}><p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">{group.department}</p>{render(group.types)}</div>)}</div> : render(visible)}
+    {grouped ? <div className="space-y-3">{groupTypesByDepartment(visible).map(group => <div key={group.department}><p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">{departmentLabel(group.department)}</p>{render(group.types)}</div>)}</div> : render(visible)}
     {more && <MoreButton open={open} total={items.length} onClick={() => setOpen(!open)} />}
   </Section>;
 }

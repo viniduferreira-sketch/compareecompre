@@ -1,7 +1,7 @@
-import {DEPARTMENTS} from './departments';
+import {DEPARTMENTS,departmentLabel} from './departments';
 import type {OfferSort} from './search-offers.functions';
 export const categorySlug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-export const PRODUCT_CATEGORIES=DEPARTMENTS.map(name=>({name,slug:categorySlug(name)}));
+export const PRODUCT_CATEGORIES=DEPARTMENTS.map(name=>({name,label:departmentLabel(name),slug:categorySlug(name)}));
 export const categoryBySlug=(slug:string)=>PRODUCT_CATEGORIES.find(c=>c.slug===slug);
 export const categoryByName=(name:string)=>PRODUCT_CATEGORIES.find(c=>c.slug===categorySlug(name));
 export type CategorySearch={marca?:string|undefined;loja?:string|undefined;ordem?:string|undefined;pagina?:number|undefined;frete?:string|undefined;tipo?:string|undefined;preco_min?:number|undefined;preco_max?:number|undefined;desconto?:number|undefined};

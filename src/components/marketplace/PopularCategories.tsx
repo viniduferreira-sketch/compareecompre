@@ -5,6 +5,7 @@ import { Component, Suspense, useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { departmentTaxonomyQuery } from "@/lib/listing-search.queries";
 import { typeLinkHref, type DepartmentTaxonomy } from "@/lib/listing-search";
+import { departmentLabel } from "@/lib/departments";
 import type { CategoryCover } from "@/lib/search-offers.functions";
 
 export function PopularCategories({
@@ -45,8 +46,9 @@ function CategoryCards({ taxonomy }: { taxonomy: DepartmentTaxonomy | undefined 
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   return (
       <ul className="category-shortcuts -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {CATEGORY_ITEMS.map(({ name, slug, imageSrc, imageAlt, blobColor, blobVariant }) => {
+        {CATEGORY_ITEMS.map(({ name: department_name, slug, imageSrc, imageAlt, blobColor, blobVariant }) => {
           const department = taxonomy?.find((d) => d.slug === slug);
+          const name = departmentLabel(department_name);
           if (taxonomy && department && department.total === 0) return null;
           return (
           <li key={slug} className="category-shortcut-item min-w-0 shrink-0 snap-start lg:w-auto">

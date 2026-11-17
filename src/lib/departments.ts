@@ -9,5 +9,8 @@ export const NEW_DEPARTMENTS = ['Brinquedos', 'Automotivo', 'Ferramentas e Const
 /** Departments merged into another one: their old addresses redirect permanently (slug → slug). */
 export const RETIRED_DEPARTMENT_SLUGS: Readonly<Record<string, string>> = { saude: 'beleza' };
 export const DEPARTMENTS = [...SITE_CATEGORIES, ...NEW_DEPARTMENTS] as const;
+/** Display names that differ from the stored department value (the stored value and the URL slug stay the same). */
+export const DEPARTMENT_LABELS: Readonly<Record<string, string>> = { Beleza: 'Beleza e Saúde' };
+export const departmentLabel = (name: string) => DEPARTMENT_LABELS[name] ?? name;
 export type Department = (typeof DEPARTMENTS)[number];
 export const isDepartment = (value: string | null | undefined): value is Department => DEPARTMENTS.includes(value as Department);

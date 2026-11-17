@@ -53,8 +53,8 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
         {offer.discountPercent || offer.freeShipping ? (
           <div className="absolute left-1.5 right-1.5 top-1.5 flex flex-wrap items-center gap-1">
             {offer.discountPercent ? (
-              <span className="rounded-full bg-savings px-2 py-0.5 text-[10px] font-bold text-savings-foreground shadow-card">
-                -{offer.discountPercent}% · Desconto informado pela loja
+              <span title="Desconto informado pela loja" aria-label={`-${offer.discountPercent}%, desconto informado pela loja`} className="whitespace-nowrap rounded-full bg-savings px-2 py-0.5 text-[10px] font-bold text-savings-foreground shadow-card">
+                -{offer.discountPercent}%<span aria-hidden="true" className="sm:hidden"> (loja)</span><span aria-hidden="true" className="hidden sm:inline"> · Desconto informado pela loja</span>
               </span>
             ) : null}
             {offer.freeShipping ? (

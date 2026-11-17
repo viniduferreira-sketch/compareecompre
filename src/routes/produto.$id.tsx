@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { departmentLabel } from "@/lib/departments";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -247,7 +248,7 @@ function ProductPage() {
             </p>
             <Button asChild className="mt-5 bg-brand text-brand-foreground hover:bg-brand/90">
               <Link to="/" search={{ q: data.categoryName ?? data.title.split(" ").slice(0, 3).join(" ") }}>
-                Buscar ofertas em {data.categoryName ?? "produtos similares"}
+                Buscar ofertas em {data.categoryName ? departmentLabel(data.categoryName) : "produtos similares"}
               </Link>
             </Button>
           </div>

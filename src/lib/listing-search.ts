@@ -1,4 +1,5 @@
 import { categorySlug, categoryBySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
+import { departmentLabel } from './departments';
 import { OTHER_TYPE, TYPE_RULES, departmentTypeValue } from './product-taxonomy';
 
 /** Shared rules for every product list (department, type, offers and search pages). */
@@ -113,7 +114,7 @@ const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currenc
 const list = (items: string[]) => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 /** Introduction written only from the type's real numbers (count, price range, brands, stores). */
 export function typeIntroduction(input: { type: string; department: string; total: number; minPrice: number | null; maxPrice: number | null; brands: FacetCount[]; stores: FacetCount[] }) {
-  const parts = [`Reunimos ${input.total.toLocaleString('pt-BR')} ${input.total === 1 ? 'produto' : 'produtos'} de ${input.type} em ${input.department}, vindos de ${input.stores.length} ${input.stores.length === 1 ? 'loja parceira' : 'lojas parceiras'}`];
+  const parts = [`Reunimos ${input.total.toLocaleString('pt-BR')} ${input.total === 1 ? 'produto' : 'produtos'} de ${input.type} em ${departmentLabel(input.department)}, vindos de ${input.stores.length} ${input.stores.length === 1 ? 'loja parceira' : 'lojas parceiras'}`];
   if (input.minPrice != null && input.maxPrice != null) parts[0] += input.minPrice === input.maxPrice ? `, por ${money(input.minPrice)}` : `, com preços de ${money(input.minPrice)} a ${money(input.maxPrice)}`;
   parts[0] += '.';
   const brands = input.brands.slice(0, 3).map(b => b.value);
@@ -128,17 +129,17 @@ export function typeHead(input: { department: string; type: string; page: number
   const origin = 'https://compareecompre.com';
   const path = typePagePath(input.department, input.type);
   const url = origin + path + (input.page > 1 && !input.filtered ? `?pagina=${input.page}` : '');
-  let title = `${input.type} em ${input.department}: compare preços | Compare e Compre`;
+  let title = `${input.type} em ${departmentLabel(input.department)}: compare preços | Compare e Compre`;
   if (title.length > 60) title = `${input.type}: compare preços | Compare e Compre`;
   if (title.length > 60) title = `${input.type} | Compare e Compre`;
-  const description = input.description ?? `Compare preços de ${input.type} em ${input.department} nas lojas parceiras do Compare e Compre e vá à loja para comprar.`;
+  const description = input.description ?? `Compare preços de ${input.type} em ${departmentLabel(input.department)} nas lojas parceiras do Compare e Compre e vá à loja para comprar.`;
   const noindex = input.filtered || input.page > 1;
   return {
     meta: [{ title }, { name: 'description', content: description.slice(0, 300) }, { property: 'og:title', content: title }, { property: 'og:description', content: description.slice(0, 300) }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: url }, { name: 'twitter:card', content: 'summary_large_image' }, ...(noindex ? [{ name: 'robots', content: 'noindex, follow' }] : [])],
     links: [{ rel: 'canonical', href: url }],
     scripts: [{ type: 'application/ld+json', children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Início', item: origin },
-      { '@type': 'ListItem', position: 2, name: input.department, item: `${origin}/categoria/${categorySlug(input.department)}` },
+      { '@type': 'ListItem', position: 2, name: departmentLabel(input.department), item: `${origin}/categoria/${categorySlug(input.department)}` },
       { '@type': 'ListItem', position: 3, name: input.type, item: origin + path },
     ] }) }],
   };

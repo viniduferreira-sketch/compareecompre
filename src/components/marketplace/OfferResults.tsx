@@ -6,6 +6,7 @@ import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/compo
 import {Sheet,SheetContent,SheetDescription,SheetTitle,SheetTrigger} from '@/components/ui/sheet';
 import {OfferCard} from './OfferCard';
 import {categoryHref,categoryByName,categorySlug} from '@/lib/category-pages';
+import {departmentLabel} from '@/lib/departments';
 import type {Offer,OfferFilter,OfferSort} from '@/lib/search-offers';
 export type ActiveFilter = { id: string; value: string };
 
@@ -53,7 +54,7 @@ function FilterSidebar({
           <ul className="space-y-2">
             {(filter.id === "store" || categoryFilterHref ? filter.values : filter.values.slice(0, 8)).map((value) => (
               <li key={value.id}>
-                {filter.id === 'categoryName' ? <a href={categoryFilterHref?.(value.id)??categoryHref(categoryByName(value.id)?.slug??categorySlug(value.id))} aria-current={active.some(a=>a.id==='categoryName'&&a.value===value.id)?'page':undefined} className="flex items-center justify-between text-sm"><span>{value.name}</span><span className="text-xs text-muted-foreground">({value.results})</span></a> : <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                {filter.id === 'categoryName' ? <a href={categoryFilterHref?.(value.id)??categoryHref(categoryByName(value.id)?.slug??categorySlug(value.id))} aria-current={active.some(a=>a.id==='categoryName'&&a.value===value.id)?'page':undefined} className="flex items-center justify-between text-sm"><span>{departmentLabel(value.name)}</span><span className="text-xs text-muted-foreground">({value.results})</span></a> : <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
                   <input
                     type="checkbox"
                     className="size-4 accent-primary"
@@ -242,6 +243,7 @@ export function SearchResults({
           {headingLevel===1?<h1 className="font-display text-2xl font-bold">{term}</h1>:<h2 className="font-display text-2xl font-bold">{term}</h2>}
           {introduction}
           <p className="mt-1 text-sm text-muted-foreground">{total.toLocaleString("pt-BR")} produtos encontrados</p>
+          {offers.some(o=>o.discountPercent)&&<p className="mt-1 text-xs text-muted-foreground sm:hidden">“(loja)” no selo: desconto informado pela loja.</p>}
         </div>
         <div className="flex items-center gap-2 self-end">
           <span className="whitespace-nowrap text-sm text-muted-foreground">Ordenar por:</span>

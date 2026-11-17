@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { departmentTaxonomyQuery } from '@/lib/listing-search.queries';
 import { typeLinkHref } from '@/lib/listing-search';
+import { departmentLabel } from '@/lib/departments';
 
 const TYPES_SHOWN = 6;
 
@@ -22,7 +23,7 @@ export function CategoryMenu() {
       <nav aria-label="Departamentos" className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {isPending ? <p className="text-sm text-muted-foreground">Carregando categorias…</p> : isError ? <p className="text-sm text-muted-foreground">Não foi possível carregar as categorias agora.</p> :
           <ul className="space-y-5">{data.filter(d => d.total > 0).map(department => <li key={department.slug}>
-            <a href={`/categoria/${department.slug}`} className="flex min-h-9 items-baseline justify-between gap-2 font-bold text-foreground hover:text-primary">{department.department}<span className="text-xs font-normal tabular-nums text-muted-foreground">{department.total.toLocaleString('pt-BR')}</span></a>
+            <a href={`/categoria/${department.slug}`} className="flex min-h-9 items-baseline justify-between gap-2 font-bold text-foreground hover:text-primary">{departmentLabel(department.department)}<span className="text-xs font-normal tabular-nums text-muted-foreground">{department.total.toLocaleString('pt-BR')}</span></a>
             <ul className="mt-1 space-y-0.5 border-l border-border pl-3">{department.types.slice(0, TYPES_SHOWN).map(type => <li key={type.type}>
               <a href={typeLinkHref(department.slug, department.department, type)} className="flex min-h-8 items-center justify-between gap-2 text-sm text-muted-foreground hover:text-primary">{type.type}<span className="text-xs tabular-nums">({type.count.toLocaleString('pt-BR')})</span></a>
             </li>)}
