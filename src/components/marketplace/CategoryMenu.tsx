@@ -15,7 +15,7 @@ export function CategoryMenu() {
   const { data, isPending, isError } = useQuery({ ...departmentTaxonomyQuery(), enabled: open });
   return <Sheet open={open} onOpenChange={setOpen}>
     <SheetTrigger asChild>
-      <Button variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><LayoutGrid className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Categorias</span></Button>
+      <Button variant="ghost" title="Categorias" className="px-2 text-xs font-semibold max-sm:size-10 max-sm:px-0 sm:text-sm"><LayoutGrid className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Categorias</span></Button>
     </SheetTrigger>
     <SheetContent side="left" className="flex w-[88%] max-w-md flex-col gap-0 p-0 sm:max-w-md">
       <SheetTitle className="border-b border-border px-5 py-4 font-display text-base font-bold">Categorias</SheetTitle>

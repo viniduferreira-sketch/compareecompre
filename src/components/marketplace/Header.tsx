@@ -123,15 +123,15 @@ export function Header({
             Buscar
           </Button>
         </form>
-        <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse)">
+        <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center max-sm:gap-0 max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse)">
           <CategoryMenu />
-          <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/ofertas"><Tags className="size-4" aria-hidden="true"/>Ofertas</Link></Button>
-          <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/quedas-de-preco"><TrendingDown className="size-4" aria-hidden="true"/>Quedas</Link></Button>
-          <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm">
-            <Link to="/cupons"><Ticket className="size-4" aria-hidden="true" />Cupons</Link>
+          <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-sm:size-10 max-sm:px-0 sm:text-sm"><Link to="/ofertas" title="Ofertas"><Tags className="size-4" aria-hidden="true"/><span className="max-sm:sr-only">Ofertas</span></Link></Button>
+          <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-sm:size-10 max-sm:px-0 sm:text-sm"><Link to="/quedas-de-preco" title="Quedas de preço"><TrendingDown className="size-4" aria-hidden="true"/><span className="max-sm:sr-only">Quedas</span></Link></Button>
+          <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-sm:size-10 max-sm:px-0 sm:text-sm">
+            <Link to="/cupons" title="Cupons"><Ticket className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Cupons</span></Link>
           </Button>
-          <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm">
-            <Link to="/blog"><BookOpen className="size-4" aria-hidden="true" />Blog</Link>
+          <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-sm:size-10 max-sm:px-0 sm:text-sm">
+            <Link to="/blog" title="Blog"><BookOpen className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Blog</span></Link>
           </Button>
         </nav>
       </div>

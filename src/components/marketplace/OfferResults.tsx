@@ -243,7 +243,7 @@ export function SearchResults({
           {headingLevel===1?<h1 className="font-display text-2xl font-bold">{term}</h1>:<h2 className="font-display text-2xl font-bold">{term}</h2>}
           {introduction}
           <p className="mt-1 text-sm text-muted-foreground">{total.toLocaleString("pt-BR")} produtos encontrados</p>
-          {offers.some(o=>o.discountPercent)&&<p className="mt-1 text-xs text-muted-foreground sm:hidden">“(loja)” no selo: desconto informado pela loja.</p>}
+          {offers.some(o=>o.discountPercent)&&<p className="mt-1 text-xs text-muted-foreground">“(loja)” no selo: desconto informado pela loja.</p>}
         </div>
         <div className="flex items-center gap-2 self-end">
           <span className="whitespace-nowrap text-sm text-muted-foreground">Ordenar por:</span>
