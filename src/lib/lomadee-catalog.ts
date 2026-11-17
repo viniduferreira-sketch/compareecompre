@@ -2,6 +2,7 @@ import { classifyPartnerCategory } from './partner-category';
 import { normalizeGtin } from "./product-identifiers";
 import { ADULT_CONTENT_REASON, getAdultContentMatch } from "./content-policy";
 import { classifyStoreProduct } from './store-product-filters';
+import { decodeHTML } from 'entities';
 
 // Pure normalization for Lomadee affiliate products (GET /affiliate/products).
 // Missing data stays empty; nothing is invented to fill gaps.
@@ -18,6 +19,7 @@ export type LomadeeProduct = {
   metadata?: Array<{ key?: string; value?: string | number }>;
   options?: Array<{
     available?: boolean;
+    images?: Array<{ url?: string }>;
     seller?: string;
     brands?: Array<{ name?: string } | string>;
     pricing?: Array<{ listPrice?: number; price?: number }>;
@@ -37,6 +39,41 @@ function text(value: string | undefined, max = 5000) {
   return (value ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
+/** Product names arrive HTML-encoded (e.g. "pe&#xE7;as", "2,5&quot;"); show the real characters. */
+export function lomadeeTitle(value: string | undefined): string {
+  return text(decodeHTML(value ?? ""), 500);
+}
+
+/**
+ * Stores whose CDN refuses hotlinking but publish the same file through their own image route
+ * (the address used in the product page's og:image). Key: CDN host → product-page host and route prefix.
+ */
+const STORE_IMAGE_ROUTES: Record<string, { pageHost: string; prefix: string }> = {
+  "cdn.oderco.com.br": { pageHost: "www.pcyes.com.br", prefix: "https://www.pcyes.com.br/api/pcyes/image/" },
+};
+
+/**
+ * Lomadee photos: option images are the real files; the product-level "images" often repeat the
+ * product page (Catran .html, PCYES page without extension), so those are only a fallback and pages are dropped.
+ */
+export function lomadeeImages(product: LomadeeProduct): string[] {
+  const page = httpsUrl(product.url);
+  const pageHost = page ? new URL(page).host : null;
+  const route = (href: string) => {
+    const url = new URL(href);
+    const r = STORE_IMAGE_ROUTES[url.host];
+    return r && r.pageHost === pageHost ? `${r.prefix}${url.host}${url.pathname}` : href;
+  };
+  const isPage = (href: string) => {
+    const url = new URL(href);
+    if (href === page || /\.html?$/i.test(url.pathname)) return true;
+    return url.host === pageHost && !/\.(jpe?g|png|webp|gif|avif)$/i.test(url.pathname);
+  };
+  const candidates = [...(product.options ?? []).flatMap((o) => o.images ?? []), ...(product.images ?? [])]
+    .flatMap((i) => { const u = httpsUrl(i.url); return u && !isPage(u) ? [route(u)] : []; });
+  return [...new Set(candidates)].slice(0, 8);
+}
+
 export function lomadeeObjectId(product: LomadeeProduct): string | null {
   const id = (product.id ?? "").trim();
   const org = (product.organizationId ?? "").trim();
@@ -46,7 +83,7 @@ export function lomadeeObjectId(product: LomadeeProduct): string | null {
 
 export function lomadeeDiscardReason(product: LomadeeProduct, brand: LomadeeBrand | undefined, affiliateUrl: string | null): string | null {
   if (!lomadeeObjectId(product)) return "invalid_id";
-  if (!text(product.name, 500)) return "missing_title";
+  if (!lomadeeTitle(product.name)) return "missing_title";
   if (!httpsUrl(product.url)) return "invalid_product_url";
   if (getAdultContentMatch({
     store: [brand?.name, product.options?.map((option) => option.seller)],
@@ -72,7 +109,7 @@ export function normalizeLomadeeProduct(
   syncedAt: string,
 ) {
   const objectID = lomadeeObjectId(product);
-  const title = text(product.name, 500);
+  const title = lomadeeTitle(product.name);
   const productUrl = httpsUrl(product.url);
   const offers = (product.options ?? []).flatMap((option) => (option.pricing ?? []).map((p) => ({ option, price: Number(p.price), list: Number(p.listPrice) })))
     .filter((o) => Number.isFinite(o.price) && o.price > 0 && o.price < 1e7);
@@ -88,7 +125,7 @@ export function normalizeLomadeeProduct(
   const categoryName = classifyPartnerCategory({ title, store, category_path: rawCategories.join(' > ') });
   const brandName = (best.option.brands ?? []).map((b) => (typeof b === "string" ? b : b.name ?? "")).map((b) => text(b, 120)).find(Boolean) ?? null;
   const unavailable = product.available === false || !availableOffers.length;
-  const images = (product.images ?? []).flatMap((i) => { const u = httpsUrl(i.url); return u ? [u] : []; }).slice(0, 8);
+  const images = lomadeeImages(product);
   return {
     objectID,
     externalId: String(product.id),
