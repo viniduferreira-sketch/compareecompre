@@ -33,16 +33,47 @@ export function sameSubcategory(a: RelatedHit, b: RelatedHit) {
   return subA === subB;
 }
 
-export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: { limit: number; brandLimit?: number; min?: number; max?: number; exclude?: string[]; excludeGroups?: string[]; sameType?: boolean; preferOtherBrands?: boolean }) {
+/** Search words that find a product type in titles across stores (types are not an index attribute). */
+const TYPE_SEARCH_TERMS: Record<string, string> = {
+  Televisores: 'tv', Celulares: 'smartphone', Notebooks: 'notebook', Monitores: 'monitor', Tablets: 'tablet',
+  'Fones de ouvido': 'fone', 'Placas de vídeo': 'placa de video', SSDs: 'ssd', 'Memórias RAM': 'memoria ram',
+  Teclados: 'teclado', Mouses: 'mouse', Roteadores: 'roteador', Ventiladores: 'ventilador', 'Air fryers': 'air fryer',
+  Liquidificadores: 'liquidificador', Cafeteiras: 'cafeteira', Computadores: 'computador', 'Tênis': 'tenis',
+  Camisetas: 'camiseta', 'Calças': 'calca', Jaquetas: 'jaqueta', Moletons: 'moletom', 'Shorts e bermudas': 'shorts',
+};
+export function typeSearchTerm(type: string) {
+  return TYPE_SEARCH_TERMS[type] ?? normalize(type);
+}
+
+/** Screen size in inches written in the title (6,1", 50 polegadas), or null. */
+export function titleScreenInches(title: string) {
+  const match = /(?<![\w.,])(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:"|”|''|polegadas\b|pol\b)/i.exec(title);
+  return match ? Number(match[1]!.replace(',', '.')) : null;
+}
+/** Similar screen: within about 15% of the current size (50" accepts 43" to 55", not 65"). */
+export function similarScreen(current: number | null, other: number | null) {
+  if (current == null) return true;
+  if (other == null) return false;
+  const ratio = other / current;
+  return ratio >= 0.85 && ratio <= 1.18;
+}
+/** Long letter+digit model codes (50NU850BPSA); a shared one means the same model listed again. */
+const modelCodes = (title: string) => new Set(title.toUpperCase().match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/g) ?? []);
+
+export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: { limit: number; brandLimit?: number; min?: number; max?: number; exclude?: string[]; excludeGroups?: string[]; sameType?: boolean; preferOtherBrands?: boolean; preferSimilarScreen?: boolean }) {
   const currentType = options.sameType ? alternativeProductType(current) : null;
   if (options.sameType && !currentType) return [];
   const seen = new Set([current.objectID, ...(options.exclude ?? [])]);
   const groups = new Set([...(current.group_key ? [current.group_key] : []), ...(options.excludeGroups ?? [])]);
+  const currentModels = options.sameType ? modelCodes(current.title) : new Set<string>();
   const brands = new Map<string, number>();
   const result: RelatedHit[] = [];
   const eligible = [...hits].sort((a,b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0)).filter(hit => {
-    if ((hit.categoryName ?? hit.category) !== (current.categoryName ?? current.category)) return false;
-    if (options.sameType && (alternativeProductType(hit) !== currentType || !sameSubcategory(hit, current))) return false;
+    // Same type means the same kind of product from any store, even when the store files it in another site category.
+    if (options.sameType) {
+      if (alternativeProductType(hit) !== currentType || !sameSubcategory(hit, current)) return false;
+      if ([...modelCodes(hit.title)].some(code => currentModels.has(code))) return false;
+    } else if ((hit.categoryName ?? hit.category) !== (current.categoryName ?? current.category)) return false;
     if (!Number.isFinite(hit.price) || hit.price <= 0 || hit.status === 'unavailable' || hit.quality_status === 'rejected' || hit.site_hidden || hit.price_review_status === 'pending') return false;
     return hit.price >= (options.min ?? 0) && hit.price <= (options.max ?? Infinity);
   });
@@ -54,14 +85,14 @@ export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: 
     if (hit.group_key) groups.add(hit.group_key);
     if (brand) brands.set(brand, (brands.get(brand) ?? 0) + 1);
   };
-  if (options.preferOtherBrands) {
-    // First one product per brand other than the current product's brand, then fill with the most popular remaining.
-    const currentBrand = normalize(current.brand ?? '');
-    for (const hit of eligible) {
-      const brand = normalize(hit.brand ?? '');
-      if (brand && brand !== currentBrand && !brands.has(brand)) take(hit);
-    }
-  }
+  const currentBrand = normalize(current.brand ?? '');
+  const currentScreen = options.preferSimilarScreen ? titleScreenInches(current.title) : null;
+  const newOtherBrand = (hit: RelatedHit) => { const brand = normalize(hit.brand ?? ''); return Boolean(brand) && brand !== currentBrand && !brands.has(brand); };
+  const screenFits = (hit: RelatedHit) => similarScreen(currentScreen, titleScreenInches(hit.title));
+  // Preference order: other brand with a similar screen, similar screen, other brand, then the most popular remaining.
+  if (options.preferOtherBrands) for (const hit of eligible) if (screenFits(hit) && newOtherBrand(hit)) take(hit);
+  if (options.preferSimilarScreen) for (const hit of eligible) if (screenFits(hit)) take(hit);
+  if (options.preferOtherBrands) for (const hit of eligible) if (newOtherBrand(hit)) take(hit);
   for (const hit of eligible) take(hit);
   return result;
 }
@@ -71,7 +102,7 @@ export function titleFeatures(title: string): string[] {
   const features: string[] = [];
   const add = (value: string | null) => { if (value && !features.some(f => f.toLowerCase() === value.toLowerCase())) features.push(value); };
   for (const match of title.matchAll(/(?<![\w.,])(\d{1,4})\s?(GB|TB)\b/gi)) add(`${match[1]}${match[2]!.toUpperCase()}`);
-  const screen = /(?<![\w.,])(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:"|”|''|polegadas\b|pol\b)/i.exec(title);
+  const screen = /(?<![\w.,])(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:"|”|''|polegadas\b|pol\b)/i.exec(title); // same pattern as titleScreenInches
   if (screen) {
     const size = screen[1]!.replace('.', ',');
     add(Number(screen[1]!.replace(',', '.')) < 20 ? `Tela ${size}"` : `${size} polegadas`);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RELATED_CONFIG, selectRelated, titleFeatures, type RelatedHit } from './related-products';
+import { RELATED_CONFIG, selectRelated, similarScreen, titleFeatures, type RelatedHit } from './related-products';
 const current: RelatedHit = { objectID: 'current', title: 'Atual', price: 100, categoryName: 'Casa', group_key: 'same' };
 const hit = (id: string, extra: Partial<RelatedHit> = {}): RelatedHit => ({ ...current, objectID: id, group_key: id, ...extra });
 describe('related product rules', () => {
@@ -45,5 +45,22 @@ describe('related product rules', () => {
     const watch = hit('watch', { title: 'Apple Watch Series 11 GPS + Cellular', categoryName: 'Celulares', merchant_category: 'Celular & Smartphone > Wearables > Apple > Apple Watch' });
     const galaxy = hit('galaxy', { title: 'Smartphone Samsung Galaxy S23 256gb', categoryName: 'Celulares', category: 'MLB1055' });
     expect(selectRelated([watch, galaxy], iphone, { limit: 4, sameType: true }).map(h => h.objectID)).toEqual(['galaxy']);
+  });
+  it('offers TVs from any store and category, preferring a similar screen and other brands', () => {
+    const lg = hit('lg50', { title: 'Smart TV LG NANO UHD AI 4K NU850 50 polegadas 2026 - 50NU850BPSA', brand: 'LG', categoryName: 'Eletrônicos', category: 'Televisions' });
+    const choices = [
+      hit('same-model', { title: 'LG Smart TV NANO UHD AI 4K NU850 50 polegadas 2026 - 50NU850BPSA', categoryName: null, category: null, popularity_score: 100 }),
+      hit('lg65', { title: 'Smart TV LG UHD 65 polegadas', brand: 'LG', categoryName: null, category: null, popularity_score: 90 }),
+      hit('lg55', { title: 'Smart TV LG QNED 55 polegadas', brand: 'LG', categoryName: null, category: null, popularity_score: 80 }),
+      hit('samsung50', { title: 'Smart TV Samsung 50" Crystal UHD 4K', brand: 'Samsung', categoryName: 'Eletrônicos', category: 'MLB1002', popularity_score: 10 }),
+      hit('ssd', { title: 'SSD Kingston 1TB', brand: 'Kingston', categoryName: 'Eletrônicos', popularity_score: 99 }),
+    ];
+    expect(selectRelated(choices, lg, { limit: 4, sameType: true, preferOtherBrands: true, preferSimilarScreen: true }).map(h => h.objectID)).toEqual(['samsung50', 'lg55', 'lg65']);
+  });
+  it('treats screens within about 15% as similar', () => {
+    expect(similarScreen(50, 43)).toBe(true);
+    expect(similarScreen(50, 55)).toBe(true);
+    expect(similarScreen(50, 65)).toBe(false);
+    expect(similarScreen(null, 65)).toBe(true);
   });
 });

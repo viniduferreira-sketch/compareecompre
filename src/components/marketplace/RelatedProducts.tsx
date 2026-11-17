@@ -38,5 +38,5 @@ function CategorySelection({ current }: { current: RelatedHit }) {
   const exclude = (alternatives.data ?? []).map(hit => hit.objectID);
   const excludeGroups = (alternatives.data ?? []).flatMap(hit => hit.group_key ? [hit.group_key] : []);
   const query = useQuery({ ...categoryRelatedQuery(current, exclude, excludeGroups), enabled: alternatives.isSuccess });
-  return <RelatedCards title={`Mais em ${current.categoryName ?? current.category ?? 'Produtos'}`} hits={query.data ?? []} />;
+  return <RelatedCards title={`Mais em ${query.data?.label ?? current.categoryName ?? current.category ?? 'Produtos'}`} hits={query.data?.hits ?? []} />;
 }
