@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -48,12 +48,14 @@ import { getProductDetail } from "@/lib/product-detail.functions";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
+import { withNetworkRetry } from '@/lib/network-retry';
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: true },
   loader: async ({ context, params }) => {
-    const product = await getProductDetail({ data: { id: params.id } });
-    await Promise.all([
+    const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
+    // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.
+    await Promise.allSettled([
       context.queryClient.ensureQueryData(productBlogPromotionsQuery(product?.categoryName ?? null, product?.title ?? '')),
       context.queryClient.ensureQueryData(buyingGuideQuery(product?.title ?? '')),
     ]);
@@ -165,7 +167,7 @@ function formatQADate(value: string) {
 
 function ProductPage() {
   const data = Route.useLoaderData();
-  const { data: blogPosts } = useSuspenseQuery(productBlogPromotionsQuery(data?.categoryName ?? null, data?.title ?? ''));
+  const { data: blogPosts = [] } = useQuery(productBlogPromotionsQuery(data?.categoryName ?? null, data?.title ?? ''));
   const navigate = Route.useNavigate();
   const [activeImage, setActiveImage] = useState(0);
   const [favorite, setFavorite] = useState(false);
