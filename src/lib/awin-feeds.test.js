@@ -127,6 +127,6 @@ describe('feeds privados Awin',()=>{
   const writes=[],results=[];const result=await processFeedSequence([{id:'a',url:'a'},{id:'b',url:'b'},{id:'c',url:'c'}],{
    read:async(u,count)=>{if(u==='b')throw Error('private-url');const rows=Array.from({length:101},(_,i)=>({id:i}));rows.forEach(count);return rows;},
    batch:async(n,rows)=>writes.push([n,rows.length]),record:async(...args)=>results.push(args)
-  });expect(writes).toEqual([[0,100],[1,1],[2,100],[3,1]]);expect(results).toEqual([['a',101,true],['b',0,false],['c',101,true]]);expect(result.failures).toBe(1);
+  });expect(writes).toEqual([[0,100],[1,1],[2,100],[3,1]]);expect(results).toEqual([['a',101,true],['b',0,false,'ao baixar ou ler o feed: erro inesperado'],['c',101,true]]);expect(result.failures).toBe(1);expect(JSON.stringify(results)).not.toContain('private-url');
  });
 });

@@ -25,6 +25,7 @@ export async function processFeedSequence(feeds, { read, batch, record, concurre
         }
       }));
       if (error) { stage = `ao enviar o lote ${error.number}`; throw error.e; }
+      stage = 'ao registrar o resultado do feed';
       if (feed.id) await record(feed.id, linhas, true);
     } catch (error) {
       failures++;

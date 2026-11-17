@@ -1,5 +1,9 @@
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openFeed, parseCsv } from './awin-feed-reader.mjs';
 import { processFeedSequence } from './awin-feed-sequence.mjs';
+import { describeFailure } from './awin-failure.mjs';
 import { awinImages } from './awin-images.mjs';
 import { repairDeadFeedImages } from './awin-page-images.mjs';
 
@@ -7,13 +11,22 @@ const endpoint = process.env.AWIN_IMPORT_ENDPOINT;
 if (!endpoint || new URL(endpoint).protocol !== 'https:') throw new Error('Configure AWIN_IMPORT_ENDPOINT with the published import endpoint.');
 const id = process.env.AWIN_IMPORT_ID || undefined;
 const audience = 'compareecompre-awin-import';
+// The final-status step reads this file. If the process dies without reaching a catch
+// (out of memory, killed by GitHub), the last stage written here becomes the history reason.
+const progressFile = join(tmpdir(), 'awin-import-progress.json');
+let current = { stage: 'iniciando a importação', feed: null };
+function progress(update) {
+  current = { ...current, ...update };
+  try { writeFileSync(progressFile, JSON.stringify(current)); } catch { /* diagnostics only */ }
+}
+progress({});
 let auth;
 async function token() {
   if (auth && auth.expires > Date.now()) return auth.value;
   const response = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${audience}`, {
     headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
   });
-  if (!response.ok) throw new Error('GitHub identity could not be verified.');
+  if (!response.ok) throw new Error(`HTTP ${response.status}: identidade do GitHub não confirmada.`);
   auth = { value: (await response.json()).value, expires: Date.now() + 180000 };
   return auth.value;
 }
@@ -21,7 +34,7 @@ async function send(body) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const response = await fetch(endpoint, { method: 'POST', headers: { Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
     if (response.ok) return response.json();
-    if (response.status < 500 || attempt === 2) throw new Error(`Import step failed (HTTP ${response.status}).`);
+    if (response.status < 500 || attempt === 2) throw Object.assign(new Error(`Import step failed (HTTP ${response.status}).`), { importStatus: response.status });
     await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
   }
 }
@@ -30,7 +43,9 @@ try {
   const started = await send({ action: 'start', ...(id ? { importId: id } : {}) });
   importId = started.importId;
   const feeds = started.feeds ?? [{id:null,url:started.feedUrl}];
-  const { failures } = await processFeedSequence(feeds, {
+  const { failures, failed } = await processFeedSequence(feeds, {
+    concurrency: 3,
+    progress,
     read: async (url, count) => {
       const all = [];
       for await (const row of parseCsv(await openFeed(url))) { count(); all.push(row); }
@@ -42,14 +57,21 @@ try {
       return all.map((row,i)=>({row,i,s:score(row)})).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.row);
     },
     batch: (batch,rows) => send({action:'batch',importId,batch,rows}),
-    record: (feedId,linhas,success) => send({action:'feedResult',importId,feedId,linhas,success}),
+    record: (feedId,linhas,success,reason) => send({action:'feedResult',importId,feedId,linhas,success,...(reason?{reason}:{})}),
   });
+  for (const f of failed) console.error(`Feed ${f.feed ?? 'Awin'} failed ${f.reason}`);
+  progress({ feed: null, stage: 'concluindo a importação' });
   const result = await send({ action: 'finish', importId, success: failures === 0 });
-  if (!result.success) throw new Error('Import produced no valid records.');
+  if (!result.success) throw Object.assign(new Error('Import produced no valid records.'), { reported: true });
+  progress({ done: true });
   console.info(`Import complete: ${result.indexed} records processed.`);
-} catch {
-  if (importId) await send({ action: 'finish', importId, success: false }).catch(() => {});
-  // fetch exceptions may contain the private feed URL. Never print the raw exception.
-  console.error('Awin import failed. Check download access, CSV format and the import status.');
+} catch (error) {
+  // fetch exceptions may contain the private feed URL. Never print or store the raw exception.
+  const reason = `Falhou na etapa "${current.stage}"${current.feed ? ` (${current.feed})` : ''}: ${describeFailure(error)}.`;
+  if (!error?.reported) {
+    progress({ reason });
+    if (importId) await send({ action: 'finish', importId, success: false, error: reason }).catch(() => {});
+  } else progress({ done: true });
+  console.error(error?.reported ? 'Awin import finished with failures; see the reason in the admin history.' : `Awin import failed. ${reason}`);
   process.exitCode = 1;
 }

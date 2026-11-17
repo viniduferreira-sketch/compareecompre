@@ -14,6 +14,7 @@ import { withListingFields } from "./listing-fields";
 import { applyStoreDisplay, storeMatches, type StoreControl } from "./partner-stores";
 import { applyPriceReviewToRecords } from "./price-review.server";
 import { awinSyncScope, assertAwinFeedRows } from './awin-sync-scope';
+import { safeReason } from "../../scripts/awin-failure.mjs";
 
 export const AWIN_REPOSITORY = "viniduferreira-sketch/compareecompre";
 export const AWIN_AUDIENCE = "compareecompre-awin-import";
@@ -34,9 +35,9 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start"), importId: z.string().uuid().optional() }),
   z.object({ action: z.literal("batch"), importId: z.string().uuid(), batch: z.number().int().min(0), rows: z.array(awinRowSchema).min(1).max(100) }),
   z.object({ action: z.literal("testBatch"), batch: z.number().int().min(0), rows: z.array(awinRowSchema).min(1).max(100) }),
-  z.object({ action: z.literal("feedResult"), importId: z.string().uuid(), feedId: z.string().uuid(), linhas: z.number().int().min(0), success: z.boolean() }),
+  z.object({ action: z.literal("feedResult"), importId: z.string().uuid(), feedId: z.string().uuid(), linhas: z.number().int().min(0), success: z.boolean(), reason: z.string().max(500).optional() }),
   z.object({ action: z.literal("finish"), importId: z.string().uuid(), success: z.boolean(), error: z.string().max(500).optional() }),
-  z.object({ action: z.literal('workflowEnd'), importId:z.string().uuid().optional(), conclusion:z.enum(['success','failure','cancelled']) }),
+  z.object({ action: z.literal('workflowEnd'), importId:z.string().uuid().optional(), conclusion:z.enum(['success','failure','cancelled']), reason:z.string().max(500).optional() }),
 ]);
 
 type AwinBatchConfiguration = {
@@ -101,7 +102,7 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     if(!job)return {ok:true};
     if(job.github_run_id&&job.github_run_id!==runId)throw new Error('Execução não autorizada.');
     if(input.conclusion==='success'||!['queued','running'].includes(job.status))return {ok:true};
-    const saved=await db.from('catalog_imports').update({status,finished_at:new Date().toISOString(),error:status==='cancelled'?'Execução cancelada no GitHub.':'Execução falhou no GitHub.'}).eq('id',job.id).eq('source','awin').in('status',['queued','running']);
+    const saved=await db.from('catalog_imports').update({status,finished_at:new Date().toISOString(),error:input.reason?safeReason(input.reason):status==='cancelled'?'Execução cancelada no GitHub.':'Execução falhou no GitHub.'}).eq('id',job.id).eq('source','awin').in('status',['queued','running']);
     if(saved.error)throw new Error('Não foi possível registrar o encerramento.');
     return {ok:true};
   }
@@ -144,7 +145,7 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
   if (input.action === "feedResult") {
     if (job.status !== "running") throw new Error("Importação encerrada.");
     if (scope && scope.feedId !== input.feedId) throw new Error('Resultado de outro feed não autorizado.');
-    const erro = input.success ? null : "Falha no download ou processamento deste feed.";
+    const erro = input.success ? null : input.reason ? safeReason(input.reason) : "Falha no download ou processamento deste feed.";
     const saved = await db.from("awin_feed_import_results").upsert({import_id:job.id,feed_id:input.feedId,linhas:input.linhas,status:input.success?"completed":"failed",erro});
     if (saved.error) throw new Error("Não foi possível registrar o resultado do feed.");
     const updated = await db.from("awin_feeds").update({ultima_importacao_em:new Date().toISOString(),ultima_importacao_linhas:input.linhas}).eq("id",input.feedId);
@@ -160,11 +161,19 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
       indexed += (batches.data ?? []).reduce((n, b) => n + b.indexed, 0);
       if ((batches.data ?? []).length < 1000) break;
     }
-    const feedResults = await db.from("awin_feed_import_results").select("status").eq("import_id",job.id);
+    const feedResults = await db.from("awin_feed_import_results").select("feed_id,status,erro").eq("import_id",job.id);
     if (feedResults.error) throw new Error("Não foi possível conferir os feeds.");
-    const failedFeeds = (feedResults.data ?? []).filter(f=>f.status==="failed").length;
-    const success = input.success && indexed > 0 && !failedFeeds;
-    const result = await db.from("catalog_imports").update({ status: success ? "completed" : "failed", finished_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: success ? null : "Importação incompleta ou sem produtos válidos. Consulte a execução no GitHub." }).eq("id", job.id).eq('status','running');
+    const failed = (feedResults.data ?? []).filter(f=>f.status==="failed");
+    const success = input.success && indexed > 0 && !failed.length;
+    let reason: string | null = null;
+    if (!success) {
+      const names = failed.length ? await db.from("awin_feeds").select("id,nome").in("id", failed.map((f) => f.feed_id)) : null;
+      const nameOf = (feedId: string) => names?.data?.find((f) => f.id === feedId)?.nome ?? "Awin";
+      reason = safeReason(failed.length
+        ? failed.map((f) => `Feed ${nameOf(f.feed_id)}: ${f.erro ?? "falha no download ou processamento"}`).join(" · ")
+        : input.error ?? (indexed === 0 ? "Nenhum produto foi aceito: todas as linhas lidas foram descartadas. Veja os motivos de descarte." : "O importador informou falha antes de concluir."));
+    }
+    const result = await db.from("catalog_imports").update({ status: success ? "completed" : "failed", finished_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: reason }).eq("id", job.id).eq('status','running');
     if (result.error) throw new Error("Não foi possível finalizar a importação.");
     return { success, indexed };
   }
