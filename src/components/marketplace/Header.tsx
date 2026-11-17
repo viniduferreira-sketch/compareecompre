@@ -1,4 +1,4 @@
-import { BookOpen, Search, Ticket, Tags } from "lucide-react";
+import { BookOpen, Search, Ticket, Tags, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -124,6 +124,7 @@ export function Header({
         </form>
         <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse)">
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/ofertas"><Tags className="size-4" aria-hidden="true"/>Ofertas</Link></Button>
+          <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/quedas-de-preco"><TrendingDown className="size-4" aria-hidden="true"/>Quedas</Link></Button>
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm">
             <Link to="/cupons"><Ticket className="size-4" aria-hidden="true" />Cupons</Link>
           </Button>

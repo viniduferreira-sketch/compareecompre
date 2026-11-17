@@ -20,6 +20,7 @@ import { Route as CuponsRouteImport } from './routes/cupons'
 import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as QuedasDePrecoRouteImport } from './routes/quedas-de-preco'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
@@ -106,6 +107,11 @@ const OfertasRoute = OfertasRouteImport.update({
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   id: '/politica-de-privacidade',
   path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuedasDePrecoRoute = QuedasDePrecoRouteImport.update({
+  id: '/quedas-de-preco',
+  path: '/quedas-de-preco',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -344,6 +351,7 @@ export interface FileRoutesByTo {
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -436,6 +445,7 @@ export interface FileRouteTypes {
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -480,6 +490,7 @@ export interface FileRouteTypes {
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -524,6 +535,7 @@ export interface FileRouteTypes {
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -571,6 +583,7 @@ export interface RootRouteChildren {
   LojasMonitoradasRoute: typeof LojasMonitoradasRoute
   OfertasRoute: typeof OfertasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  QuedasDePrecoRoute: typeof QuedasDePrecoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreNosRoute: typeof SobreNosRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
@@ -662,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/politica-de-privacidade'
       fullPath: '/politica-de-privacidade'
       preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quedas-de-preco': {
+      id: '/quedas-de-preco'
+      path: '/quedas-de-preco'
+      fullPath: '/quedas-de-preco'
+      preLoaderRoute: typeof QuedasDePrecoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -991,6 +1011,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojasMonitoradasRoute: LojasMonitoradasRoute,
   OfertasRoute: OfertasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  QuedasDePrecoRoute: QuedasDePrecoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreNosRoute: SobreNosRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,

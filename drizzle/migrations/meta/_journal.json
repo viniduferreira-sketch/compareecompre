@@ -239,6 +239,13 @@
       "when": 1794873898543,
       "tag": "0033_size_group_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794874672152,
+      "tag": "0034_recent_price_drops",
+      "breakpoints": true
     }
   ]
 }
