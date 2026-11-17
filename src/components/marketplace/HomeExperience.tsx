@@ -166,7 +166,7 @@ export function PriceAlertSignup() {
         )}
           <p className="mt-3 text-xs leading-5 text-primary-foreground">
             Para cancelar, escreva para{" "}
-            <a href="mailto:contato@compareecompre.com.br" className="break-all font-semibold underline underline-offset-2">contato@compareecompre.com.br</a>{" "}
+            <a href="mailto:contato@compareecompre.com" className="break-all font-semibold underline underline-offset-2">contato@compareecompre.com</a>{" "}
             e removemos seu e-mail.
           </p>
         </div>
