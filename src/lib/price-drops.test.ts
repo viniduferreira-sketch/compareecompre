@@ -9,6 +9,14 @@ describe('price drops grouping', () => {
     expect(priceDropProductKey('adidas BR', 'Camiseta Essentials Big Logo Homem adidas', 'vermelho/preto/branco')).toBe(a);
     expect(priceDropProductKey('adidas BR', 'Camiseta Essentials Big Logo Homem adidas M', 'Roxa')).toBe(a);
   });
+  it('treats only numbers from 30 to 48 as sizes', () => {
+    const base = priceDropProductKey('Mizuno', 'Tênis Mizuno Wave 30 Preto');
+    expect(priceDropProductKey('Mizuno', 'Tênis Mizuno Wave 48 Azul')).toBe(base);
+    expect(priceDropProductKey('Mizuno', 'Tênis Mizuno Wave 29 Preto')).not.toBe(base);
+    expect(priceDropProductKey('Mizuno', 'Tênis Mizuno Wave 49 Preto')).not.toBe(base);
+    expect(priceDropProductKey('Nike', 'Tênis Revolution 7 Preto')).not.toBe(priceDropProductKey('Nike', 'Tênis Revolution 8 Preto'));
+    expect(priceDropProductKey('adidas', 'Camisa Flamengo 25/26 G')).not.toBe(priceDropProductKey('adidas', 'Camisa Flamengo 24/25 G'));
+  });
   it('keeps different stores and different names apart', () => {
     expect(priceDropProductKey('Nike', 'Tênis Revolution 7 Preto')).not.toBe(priceDropProductKey('adidas BR', 'Tênis Revolution 7 Preto'));
     expect(priceDropProductKey('Nike', 'Tênis Revolution Preto')).not.toBe(priceDropProductKey('Nike', 'Tênis Pegasus Preto'));
