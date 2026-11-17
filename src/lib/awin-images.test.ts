@@ -17,4 +17,7 @@ it('prefers aw_image_url and keeps merchant alternatives without duplicates',()=
 it('does not fabricate images when columns are blank or invalid',()=>{
  const product=normalizeAwinProduct({...row,aw_image_url:' ',merchant_image_url:'javascript:alert(1)'},'2026-11-13T06:00:00Z');
  expect(product?.imageUrl).toBeNull();expect(product?.images).toEqual([]);
+});it('keeps every extra feed photo (alternate_image to alternate_image_four) once',()=>{
+ const product=normalizeAwinProduct({...row,merchant_image_url:'https://example.com/a.jpg',large_image:'https://example.com/a.jpg',alternate_image:'https://example.com/b.jpg',alternate_image_two:'https://example.com/c.jpg',alternate_image_three:'https://example.com/d.jpg',alternate_image_four:'https://example.com/e.jpg'},'2026-11-13T06:00:00Z');
+ expect(product?.images).toEqual(['https://example.com/a.jpg','https://example.com/b.jpg','https://example.com/c.jpg','https://example.com/d.jpg','https://example.com/e.jpg']);
 });

@@ -27,4 +27,18 @@ describe("productGalleryImages", () => {
     expect(productGalleryImages(["https://http2.mlstatic.com/x.jpg", "https://http2.mlstatic.com/y.jpg"]))
       .toEqual(["https://http2.mlstatic.com/x.jpg", "https://http2.mlstatic.com/y.jpg"]);
   });
+
+  it("shows each extra feed photo once, even when the store repeats it at another size", () => {
+    const gallery = productGalleryImages([
+      ps(200, "ssl:loja.vteximg.com.br/arquivos/ids/100_2"),
+      "https://loja.vteximg.com.br/arquivos/ids/100_2",
+      "https://loja.vteximg.com.br/arquivos/ids/100_2-1000-1000/foto.jpg",
+      "https://loja.vteximg.com.br/arquivos/ids/101",
+      "https://loja.vteximg.com.br/arquivos/ids/102-500-500/outra.jpg",
+    ]);
+    expect(gallery.slice(1)).toEqual([
+      "https://loja.vteximg.com.br/arquivos/ids/101",
+      "https://loja.vteximg.com.br/arquivos/ids/102-500-500/outra.jpg",
+    ]);
+  });
 });

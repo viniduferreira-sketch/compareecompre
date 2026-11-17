@@ -3,7 +3,9 @@ const PRODUCTSERVE_HOST = "images2.productserve.com";
 export const GALLERY_IMAGE_SIZE = 800;
 
 function photoKey(value: string) {
-  return value.trim().replace(/^(?:ssl:|https?:\/\/)/i, "").replace(/^([^/]+)/, host => host.toLowerCase());
+  return value.trim().replace(/^(?:ssl:|https?:\/\/)/i, "").replace(/^([^/]+)/, host => host.toLowerCase())
+    // VTEX stores serve one photo at several sizes: /arquivos/ids/123, /arquivos/ids/123-1000-1000/name.jpg
+    .replace(/(\/arquivos\/ids\/\d+(?:_\d+)?)(?:-\d+-\d+)?(?:\/[^?#]*)?(?:[?#].*)?$/i, "$1");
 }
 
 function productserve(value: string) {

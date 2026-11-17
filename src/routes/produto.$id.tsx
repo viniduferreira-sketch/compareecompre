@@ -386,6 +386,11 @@ function ProductPage() {
               </div>
             </section>
 
+            {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
+              <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
+              <div className="mt-3"><FormattedDescription text={data.description} /></div>
+            </section>}
+
             <CompareOffers product={data} />
 
             {data.last_synced_at && <p className="mt-3 text-xs text-muted-foreground">Preço atualizado em {new Date(data.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p>}
@@ -530,15 +535,6 @@ function ProductPage() {
               </TabsContent>
 
             </Tabs>
-            {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
-              <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
-              <Accordion type="single" collapsible>
-                <AccordionItem value="store-description" className="border-0">
-                  <AccordionTrigger className="justify-start gap-2 text-primary">Ler mais</AccordionTrigger>
-                  <AccordionContent><FormattedDescription text={data.description} /></AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </section>}
 
             {data.qa.length > 0 ? (
               <section className="mt-8">

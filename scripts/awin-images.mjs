@@ -1,5 +1,5 @@
 /** Ordered feed image candidates shared by normalization and workflow priority. */
-export const AWIN_IMAGE_COLUMNS = ['aw_image_url', 'merchant_image_url', 'large_image', 'alternate_image', 'aw_thumb_url', 'merchant_thumb_url', 'alternate_image_two'];
+export const AWIN_IMAGE_COLUMNS = ['aw_image_url', 'merchant_image_url', 'large_image', 'alternate_image', 'aw_thumb_url', 'merchant_thumb_url', 'alternate_image_two', 'alternate_image_three', 'alternate_image_four'];
 function httpImage(value) {
   const text = value?.trim();
   if (!text) return null;
