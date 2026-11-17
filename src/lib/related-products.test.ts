@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { selectRelated, type RelatedHit } from './related-products';
+import { RELATED_CONFIG, selectRelated, titleFeatures, type RelatedHit } from './related-products';
 const current: RelatedHit = { objectID: 'current', title: 'Atual', price: 100, categoryName: 'Casa', group_key: 'same' };
 const hit = (id: string, extra: Partial<RelatedHit> = {}): RelatedHit => ({ ...current, objectID: id, group_key: id, ...extra });
 describe('related product rules', () => {
@@ -21,4 +21,29 @@ describe('related product rules', () => {
   it('does not repeat alternatives in the category block', () => { expect(selectRelated([hit('a'), hit('b')], current, { limit: 8, exclude: ['a'] }).map(h => h.objectID)).toEqual(['b']); });
   it('excludes other representatives of an alternative group in the category block', () => { expect(selectRelated([hit('a', {group_key:'alternative'}), hit('b')], current, {limit:8,excludeGroups:['alternative']}).map(h=>h.objectID)).toEqual(['b']); });
   it('rejects unavailable, rejected, hidden and price-review pending offers', () => { expect(selectRelated([hit('a',{status:'unavailable'}),hit('b',{quality_status:'rejected'}),hit('c',{site_hidden:true}),hit('d',{price_review_status:'pending'}),hit('e')], current, {limit:8}).map(h=>h.objectID)).toEqual(['e']); });
+  it('limits alternatives to 60% to 150% of the current price', () => {
+    expect(RELATED_CONFIG.alternativePriceRange).toEqual([0.6, 1.5]);
+    const [lower, upper] = RELATED_CONFIG.alternativePriceRange;
+    expect(selectRelated([hit('59', { price: 59 }), hit('60', { price: 60 }), hit('150', { price: 150 }), hit('151', { price: 151 })], current, { limit: 4, min: 100 * lower, max: 100 * upper }).map(h => h.price)).toEqual([60,150]);
+  });
+  it('prefers brands different from the current product and from each other, then fills with the rest', () => {
+    const phone = hit('phone', { brand: 'Apple' });
+    const picked = selectRelated([hit('a1', { brand: 'Apple', popularity_score: 100 }), hit('a2', { brand: 'Apple', popularity_score: 95 }), hit('s1', { brand: 'Samsung', popularity_score: 50 }), hit('s2', { brand: 'Samsung', popularity_score: 45 }), hit('m1', { brand: 'Motorola', popularity_score: 10 })], phone, { limit: 4, preferOtherBrands: true });
+    expect(picked.map(h => h.objectID)).toEqual(['s1', 'm1', 'a1', 'a2']);
+  });
+  it('shows what exists when fewer than three alternatives qualify', () => {
+    expect(selectRelated([hit('only', { price: 120 })], current, { limit: 4, min: 60, max: 150, preferOtherBrands: true }).map(h => h.objectID)).toEqual(['only']);
+  });
+  it('reads main characteristics from the title', () => {
+    expect(titleFeatures('iPhone 16 Apple 128GB, Câmera Dupla de 48MP, Tela 6.1", Branco')).toEqual(['128GB', 'Tela 6,1"']);
+    expect(titleFeatures('Smart TV Samsung 50 Polegadas 4K UHD Crystal')).toEqual(['50 polegadas', '4K']);
+    expect(titleFeatures('Smartphone Motorola Moto G85 5G 256GB 8GB RAM Tela 6,67"')).toEqual(['256GB', '8GB', 'Tela 6,67"']);
+    expect(titleFeatures('Camiseta Básica Algodão')).toEqual([]);
+  });
+  it('does not offer watches from a phone category as phone alternatives', () => {
+    const iphone = hit('iphone', { title: 'iPhone 16 Apple 128GB', categoryName: 'Celulares', merchant_category: 'Celular & Smartphone > Smartphones > iPhone > IPhone 16' });
+    const watch = hit('watch', { title: 'Apple Watch Series 11 GPS + Cellular', categoryName: 'Celulares', merchant_category: 'Celular & Smartphone > Wearables > Apple > Apple Watch' });
+    const galaxy = hit('galaxy', { title: 'Smartphone Samsung Galaxy S23 256gb', categoryName: 'Celulares', category: 'MLB1055' });
+    expect(selectRelated([watch, galaxy], iphone, { limit: 4, sameType: true }).map(h => h.objectID)).toEqual(['galaxy']);
+  });
 });

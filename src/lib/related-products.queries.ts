@@ -33,18 +33,14 @@ export async function candidates(current: RelatedHit, min = 0, max = Infinity, q
   return selectVisibleOffers((response.results[0]?.hits ?? []).filter(hit => Object.hasOwn(stores, hit.store ?? hit.merchant_name ?? hit.loja ?? '')));
 }
 export const alternativesQuery = (current: RelatedHit) => queryOptions({
-  queryKey: ['related-alternatives', 'same-type-v2', current.objectID, current.price], staleTime: 300000,
+  queryKey: ['related-alternatives', 'same-type-v3', current.objectID, current.price], staleTime: 300000,
   queryFn: async () => {
     const type = alternativeProductType(current);
     if (!type) return [];
-    let best: RelatedHit[] = [];
-    for (const [lower, upper] of RELATED_CONFIG.priceRanges) {
-      const min = current.price * lower, max = current.price * upper;
-      const selected = selectRelated(await candidates(current, min, max, type), current, { limit: 4, brandLimit: 2, min, max, sameType: true });
-      if (selected.length === 4) return selected;
-      if (selected.length > best.length) best = selected;
-    }
-    return best;
+    // Only 60%-150% of the current price; fewer than four alternatives are shown as they are.
+    const [lower, upper] = RELATED_CONFIG.alternativePriceRange;
+    const min = current.price * lower, max = current.price * upper;
+    return selectRelated(await candidates(current, min, max, type), current, { limit: RELATED_CONFIG.alternativeCount, min, max, sameType: true, preferOtherBrands: true });
   },
 });
 export const categoryRelatedQuery = (current: RelatedHit, exclude: string[], excludeGroups: string[]) => queryOptions({

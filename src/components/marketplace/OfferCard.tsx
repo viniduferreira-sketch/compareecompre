@@ -7,7 +7,7 @@ import type { Offer } from "@/lib/search-offers.functions";
 export const formatBRL = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function OfferCard({ offer, rank,showStore=false,onImageUnavailable }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void }) {
+export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,features }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void;features?:string[] }) {
   return (
     <Link
       to="/produto/$id"
@@ -48,6 +48,11 @@ export function OfferCard({ offer, rank,showStore=false,onImageUnavailable }: { 
       <h3 className="mt-3 line-clamp-2 min-h-10 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
         {offer.title}
       </h3>
+      {features && features.length > 0 ? (
+        <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Principais características">
+          {features.map((feature) => <li key={feature} className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium leading-4 text-secondary-foreground">{feature}</li>)}
+        </ul>
+      ) : null}
 
       <div className="mt-auto pt-2">
         {offer.originalPrice ? (
