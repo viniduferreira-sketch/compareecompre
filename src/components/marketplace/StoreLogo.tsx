@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+
 import { officialStoreLogo } from "@/lib/store-logos";
+import { publicStorePagesQuery, registeredStoreLogo } from "@/lib/public-stores.queries";
 
 // Known merchant domains; unknown stores fall back to an initials badge (never a fake logo).
 const STORE_DOMAINS: Record<string, string> = {
@@ -31,8 +34,11 @@ export function storeDomain(store: string) {
 
 export function StoreLogo({ store, logoUrl, className, registryOnly = false }: { store: string; logoUrl?: string | null | undefined; className?: string; registryOnly?: boolean }) {
   const official = registryOnly ? null : officialStoreLogo(store);
-  const safe = logoUrl?.startsWith("https://") || /^\/logos\/[a-z0-9_-]+\.(png|webp|jpg|jpeg)$/.test(logoUrl ?? "");
-  const sources = [...new Set([safe ? logoUrl : null, official?.url].filter((url): url is string => Boolean(url)))];
+  // Same logo as Lojas monitoradas: the store's registered logo comes first wherever the store appears.
+  const { data: identities } = useQuery({ ...publicStorePagesQuery(), enabled: !registryOnly });
+  const registered = registryOnly ? null : registeredStoreLogo(identities, store);
+  const safe = (url: string | null | undefined): url is string => Boolean(url?.startsWith("https://") || /^\/logos\/[a-z0-9_-]+\.(png|webp|jpg|jpeg|svg)$/.test(url ?? ""));
+  const sources = [...new Set([...[registered, logoUrl].filter(safe), official?.url].filter((url): url is string => Boolean(url)))];
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const src = sources.find((url) => !failedUrls.includes(url));
   const ref = useRef<HTMLImageElement>(null);

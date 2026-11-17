@@ -3,7 +3,7 @@ import { normalizeAwinMerchantName } from "./awin-allowlist";
 
 export const logoUrlSchema = z.string().trim().max(2000).refine((value) => {
   if (!value) return true;
-  if (/^\/logos\/[a-z0-9_-]+\.(png|webp|jpg|jpeg)$/.test(value)) return true;
+  if (/^\/logos\/[a-z0-9_-]+\.(png|webp|jpg|jpeg|svg)$/.test(value)) return true;
   try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; }
 }, "Use uma URL HTTPS de imagem ou um caminho /logos/ válido.");
 export const storeEditSchema = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(200), logo_url: logoUrlSchema, description: z.string().trim().max(2000), notes: z.string().trim().max(2000) });

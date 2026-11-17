@@ -48,6 +48,7 @@ import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
+import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 
@@ -59,6 +60,7 @@ export const Route = createFileRoute("/produto/$id")({
     await Promise.allSettled([
       context.queryClient.ensureQueryData(productBlogPromotionsQuery(product?.categoryName ?? null, product?.title ?? '')),
       context.queryClient.ensureQueryData(buyingGuideQuery(product?.title ?? '')),
+      context.queryClient.ensureQueryData(publicStorePagesQuery()),
     ]);
     return product;
   },
