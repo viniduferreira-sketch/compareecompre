@@ -1012,17 +1012,33 @@ export type Database = {
           name: string
         }[]
       }
-      recent_price_drops: {
-        Args: { _days?: number; _min_percent?: number }
-        Returns: {
-          changed_at: string
-          current_price: number
-          drop_percent: number
-          object_id: string
-          previous_price: number
-          store: string
-        }[]
-      }
+      recent_price_drops:
+        | {
+            Args: { _days?: number; _min_percent?: number }
+            Returns: {
+              changed_at: string
+              current_price: number
+              drop_percent: number
+              object_id: string
+              previous_price: number
+              store: string
+            }[]
+          }
+        | {
+            Args: {
+              _days?: number
+              _max_percent?: number
+              _min_percent?: number
+            }
+            Returns: {
+              changed_at: string
+              current_price: number
+              drop_percent: number
+              object_id: string
+              previous_price: number
+              store: string
+            }[]
+          }
       record_outbound_click: { Args: { payload: Json }; Returns: boolean }
       record_real_product_price: {
         Args: {

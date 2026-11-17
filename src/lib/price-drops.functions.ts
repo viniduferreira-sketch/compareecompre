@@ -13,7 +13,7 @@ export type PriceDrop = {
 export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async (): Promise<PriceDrop[]> => {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
-  const { data, error } = await db.rpc('recent_price_drops', { _min_percent: 5, _days: 7 });
+  const { data, error } = await db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 });
   if (error) throw new Error('Não foi possível ler o histórico de preços.');
   const rows = (data ?? []).slice(0, 500);
   const hits = new Map<string, Awaited<ReturnType<typeof searchPublicProducts>>['hits'][number]>();
@@ -27,7 +27,7 @@ export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async ():
   const seen = new Set<string>();
   for (const row of rows) {
     const hit = hits.get(row.object_id);
-    if (!hit || (hit.source === 'mercadolivre' && Number((hit as { sellerCount?: number }).sellerCount) > 1) || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
+    if (!hit || Number(row.drop_percent) > 70 || (hit.source === 'mercadolivre' && Number((hit as { sellerCount?: number }).sellerCount) > 1) || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
     const offer = relatedOffer(hit);
     const key = (hit as { group_key?: string }).group_key || hit.objectID;
     if (seen.has(key)) continue;
