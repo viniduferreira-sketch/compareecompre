@@ -16,6 +16,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as ComoComparamosRouteImport } from './routes/como-comparamos'
+import { Route as CompararRouteImport } from './routes/comparar'
 import { Route as CuponsRouteImport } from './routes/cupons'
 import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas'
 import { Route as OfertasRouteImport } from './routes/ofertas'
@@ -92,6 +93,11 @@ const BuscaRoute = BuscaRouteImport.update({
 const ComoComparamosRoute = ComoComparamosRouteImport.update({
   id: '/como-comparamos',
   path: '/como-comparamos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompararRoute = CompararRouteImport.update({
+  id: '/comparar',
+  path: '/comparar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CuponsRoute = CuponsRouteImport.update({
@@ -335,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/auth-callback': typeof AuthCallbackRoute
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -436,6 +444,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -489,6 +498,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -539,6 +549,7 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -642,6 +654,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   BuscaRoute: typeof BuscaRoute
   ComoComparamosRoute: typeof ComoComparamosRoute
+  CompararRoute: typeof CompararRoute
   CuponsRoute: typeof CuponsRoute
   LojasMonitoradasRoute: typeof LojasMonitoradasRoute
   OfertasRoute: typeof OfertasRoute
@@ -714,6 +727,13 @@ declare module '@tanstack/react-router' {
       path: '/como-comparamos'
       fullPath: '/como-comparamos'
       preLoaderRoute: typeof ComoComparamosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparar': {
+      id: '/comparar'
+      path: '/comparar'
+      fullPath: '/comparar'
+      preLoaderRoute: typeof CompararRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cupons': {
@@ -1111,6 +1131,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   BuscaRoute: BuscaRoute,
   ComoComparamosRoute: ComoComparamosRoute,
+  CompararRoute: CompararRoute,
   CuponsRoute: CuponsRoute,
   LojasMonitoradasRoute: LojasMonitoradasRoute,
   OfertasRoute: OfertasRoute,

@@ -4,12 +4,12 @@ import { OfferCard } from './OfferCard';
 import { alternativesQuery, categoryRelatedQuery, relatedCurrentQuery } from '@/lib/related-products.queries';
 import { relatedOffer, titleFeatures, type RelatedHit } from '@/lib/related-products';
 
-function RelatedCards({ title, hits, withFeatures = false }: { title: string; hits: RelatedHit[]; withFeatures?: boolean }) {
+function RelatedCards({ title, hits, withFeatures = false, compareWith }: { title: string; hits: RelatedHit[]; withFeatures?: boolean; compareWith?: { id: string; title: string } }) {
   if (!hits.length) return null;
   return <section className="mt-8 border-t border-border pt-7" aria-label={title}>
     <h2 className="mb-5 font-display text-xl font-bold text-foreground">{title}</h2>
     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-4 sm:overflow-visible">
-      {hits.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} features={withFeatures ? titleFeatures(hit.title) : []} /></div>)}
+      {hits.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} features={withFeatures ? titleFeatures(hit.title) : []} {...(compareWith ? { compareWith } : {})} /></div>)}
     </div>
   </section>;
 }
@@ -19,7 +19,7 @@ export function RelatedAlternatives({ id }: { id: string }) {
 }
 function Alternatives({ current }: { current: RelatedHit }) {
   const result = useQuery(alternativesQuery(current));
-  return <RelatedCards title="Alternativas para comparar" hits={result.data ?? []} withFeatures />;
+  return <RelatedCards title="Alternativas para comparar" hits={result.data ?? []} withFeatures compareWith={{ id: current.objectID, title: current.title }} />;
 }
 export function RelatedCategory({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement>(null);

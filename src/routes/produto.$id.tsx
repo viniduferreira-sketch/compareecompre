@@ -41,6 +41,7 @@ import { formatBRL } from "@/components/marketplace/OfferCard";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { PriceAlertButton } from "@/components/marketplace/PriceAlertButton";
+import { CompareToggle } from "@/components/marketplace/CompareControls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CompareOffers, RatingStars, SpecsTable, StoreDescription } from "@/components/marketplace/ProductDetailSections";
@@ -308,7 +309,11 @@ function ProductPage() {
                   <Share2 className="size-3.5" />
                 </Button>
               </div>
-              {data.price && data.status !== "unavailable" ? <div className="col-span-2 lg:order-1 lg:ml-auto"><PriceAlertButton productId={data.id} title={data.title} /></div> : null}
+              {data.price && data.status !== "unavailable" ? <div className="col-span-2 flex flex-wrap gap-1.5 lg:order-1 lg:ml-auto">
+                <CompareToggle size="page" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
+                  extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
+                <PriceAlertButton productId={data.id} title={data.title} />
+              </div> : null}
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">

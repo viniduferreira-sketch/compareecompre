@@ -5,3 +5,4 @@
 - [x] Scheduled check of active alerts every six hours
 - [x] Mark alerts cancelled when a recipient unsubscribes, bounces or complains
 - [ ] E-mails start going out once compareecompre.com finishes DNS verification — waiting on verification
+- [x] Side-by-side comparator for phones, TVs, notebooks and listed appliances (Comparar buttons, bottom bar, /comparar page)

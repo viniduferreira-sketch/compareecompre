@@ -2,19 +2,45 @@ import { Link } from "@tanstack/react-router";
 import { Truck } from "lucide-react";
 
 import { ProductImage } from "@/components/marketplace/ProductImage";
+import { CompareToggle, CompareWithLink } from "@/components/marketplace/CompareControls";
+import { compareTypeOf } from "@/lib/compare-products";
 import type { Offer } from "@/lib/search-offers.functions";
 
 export const formatBRL = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,features }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void;features?:string[] }) {
+const CARD_CLASS = "group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
+export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,features,compareWith }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void;features?:string[];compareWith?:{ id: string; title: string } }) {
+  // Comparable products (phones, TVs, notebooks, listed appliances) get a compare control below the card link; other cards stay unchanged.
+  if (compareTypeOf(offer.title)) {
+    return (
+      <div className={CARD_CLASS}>
+        <Link to="/produto/$id" params={{ id: offer.id }} aria-label={`Ver detalhes de ${offer.title}`} className="flex flex-1 flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} />
+        </Link>
+        <div className="mt-2">
+          {compareWith ? <CompareWithLink current={compareWith} other={offer} />
+            : <CompareToggle product={{ id: offer.id, title: offer.title, imageUrl: offer.imageUrl, price: offer.price, store: offer.store }} />}
+        </div>
+      </div>
+    );
+  }
   return (
     <Link
       to="/produto/$id"
       params={{ id: offer.id }}
       aria-label={`Ver detalhes de ${offer.title}`}
-      className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className={CARD_CLASS}
     >
+      <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} />
+    </Link>
+  );
+}
+
+function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features }: { offer: Offer; rank?: number | undefined;showStore?:boolean;onImageUnavailable?:(()=>void) | undefined;features?:string[] | undefined }) {
+  return (
+    <>
       <div className="relative h-40 w-full overflow-hidden rounded-md">
         <ProductImage
           src={offer.imageUrl}
@@ -63,6 +89,6 @@ export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,featu
         <p className="font-display text-xl font-bold text-foreground">{formatBRL(offer.price)}</p>
         {showStore && <p className="mt-1 truncate text-xs text-muted-foreground">{offer.store.replace(/^kabum(?: br)?$/i,'KaBuM').replace(/ br$/i,'')}</p>}
       </div>
-    </Link>
+    </>
   );
 }
