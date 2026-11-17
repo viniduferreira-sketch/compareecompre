@@ -47,6 +47,7 @@ import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authen
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
+import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminBlogIndexRouteImport } from './routes/_authenticated/admin.blog.index'
 import { Route as AuthenticatedAdminBlogIdRouteImport } from './routes/_authenticated/admin.blog.$id'
@@ -258,6 +259,11 @@ const BlogTagSlugRoute = BlogTagSlugRouteImport.update({
   path: '/tag/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const CategoriaSlugTipoRoute = CategoriaSlugTipoRouteImport.update({
+  id: '/categoria/$slug_/$tipo',
+  path: '/categoria/$slug/$tipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -371,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -420,6 +427,7 @@ export interface FileRoutesByTo {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -474,6 +482,7 @@ export interface FileRoutesById {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -528,6 +537,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug/$tipo'
     | '/lovable/email/events'
     | '/admin/'
     | '/admin/blog/$id'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug/$tipo'
     | '/lovable/email/events'
     | '/admin'
     | '/admin/blog/$id'
@@ -630,6 +641,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug_/$tipo'
     | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/blog/$id'
@@ -669,6 +681,7 @@ export interface RootRouteChildren {
   LojaSlugRoute: typeof LojaSlugRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
+  CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
   ApiPublicBlogImageFileRoute: typeof ApiPublicBlogImageFileRoute
@@ -946,6 +959,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTagSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/categoria/$slug_/$tipo': {
+      id: '/categoria/$slug_/$tipo'
+      path: '/categoria/$slug/$tipo'
+      fullPath: '/categoria/$slug/$tipo'
+      preLoaderRoute: typeof CategoriaSlugTipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/events': {
       id: '/lovable/email/events'
       path: '/lovable/email/events'
@@ -1146,6 +1166,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugRoute: LojaSlugRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
+  CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
   ApiPublicBlogImageFileRoute: ApiPublicBlogImageFileRoute,

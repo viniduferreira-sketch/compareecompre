@@ -8,7 +8,7 @@ import {
   type SitemapEntry,
 } from "@/lib/sitemap";
 
-import {PRODUCT_CATEGORIES} from '@/lib/category-pages';
+import { fetchDepartmentTaxonomy } from '@/lib/listing-search.queries';
 import { monitoredStores } from '@/lib/monitored-stores';
 import { searchPublicProducts } from '@/lib/public-product-search';
 import { productIndexability } from '@/lib/product-indexability';
@@ -25,7 +25,12 @@ async function buildSitemap(): Promise<SitemapResult> {
   const router = await getRouterInstance();
   const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
 
-  for(const category of PRODUCT_CATEGORIES)entries.push({path:`/categoria/${category.slug}`});
+  // Departments with listed products and the types that have their own page (10+ products).
+  for(const department of await fetchDepartmentTaxonomy()){
+    if(!department.total)continue;
+    entries.push({path:`/categoria/${department.slug}`});
+    for(const type of department.types)if(type.page)entries.push({path:`/categoria/${department.slug}/${type.slug}`});
+  }
   const {readPublicStoreIdentities}=await import('@/lib/public-store-identities.server');
   const [storeIdentities, storeCounts] = await Promise.all([
     readPublicStoreIdentities(), searchPublicProducts({limit:0,facets:['store']}),

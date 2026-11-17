@@ -293,6 +293,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   await recordMercadoLivrePrices(enriched);
   // Records saved by other importers without listing fields would disappear from store pages; fill them in.
   await import('./listing-fields.server').then(m => m.healListingFields()).catch(error => console.error('Listing fields heal failed', error));
+  await import('./listing-fields.server').then(m => m.healTaxonomyFields()).catch(error => console.error('Taxonomy fields heal failed', error));
   await Promise.all([
     client.setSettings({
       indexName: `${indexName}_price_asc`,

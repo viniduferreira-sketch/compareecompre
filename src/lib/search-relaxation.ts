@@ -1,4 +1,4 @@
-import { SITE_CATEGORIES } from './storefront-mix';
+import { DEPARTMENTS } from './departments';
 
 const norm = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -32,7 +32,7 @@ export function significantWords(query: string): string[] {
 export function nearestCategory(countsPerWord: Array<Record<string, number> | undefined>): string | null {
   const totals = new Map<string, number>();
   for (const counts of countsPerWord) for (const [name, count] of Object.entries(counts ?? {})) {
-    const category = SITE_CATEGORIES.find((site) => norm(site) === norm(name));
+    const category = DEPARTMENTS.find((site) => norm(site) === norm(name));
     if (category && count > 0) totals.set(category, (totals.get(category) ?? 0) + count);
   }
   let best: string | null = null;

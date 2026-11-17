@@ -1,4 +1,4 @@
-import { Headphones, Shirt, Armchair, Smartphone, Gamepad2, Droplets, Volleyball, type LucideIcon } from "lucide-react";
+import { Headphones, Shirt, Armchair, Smartphone, Gamepad2, Droplets, Volleyball, ToyBrick, Car, Wrench, BookOpen, UtensilsCrossed, HeartPulse, type LucideIcon } from "lucide-react";
 import type { CategoryBlobColor } from "./CategoryBlob";
 import {categorySlug} from '@/lib/category-pages';
 
@@ -37,4 +37,10 @@ export const CATEGORY_ITEMS: CategoryItem[] = ([
   { name: "Games", slug: "games", term: "Games", icon: Gamepad2, imageSrc: imageFor("games"), imageAlt: "Controle de videogame", blobColor: "games", blobVariant: 1 },
   { name: "Beleza", slug: "beleza", term: "Beleza", icon: Droplets, imageSrc: imageFor("beleza"), imageAlt: "Perfume ou kit de skincare", blobColor: "beauty", blobVariant: 3 },
   { name: "Esportes", slug: "esportes", term: "Esportes", icon: Volleyball, imageSrc: imageFor("esportes"), imageAlt: "Bicicleta, raquete e óculos esportivos", blobColor: "sports", blobVariant: 2 },
+  { name: "Brinquedos", slug: "brinquedos", term: "Brinquedos", icon: ToyBrick, imageSrc: imageFor("brinquedos"), imageAlt: "Blocos de montar, urso de pelúcia e carrinho", blobColor: "toys", blobVariant: 3 },
+  { name: "Automotivo", slug: "automotivo", term: "Automotivo", icon: Car, imageSrc: imageFor("automotivo"), imageAlt: "Capacete de moto e pneu", blobColor: "automotive", blobVariant: 1 },
+  { name: "Ferramentas e Construção", slug: "ferramentas-e-construcao", term: "Ferramentas e Construção", icon: Wrench, imageSrc: imageFor("ferramentas-e-construcao"), imageAlt: "Furadeira, trena e martelo", blobColor: "tools", blobVariant: 2 },
+  { name: "Livros e Papelaria", slug: "livros-e-papelaria", term: "Livros e Papelaria", icon: BookOpen, imageSrc: imageFor("livros-e-papelaria"), imageAlt: "Livros, caderno e lápis de cor", blobColor: "books", blobVariant: 3 },
+  { name: "Alimentos e Bebidas", slug: "alimentos-e-bebidas", term: "Alimentos e Bebidas", icon: UtensilsCrossed, imageSrc: imageFor("alimentos-e-bebidas"), imageAlt: "Azeite, mel, macarrão e garrafa de vinho", blobColor: "food", blobVariant: 1 },
+  { name: "Saúde", slug: "saude", term: "Saúde", icon: HeartPulse, imageSrc: imageFor("saude"), imageAlt: "Suplemento, medidor de pressão e pomada", blobColor: "health", blobVariant: 2 },
 ] satisfies CategoryItem[]).map(item=>({...item,slug:categorySlug(item.name)}));

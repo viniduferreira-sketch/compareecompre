@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
+import { CategoryMenu } from "./CategoryMenu";
 import { safeAnalyticsText, trackEvent } from '@/lib/analytics';
 
 export function Header({
@@ -123,6 +124,7 @@ export function Header({
           </Button>
         </form>
         <nav aria-label="Atalhos" className="col-start-2 row-start-1 flex shrink-0 items-center max-md:transition-transform max-md:duration-200 max-md:group-data-[search-hidden=true]:translate-y-(--search-collapse)">
+          <CategoryMenu />
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/ofertas"><Tags className="size-4" aria-hidden="true"/>Ofertas</Link></Button>
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm"><Link to="/quedas-de-preco"><TrendingDown className="size-4" aria-hidden="true"/>Quedas</Link></Button>
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold sm:text-sm">

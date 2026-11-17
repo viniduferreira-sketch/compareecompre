@@ -152,6 +152,12 @@
   --category-games: #8B5CF6;
   --category-beauty: #B7F34A;
   --category-sports: #3AB4FF;
+  --category-toys: #FF6B6B;
+  --category-automotive: #94A3B8;
+  --category-tools: #D4A373;
+  --category-books: #6EE7B7;
+  --category-food: #22C55E;
+  --category-health: #A5B4FC;
   --category-contact-shadow: color-mix(in oklab, var(--footer) 12%, transparent);
   --category-placeholder-background: oklch(0.92 0 0);
   --category-placeholder-detail: oklch(0.78 0 0);
@@ -402,6 +408,12 @@
 .category-blob[data-color="games"] { --category-blob-color: var(--category-games); }
 .category-blob[data-color="beauty"] { --category-blob-color: var(--category-beauty); }
 .category-blob[data-color="sports"] { --category-blob-color: var(--category-sports); }
+.category-blob[data-color="toys"] { --category-blob-color: var(--category-toys); }
+.category-blob[data-color="automotive"] { --category-blob-color: var(--category-automotive); }
+.category-blob[data-color="tools"] { --category-blob-color: var(--category-tools); }
+.category-blob[data-color="books"] { --category-blob-color: var(--category-books); }
+.category-blob[data-color="food"] { --category-blob-color: var(--category-food); }
+.category-blob[data-color="health"] { --category-blob-color: var(--category-health); }
 .category-card:hover .category-blob { transform: rotate(4deg); }
 .category-card:hover .category-icon-art,
 .category-card:hover .category-icon-placeholder { transform: scale(1.06); }

@@ -6,7 +6,10 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 function setup(results: unknown[]) {
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test-app');
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY', 'search-only');
-  const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ results }), { status: 200 }));
+  const fetch = vi.fn().mockImplementation(async (_url: string, init: { body: string }) => {
+    const count = JSON.parse(init.body).requests.length;
+    return new Response(JSON.stringify({ results: Array.from({ length: count }, (_, i) => results[i] ?? results[0]) }), { status: 200 });
+  });
   vi.stubGlobal('fetch', fetch);
   return fetch;
 }

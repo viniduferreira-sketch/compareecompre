@@ -99,6 +99,26 @@ function MobileFilterPanel({label='Filtros',...sidebar}:FilterSidebarProps&{labe
   </div>;
 }
 
+function MobileListingPanel({ count, total, onClear, children }: { count: number; total: number; onClear?: (() => void) | undefined; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return <div className="mt-4 md:hidden">
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="outline" className="w-full justify-center gap-2"><SlidersHorizontal className="size-4" /><span>Filtrar ({count})</span></Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="flex w-[88%] max-w-sm flex-col gap-0 p-0 sm:max-w-sm">
+        <SheetTitle className="border-b border-border px-5 py-4 font-display text-base font-bold">Filtrar</SheetTitle>
+        <SheetDescription className="sr-only">Refine os produtos desta lista.</SheetDescription>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="grid grid-cols-[auto_1fr] gap-2 border-t border-border p-4">
+          <Button variant="outline" onClick={onClear} disabled={!count}>Limpar</Button>
+          <Button onClick={() => setOpen(false)}>Ver {total.toLocaleString('pt-BR')} {total === 1 ? 'produto' : 'produtos'}</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  </div>;
+}
+
 function Pagination({
   page,
   total,
@@ -172,7 +192,17 @@ export function SearchResults({
   extraFilters,
   filtersLabel='Filtrar por loja e marca',
   headingLevel=1,
+  listingFilters,
+  filterCount=0,
+  onClearFilters,
+  breadcrumb,
+  beforeResults,
 }: {
+  listingFilters?:ReactNode;
+  filterCount?:number;
+  onClearFilters?:(()=>void)|undefined;
+  breadcrumb?:Array<{label:string;href?:string|undefined}>;
+  beforeResults?:ReactNode;
   activeFilters: ActiveFilter[];
   onToggleFilter: (filter: ActiveFilter) => void;
   term: string;
@@ -202,7 +232,7 @@ export function SearchResults({
 }) {
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-      {categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
+      {breadcrumb?<nav aria-label="Você está em" className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href="/">Início</a>{breadcrumb.map(item=><span key={item.label} className="contents"><span aria-hidden="true">›</span>{item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}</span>)}</nav>:categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase text-primary">{headingLabel??(categoryMode?'Categoria':'Resultados da busca')}</p>
@@ -221,10 +251,11 @@ export function SearchResults({
         </div>
       </div>
 
-      {filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
+      {beforeResults}
+      {listingFilters?<MobileListingPanel count={filterCount} total={total} onClear={onClearFilters}>{listingFilters}</MobileListingPanel>:filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
 
       <div className="grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
-        {filterPanel?<div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div>:collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}
+        {listingFilters?<aside className="hidden md:block" aria-label="Filtros de resultados"><div className="mb-5 flex items-center justify-between gap-2 border-b border-border pb-4"><span className="flex items-center gap-2"><SlidersHorizontal className="size-4 text-primary" /><h2 className="font-display text-base font-bold">Filtros</h2></span>{filterCount>0&&onClearFilters?<button type="button" onClick={onClearFilters} className="text-sm font-semibold text-primary">Limpar</button>:null}</div>{listingFilters}</aside>:filterPanel?<div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div>:collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}
         <div className="min-w-0">
           {isLoading ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

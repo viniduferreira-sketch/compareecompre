@@ -10,6 +10,7 @@ import {categoryByName,categoryHref} from "@/lib/category-pages";
 import {storeSlug} from '@/lib/store-pages';
 import { monitoredStoresQuery } from '@/lib/monitored-stores.queries';
 import { PopularCategories } from "@/components/marketplace/PopularCategories";
+import { departmentTaxonomyQuery } from "@/lib/listing-search.queries";
 import { ProductRail } from "@/components/marketplace/ProductRail";
 import { SiteFooter } from "@/components/marketplace/SiteFooter";
 import { BlogPromotions } from "@/components/marketplace/BlogPromotions";
@@ -29,7 +30,7 @@ import {
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   beforeLoad: ({search})=>{if(search.loja)throw redirect({to:'/loja/$slug',params:{slug:storeSlug(search.loja)},statusCode:301});const category=categoryByName(search.categoria??search.category??search.q??'');if(category)throw redirect({href:categoryHref(category.slug),statusCode:301});if(search.q!==undefined)throw redirect({to:'/busca',search:{q:search.q},statusCode:301});},
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(homeBlogPromotionsQuery()),context.queryClient.ensureQueryData(homeShowcasesQuery())]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(homeBlogPromotionsQuery()),context.queryClient.ensureQueryData(homeShowcasesQuery()),context.queryClient.ensureQueryData(departmentTaxonomyQuery()).catch(() => null)]),
   errorComponent: HomeError,
   notFoundComponent: HomeError,
   head: () => ({

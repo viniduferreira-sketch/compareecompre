@@ -2,6 +2,9 @@ import { Button } from "@/components/ui/button";
 import { CATEGORY_ITEMS } from "@/components/category-icons/categories";
 import { CategoryBlob } from "@/components/category-icons/CategoryBlob";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { departmentTaxonomyQuery } from "@/lib/listing-search.queries";
+import { typeLinkHref } from "@/lib/listing-search";
 import type { CategoryCover } from "@/lib/search-offers.functions";
 
 export function PopularCategories({
@@ -14,6 +17,8 @@ export function PopularCategories({
   isLoading: boolean;
 }) {
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  // Main types under each card lead straight to the type pages (counts follow the listings).
+  const { data: taxonomy } = useQuery(departmentTaxonomyQuery());
   return (
     <section className="mx-auto max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase text-primary">Atalhos para economizar</p>
@@ -21,6 +26,8 @@ export function PopularCategories({
 
       <ul className="category-shortcuts -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {CATEGORY_ITEMS.map(({ name, slug, imageSrc, imageAlt, blobColor, blobVariant }) => {
+          const department = taxonomy?.find((d) => d.slug === slug);
+          if (taxonomy && department && department.total === 0) return null;
           return (
           <li key={slug} className="category-shortcut-item min-w-0 shrink-0 snap-start lg:w-auto">
             <Button
@@ -42,6 +49,13 @@ export function PopularCategories({
                 </span>
               </a>
             </Button>
+            {department && department.types.length > 0 && (
+              <ul aria-label={`Tipos em ${name}`} className="-mt-1 flex flex-col items-center text-center text-xs">
+                {department.types.slice(0, 3).map((type) => (
+                  <li key={type.type}><a href={typeLinkHref(slug, department.department, type)} className="inline-flex min-h-7 items-center text-muted-foreground hover:text-primary">{type.type}</a></li>
+                ))}
+              </ul>
+            )}
           </li>
           );
         })}
