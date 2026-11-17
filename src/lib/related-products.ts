@@ -61,7 +61,7 @@ export function similarScreen(current: number | null, other: number | null) {
 const modelCodes = (title: string) => new Set(title.toUpperCase().match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/g) ?? []);
 
 export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: { limit: number; brandLimit?: number; min?: number; max?: number; exclude?: string[]; excludeGroups?: string[]; sameType?: boolean; singularPlurals?: boolean; preferOtherBrands?: boolean; preferSimilarScreen?: boolean }) {
-  const typeOptions = { singularPlurals: options.singularPlurals };
+  const typeOptions = { singularPlurals: options.singularPlurals ?? false };
   const currentType = options.sameType ? alternativeProductType(current, typeOptions) : null;
   if (options.sameType && !currentType) return [];
   const seen = new Set([current.objectID, ...(options.exclude ?? [])]);
