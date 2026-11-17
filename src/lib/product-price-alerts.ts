@@ -29,3 +29,16 @@ export function alertSignupAction(existing: ExistingAlert): "keep" | "reactivate
   if (!existing) return "create";
   return existing.status === "active" ? "keep" : "reactivate";
 }
+
+export type AlertCheckInput = { referencePrice: number; currentPrice: number | null; available: boolean };
+
+/** A check notifies only for an available product whose price fell 5% or more below the last reference. */
+export function alertCheckAction({ referencePrice, currentPrice, available }: AlertCheckInput): "notify" | "wait" {
+  if (!available || currentPrice == null) return "wait";
+  return priceDropReached(referencePrice, currentPrice) ? "notify" : "wait";
+}
+
+/** Public product link used in alert e-mails. */
+export function productAlertUrl(productId: string) {
+  return `https://compareecompre.com/produto/${encodeURIComponent(productId)}`;
+}

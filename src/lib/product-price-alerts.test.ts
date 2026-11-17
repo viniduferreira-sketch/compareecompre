@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertSignupAction, priceDropReached, productPriceAlertSchema } from './product-price-alerts';
+import { alertCheckAction, alertSignupAction, priceDropReached, productAlertUrl, productPriceAlertSchema } from './product-price-alerts';
 
 describe('product price alerts', () => {
   it('fires only when the price falls 5% or more', () => {
@@ -18,5 +18,14 @@ describe('product price alerts', () => {
     expect(productPriceAlertSchema.safeParse({ email: 'A@B.com', consent: true, productId: 'MLB123' }).success).toBe(true);
     expect(productPriceAlertSchema.safeParse({ email: 'a@b.com', consent: false, productId: 'MLB123' }).success).toBe(false);
     expect(productPriceAlertSchema.safeParse({ email: 'nao-e-email', consent: true, productId: 'MLB123' }).success).toBe(false);
+  });
+  it('notifies only available products that dropped 5% or more', () => {
+    expect(alertCheckAction({ referencePrice: 200, currentPrice: 190, available: true })).toBe('notify');
+    expect(alertCheckAction({ referencePrice: 200, currentPrice: 191, available: true })).toBe('wait');
+    expect(alertCheckAction({ referencePrice: 200, currentPrice: 150, available: false })).toBe('wait');
+    expect(alertCheckAction({ referencePrice: 200, currentPrice: null, available: true })).toBe('wait');
+  });
+  it('links to the product page on the site', () => {
+    expect(productAlertUrl('awin-30511-46828802580')).toBe('https://compareecompre.com/produto/awin-30511-46828802580');
   });
 });

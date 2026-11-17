@@ -45,6 +45,7 @@ import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authen
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminBlogIndexRouteImport } from './routes/_authenticated/admin.blog.index'
 import { Route as AuthenticatedAdminBlogIdRouteImport } from './routes/_authenticated/admin.blog.$id'
 import { Route as AuthenticatedAdminBlogAutoresRouteImport } from './routes/_authenticated/admin.blog.autores'
@@ -53,8 +54,10 @@ import { Route as AuthenticatedAdminBlogNovoRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminBlogTagsRouteImport } from './routes/_authenticated/admin.blog.tags'
 import { Route as ApiPublicAwinImportRouteImport } from './routes/api/public/awin/import'
 import { Route as ApiPublicBlogImageFileRouteImport } from './routes/api/public/blog-image.$file'
+import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/public/hooks/price-alerts'
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
 import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -243,6 +246,11 @@ const BlogTagSlugRoute = BlogTagSlugRouteImport.update({
   path: '/tag/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminBlogIndexRoute =
   AuthenticatedAdminBlogIndexRouteImport.update({
     id: '/',
@@ -289,6 +297,12 @@ const ApiPublicBlogImageFileRoute = ApiPublicBlogImageFileRouteImport.update({
   path: '/api/public/blog-image/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksPriceAlertsRoute =
+  ApiPublicHooksPriceAlertsRouteImport.update({
+    id: '/api/public/hooks/price-alerts',
+    path: '/api/public/hooks/price-alerts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncAlgoliaRoute =
   ApiPublicHooksSyncAlgoliaRouteImport.update({
     id: '/api/public/hooks/sync-algolia',
@@ -299,6 +313,12 @@ const ApiPublicHooksSyncLomadeeRoute =
   ApiPublicHooksSyncLomadeeRouteImport.update({
     id: '/api/public/hooks/sync-lomadee',
     path: '/api/public/hooks/sync-lomadee',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -337,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
@@ -345,8 +366,10 @@ export interface FileRoutesByFullPath {
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRoutesByTo {
@@ -381,6 +404,7 @@ export interface FileRoutesByTo {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
@@ -389,8 +413,10 @@ export interface FileRoutesByTo {
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRoutesById {
@@ -430,6 +456,7 @@ export interface FileRoutesById {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/_authenticated/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
@@ -438,8 +465,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRouteTypes {
@@ -479,6 +508,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/lovable/email/events'
     | '/admin/'
     | '/admin/blog/$id'
     | '/admin/blog/autores'
@@ -487,8 +517,10 @@ export interface FileRouteTypes {
     | '/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/lovable/email/transactional/preview'
     | '/admin/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -523,6 +555,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/lovable/email/events'
     | '/admin'
     | '/admin/blog/$id'
     | '/admin/blog/autores'
@@ -531,8 +564,10 @@ export interface FileRouteTypes {
     | '/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/lovable/email/transactional/preview'
     | '/admin/blog'
   id:
     | '__root__'
@@ -571,6 +606,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/blog/$id'
     | '/_authenticated/admin/blog/autores'
@@ -579,8 +615,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/lovable/email/transactional/preview'
     | '/_authenticated/admin/blog/'
   fileRoutesById: FileRoutesById
 }
@@ -605,10 +643,13 @@ export interface RootRouteChildren {
   LojaSlugRoute: typeof LojaSlugRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
   ApiPublicBlogImageFileRoute: typeof ApiPublicBlogImageFileRoute
+  ApiPublicHooksPriceAlertsRoute: typeof ApiPublicHooksPriceAlertsRoute
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
   ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -865,6 +906,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTagSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/blog/': {
       id: '/_authenticated/admin/blog/'
       path: '/'
@@ -921,6 +969,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBlogImageFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/price-alerts': {
+      id: '/api/public/hooks/price-alerts'
+      path: '/api/public/hooks/price-alerts'
+      fullPath: '/api/public/hooks/price-alerts'
+      preLoaderRoute: typeof ApiPublicHooksPriceAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-algolia': {
       id: '/api/public/hooks/sync-algolia'
       path: '/api/public/hooks/sync-algolia'
@@ -933,6 +988,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/sync-lomadee'
       fullPath: '/api/public/hooks/sync-lomadee'
       preLoaderRoute: typeof ApiPublicHooksSyncLomadeeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1042,10 +1104,13 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugRoute: LojaSlugRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
   ApiPublicBlogImageFileRoute: ApiPublicBlogImageFileRoute,
+  ApiPublicHooksPriceAlertsRoute: ApiPublicHooksPriceAlertsRoute,
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
   ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

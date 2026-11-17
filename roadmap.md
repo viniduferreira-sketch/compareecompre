@@ -1,6 +1,7 @@
 # Roadmap
 
 - [x] Product page "Avise-me quando o preço baixar" button, alert storage (reusing existing alert), admin "Inscritos em alertas", Privacy Policy update
-- [ ] Send alert e-mails (price drop >= 5%, product link, cancel link) — blocked: sender e-mail domain not set up yet
-- [ ] Scheduled check of active alerts against latest recorded prices — after e-mail domain
-- [ ] Mark alerts cancelled when a recipient unsubscribes — after e-mail domain
+- [x] Send alert e-mails (price drop >= 5%, product link, cancel link via managed unsubscribe footer)
+- [x] Scheduled check of active alerts every six hours
+- [x] Mark alerts cancelled when a recipient unsubscribes, bounces or complains
+- [ ] E-mails start going out once compareecompre.com finishes DNS verification — waiting on verification

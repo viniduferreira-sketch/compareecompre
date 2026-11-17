@@ -5,6 +5,7 @@ import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 
 const blogPreviewHeaders = createMiddleware().server(async ({next}) => {
+  if (new URL(getRequest().url).pathname.startsWith("/lovable/")) return next();
   if(new URL(getRequest().url).pathname.startsWith('/blog-preview/')){
     setResponseHeader('X-Robots-Tag','noindex, nofollow');
     setResponseHeader('Cache-Control','private, no-store');
@@ -13,6 +14,7 @@ const blogPreviewHeaders = createMiddleware().server(async ({next}) => {
 });
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
+  if (new URL(getRequest().url).pathname.startsWith("/lovable/")) return next();
   try {
     return await next();
   } catch (error) {
