@@ -3,7 +3,7 @@ import {useSuspenseQuery} from '@tanstack/react-query';
 import {Header} from '@/components/marketplace/Header';
 import {SiteFooter} from '@/components/marketplace/SiteFooter';
 import {SearchResults} from '@/components/marketplace/OfferResults';
-import {ListingFilters} from '@/components/marketplace/ListingFilters';
+import {ListingFilters,StagedListingPanel} from '@/components/marketplace/ListingFilters';
 import {Button} from '@/components/ui/button';
 import {categoryBySlug,categorySearch,categorySort,type CategorySearch} from '@/lib/category-pages';
 import {departmentTaxonomyQuery,listingQuery,typeSummaryQuery} from '@/lib/listing-search.queries';
@@ -11,6 +11,8 @@ import {activeFilterCount,applyListingChange,clearListingFilters,departmentTarge
 
 const PAGE_SIZE=40;
 const typeListing=(department:string,tipo:string,search:CategorySearch)=>listingQuery({scope:{department},search:{...search,tipo},pageSize:PAGE_SIZE,sort:categorySort(search.ordem)});
+// Mobile panel drafts carry their chosen types in `tipo`, like the department page.
+const draftListing=(department:string,search:CategorySearch)=>listingQuery({scope:{department},search,pageSize:PAGE_SIZE,sort:categorySort(search.ordem)});
 
 export const Route=createFileRoute('/categoria/$slug_/$tipo')({
  staticData:{sitemap:true},validateSearch:categorySearch,
@@ -47,5 +49,6 @@ function TypePage(){
  const page=search.pagina??1;
  return <div className="min-h-screen bg-background"><Header initialTerm="" onSearch={q=>{void navigate({to:'/busca',search:{q}});}}/><main><SearchResults categoryMode headingLabel={department} breadcrumb={[{label:department,href:`/categoria/${slug}`},{label:type}]} introduction={page===1?<p className="mt-3 max-w-4xl text-sm leading-6 text-muted-foreground">{introduction}</p>:undefined} term={type} offers={data.offers} filters={[]} sort={categorySort(search.ordem)} page={page} total={data.total} pageSize={PAGE_SIZE} isLoading={false} activeFilters={[]} onToggleFilter={()=>{}}
   listingFilters={<ListingFilters facets={data.facets} selection={data.selection} onChange={change=>go(applyListingChange(withType,change,department))}/>} filterCount={activeFilterCount(search)} onClearFilters={()=>go({...clearListingFilters(search),tipo})}
+  mobileListingPanel={<StagedListingPanel search={withType} initial={data} appliedCount={activeFilterCount(search)} department={department} queryFor={draft=>draftListing(department,draft)} clear={draft=>({...clearListingFilters(draft),tipo})} onApply={go}/>}
   onSort={sort=>go({...withType,ordem:sort==='price_asc'?'menor-preco':sort==='price_desc'?'maior-preco':undefined,pagina:1})} onPage={pagina=>go({...withType,pagina})} pageHref={pagina=>typePagePath(department,type)+listingQueryString({...search,pagina})}/></main><SiteFooter/></div>;
 }

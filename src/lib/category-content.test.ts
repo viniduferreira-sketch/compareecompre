@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { categoryFaqHead, selectCategoryGuides, showCategoryContent, selectBuyingGuides, CATEGORY_BLOG_SLUGS } from './category-content';
+import { parseCategoryContent, categoryFaqHead, selectCategoryGuides, showCategoryContent, selectBuyingGuides, CATEGORY_BLOG_SLUGS } from './category-content';
 import { GENERAL_BLOG_GUIDES } from './blog-promotions';
 it('maps each requested category to the exact editorial categories', () => {
   expect(CATEGORY_BLOG_SLUGS).toEqual({ casa:['casa-e-cozinha'], eletronicos:['eletronicos','informatica','audio'], moda:['moda-e-esporte'], esportes:['moda-e-esporte'],beleza:['beleza-e-saude'],celulares:['celulares'],games:['games'] });
@@ -31,4 +31,12 @@ it('maps exactly the visible question and answer into FAQPage and safely escapes
   expect(JSON.parse(scripts[0]?.children || '{}').mainEntity[0]).toEqual({ '@type': 'Question', name: 'O preço inclui o frete?', acceptedAnswer: { '@type': 'Answer', text: 'Confira na loja. </script>' } });
   expect(scripts[0]?.children.includes('</script>')).toBe(false);
   expect(categoryFaqHead(null)).toEqual([]);
+});it('drops invalid FAQ entries instead of failing the category page', () => {
+  const row = { slug: 'casa', introduction: 'Texto', guide_slugs: ['a', 3], faq: [{ question: 'Q1', answer: 'A1' }, { question: '', answer: 'x' }, { question: 'Q3' }, 'texto solto', null] };
+  expect(parseCategoryContent(row)).toEqual({ slug: 'casa', introduction: 'Texto', guide_slugs: ['a'], faq: [{ question: 'Q1', answer: 'A1' }] });
+});
+it('opens without FAQ when the stored FAQ is not a list', () => {
+  expect(parseCategoryContent({ slug: 'eletronicos', introduction: 'x', faq: { question: 'Q' }, guide_slugs: [] })?.faq).toEqual([]);
+  expect(parseCategoryContent({ slug: 'eletronicos', faq: 'inválido' })?.faq).toEqual([]);
+  expect(parseCategoryContent(null)).toBeNull();
 });

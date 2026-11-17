@@ -1,7 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { keepPreviousData, useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { groupTypesByDepartment, TYPE_FILTER_VISIBLE, type FacetCount, type ListingChange, type ListingFacets, type ListingSelection, type TypeRef } from '@/lib/listing-search';
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import type { CategorySearch } from '@/lib/category-pages';
+import { activeFilterCount, applyListingChange, groupTypesByDepartment, sameListingSearch, TYPE_FILTER_VISIBLE, type FacetCount, type ListingChange, type ListingFacets, type ListingSelection, type TypeRef } from '@/lib/listing-search';
 export type { ListingChange } from '@/lib/listing-search';
 
 const count = (value: number) => <span className="text-xs tabular-nums text-muted-foreground">({value.toLocaleString('pt-BR')})</span>;
@@ -83,4 +87,45 @@ export function ListingFilters({ facets, selection, groupByDepartment = false, o
     {discounts.length > 0 && <Section title="Desconto mínimo"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}
   </div>;
+}
+
+type PanelData = { total: number; facets: ListingFacets; selection: ListingSelection };
+
+/**
+ * Mobile filter panel: every tick only changes a draft (counts refresh for that draft); nothing
+ * navigates until "Ver X produtos", which applies all the choices at once.
+ */
+export function StagedListingPanel<S extends CategorySearch, D extends PanelData>({ search, initial, appliedCount, department, groupByDepartment = false, queryFor, clear, onApply }: {
+  search: S; initial: PanelData; appliedCount?: number; department: string | null; groupByDepartment?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  queryFor: (draft: S) => UseQueryOptions<D, Error, D, any>; clear: (draft: S) => S; onApply: (next: S) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<S>(search);
+  // Navigating while the panel is still mounted breaks the page swap, so apply after it has closed.
+  const pending = useRef<S | null>(null);
+  const changed = !sameListingSearch(draft, search);
+  const query = useQuery({ ...queryFor(draft), enabled: open && changed, placeholderData: keepPreviousData });
+  const data: PanelData = changed ? query.data ?? initial : initial;
+  const counting = changed && (query.isFetching || !query.data);
+  const cleared = clear(draft);
+  const total = data.total;
+  return <Sheet open={open} onOpenChange={next => { if (next) setDraft(search); setOpen(next); }}>
+    <SheetTrigger asChild>
+      <Button variant="outline" className="w-full justify-center gap-2"><SlidersHorizontal className="size-4" /><span>Filtrar ({appliedCount ?? activeFilterCount(search)})</span></Button>
+    </SheetTrigger>
+    <SheetContent side="left" className="flex w-[88%] max-w-sm flex-col gap-0 p-0 sm:max-w-sm" onCloseAutoFocus={event => { const next = pending.current; if (!next) return; pending.current = null; event.preventDefault(); onApply(next); }}>
+      <SheetTitle className="border-b border-border px-5 py-4 font-display text-base font-bold">Filtrar</SheetTitle>
+      <SheetDescription className="sr-only">Marque os filtros e toque em Ver produtos para aplicar.</SheetDescription>
+      <div className="min-h-0 flex-1 overflow-y-auto p-5" aria-busy={counting}>
+        <ListingFilters facets={data.facets} selection={data.selection} groupByDepartment={groupByDepartment} onChange={change => setDraft(current => applyListingChange(current, change, department))} />
+      </div>
+      <div className="grid grid-cols-[auto_1fr] gap-2 border-t border-border p-4">
+        <Button variant="outline" onClick={() => setDraft(cleared)} disabled={sameListingSearch(cleared, draft)}>Limpar</Button>
+        <Button disabled={counting} onClick={() => { if (changed) pending.current = { ...draft, pagina: 1 }; setOpen(false); }}>
+          {counting ? 'Contando produtos…' : `Ver ${total.toLocaleString('pt-BR')} ${total === 1 ? 'produto' : 'produtos'}`}
+        </Button>
+      </div>
+    </SheetContent>
+  </Sheet>;
 }

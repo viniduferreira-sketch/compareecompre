@@ -193,12 +193,15 @@ export function SearchResults({
   filtersLabel='Filtrar por loja e marca',
   headingLevel=1,
   listingFilters,
+  mobileListingPanel,
   filterCount=0,
   onClearFilters,
   breadcrumb,
   beforeResults,
 }: {
   listingFilters?:ReactNode;
+  /** Mobile replacement for the listing panel (choices are staged and applied on "Ver X produtos"). */
+  mobileListingPanel?:ReactNode;
   filterCount?:number;
   onClearFilters?:(()=>void)|undefined;
   breadcrumb?:Array<{label:string;href?:string|undefined}>;
@@ -232,7 +235,7 @@ export function SearchResults({
 }) {
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-      {breadcrumb?<nav aria-label="Você está em" className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href="/">Início</a>{breadcrumb.map(item=><span key={item.label} className="contents"><span aria-hidden="true">›</span>{item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}</span>)}</nav>:categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
+      {breadcrumb?<nav aria-label="Você está em" className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href="/">Início</a>{breadcrumb.map((item,index)=><span key={index} className="contents"><span aria-hidden="true">›</span>{item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}</span>)}</nav>:categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase text-primary">{headingLabel??(categoryMode?'Categoria':'Resultados da busca')}</p>
@@ -252,7 +255,7 @@ export function SearchResults({
       </div>
 
       {beforeResults}
-      {listingFilters?<MobileListingPanel count={filterCount} total={total} onClear={onClearFilters}>{listingFilters}</MobileListingPanel>:filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
+      {listingFilters&&mobileListingPanel?<div className="mt-4 md:hidden">{mobileListingPanel}</div>:listingFilters?<MobileListingPanel count={filterCount} total={total} onClear={onClearFilters}>{listingFilters}</MobileListingPanel>:filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
 
       <div className="grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
         {listingFilters?<aside className="hidden md:block" aria-label="Filtros de resultados"><div className="mb-5 flex items-center justify-between gap-2 border-b border-border pb-4"><span className="flex items-center gap-2"><SlidersHorizontal className="size-4 text-primary" /><h2 className="font-display text-base font-bold">Filtros</h2></span>{filterCount>0&&onClearFilters?<button type="button" onClick={onClearFilters} className="text-sm font-semibold text-primary">Limpar</button>:null}</div>{listingFilters}</aside>:filterPanel?<div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div>:collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}

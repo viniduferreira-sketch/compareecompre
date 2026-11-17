@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CategorySearch } from './category-pages';
-import { applyListingChange, clearListingFilters, DISCOUNT_OPTIONS, departmentTarget, formatTypeParam, hasTypePage, parseTypeParam, selectionFilters, TYPE_FILTER_VISIBLE, typeHead, typeIntroduction, type DepartmentTaxonomy } from './listing-search';
+import { applyListingChange, sameListingSearch, clearListingFilters, DISCOUNT_OPTIONS, departmentTarget, formatTypeParam, hasTypePage, parseTypeParam, selectionFilters, TYPE_FILTER_VISIBLE, typeHead, typeIntroduction, type DepartmentTaxonomy } from './listing-search';
 
 const taxonomy: DepartmentTaxonomy = [{ department: 'Moda', slug: 'moda', total: 30, types: [{ type: 'Tênis', slug: 'tenis', count: 20, page: true }, { type: 'Meias', slug: 'meias', count: 9, page: false }] }];
 
@@ -58,5 +58,18 @@ describe('type page content', () => {
     expect(head.links).toEqual([{ rel: 'canonical', href: 'https://compareecompre.com/categoria/moda/tenis' }]);
     expect(head.meta).toContainEqual({ name: 'robots', content: 'noindex, follow' });
     expect(typeHead({ department: 'Moda', type: 'Tênis', page: 1, filtered: false }).meta.some(m => 'name' in m && m.name === 'robots')).toBe(false);
+  });
+});
+
+describe('mobile staged filters', () => {
+  it('ticking several types builds one draft without leaving the department page', () => {
+    const one = applyListingChange<CategorySearch>({ pagina: 1 }, { kind: 'type', ref: { department: 'Moda', type: 'Tênis' } }, 'Moda');
+    const two = applyListingChange(one, { kind: 'type', ref: { department: 'Moda', type: 'Meias' } }, 'Moda');
+    expect(two.tipo).toBe('tenis,meias');
+    expect(departmentTarget('moda', two, taxonomy).to).toBe('/categoria/$slug');
+  });
+  it('applies only when the draft differs from the current filters (page ignored)', () => {
+    expect(sameListingSearch({ tipo: 'tenis', pagina: 3 }, { tipo: 'tenis', pagina: 1, marca: undefined })).toBe(true);
+    expect(sameListingSearch({ tipo: 'tenis' }, { tipo: 'tenis,meias' })).toBe(false);
   });
 });

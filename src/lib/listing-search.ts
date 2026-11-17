@@ -159,6 +159,11 @@ export function applyListingChange<T extends CategorySearch>(search: T, change: 
   else next.desconto = change.value;
   return next;
 }
+/** Same filters and order (page ignored): the mobile panel applies only when its draft differs. */
+export function sameListingSearch(a: CategorySearch & Record<string, unknown>, b: CategorySearch & Record<string, unknown>) {
+  const norm = (s: Record<string, unknown>) => JSON.stringify(Object.entries(s).filter(([k, v]) => k !== 'pagina' && v !== undefined && v !== '').sort(([x], [y]) => x.localeCompare(y)));
+  return norm(a) === norm(b);
+}
 export function clearListingFilters<T extends CategorySearch>(search: T): T {
   return { ...search, tipo: undefined, marca: undefined, loja: undefined, frete: undefined, preco_min: undefined, preco_max: undefined, desconto: undefined, pagina: 1 };
 }
