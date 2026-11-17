@@ -78,7 +78,7 @@ export async function checkPriceAlerts({ limit = 100 }: { limit?: number } = {})
       } catch (sendError) {
         if (sendError instanceof EmailAPIError && (sendError.status === 429 || sendError.code === "domain_not_verified" || sendError.code === "emails_disabled")) {
           // Server-side state: leave the alert untouched so the next run tries again.
-          result.stopped = sendError.status === 429 ? "rate_limited" : sendError.code;
+          result.stopped = sendError.status === 429 ? "rate_limited" : (sendError.code ?? "email_error");
           return result;
         }
         console.error("Price alert e-mail failed", alert.id);

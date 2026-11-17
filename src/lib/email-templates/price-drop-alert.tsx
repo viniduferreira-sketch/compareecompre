@@ -44,7 +44,7 @@ const PriceDropAlertEmail = ({ productTitle, store, previousPrice, currentPrice,
 export const template = {
   component: PriceDropAlertEmail,
   subject: (data: Record<string, any>) =>
-    `Baixou${data.dropPercent ? ` ${data.dropPercent}%` : ''}: ${String(data.productTitle || 'produto que você acompanha').slice(0, 80)}`,
+    `Baixou${data['dropPercent'] ? ` ${data['dropPercent']}%` : ''}: ${String(data['productTitle'] || 'produto que você acompanha').slice(0, 80)}`,
   displayName: 'Aviso de queda de preço',
   previewData: {
     productTitle: 'Fone de ouvido Bluetooth JBL Tune 520BT',
