@@ -9,7 +9,7 @@ function RelatedCards({ title, hits, withFeatures = false }: { title: string; hi
   return <section className="mt-8 border-t border-border pt-7" aria-label={title}>
     <h2 className="mb-5 font-display text-xl font-bold text-foreground">{title}</h2>
     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-4 sm:overflow-visible">
-      {hits.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} features={withFeatures ? titleFeatures(hit.title) : undefined} /></div>)}
+      {hits.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} features={withFeatures ? titleFeatures(hit.title) : []} /></div>)}
     </div>
   </section>;
 }
