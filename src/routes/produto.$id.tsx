@@ -49,6 +49,7 @@ import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
+import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats } from '@/lib/price-history-stats';
 
 export const Route = createFileRoute("/produto/$id")({
@@ -196,6 +197,7 @@ function ProductPage() {
       return true;
     }).map(point => point.ts);
   }, [history]);
+  const gallery = useMemo(() => productGalleryImages(data?.images ?? []), [data?.images]);
   const historyStats = useMemo(() => priceHistoryStats(data?.priceHistory ?? [], data?.price), [data?.priceHistory, data?.price]);
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
@@ -294,12 +296,12 @@ function ProductPage() {
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
               <div className="rounded-xl border border-border bg-card p-3">
                 <div className="mx-auto flex aspect-square max-w-[320px] items-center justify-center overflow-hidden rounded-lg bg-muted/40">
-                  <ProductImage src={data.images[activeImage]} alt={data.title} className="h-full w-full object-contain p-4" />
+                  <ProductImage src={gallery[activeImage] ?? gallery[0]} alt={data.title} className="h-full w-full object-contain p-4" />
                 </div>
 
-                {data.images.length > 1 ? (
+                {gallery.length > 1 ? (
                   <div className="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
-                    {data.images.map((image, index) => (
+                    {gallery.map((image, index) => (
                       <button
                         key={image}
                         type="button"
