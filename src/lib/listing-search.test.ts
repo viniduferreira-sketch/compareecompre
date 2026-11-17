@@ -33,7 +33,7 @@ describe('type filter and type pages', () => {
 describe('general filters', () => {
   it('offers minimum discounts of 10, 20, 30 and 50%', () => { expect([...DISCOUNT_OPTIONS]).toEqual([10, 20, 30, 50]); });
   it('builds price, discount, store, brand and free-shipping filters', () => {
-    const f = selectionFilters({ types: [], brand: 'Nike', store: 'Nike BR', freeShipping: true, priceMin: 100, priceMax: 300, discount: 20 });
+    const f = selectionFilters({ types: [], brand: 'Nike', store: 'Nike BR', freeShipping: true, priceMin: 100, priceMax: 300, discount: 20, attributes: {} });
     expect(f.price).toBe('price >= 100 AND price <= 300');
     expect(f.discount).toBe('discountPercent >= 20');
     expect(f.brand).toEqual([['brand:Nike']]);

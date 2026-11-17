@@ -1,6 +1,7 @@
 import { categorySlug, categoryBySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
 import { departmentLabel } from './departments';
 import { OTHER_TYPE, TYPE_RULES, departmentTypeValue } from './product-taxonomy';
+import { attributeDef, attributeValueSlug, type AttributeKey } from './product-attributes';
 
 /** Shared rules for every product list (department, type, offers and search pages). */
 export const TYPE_PAGE_MINIMUM = 10;
@@ -23,10 +24,13 @@ export type ListingFacets = {
   freeShipping: number;
   prices: Array<{ label: string; min: number | undefined; max: number | undefined; count: number }>;
   discounts: Array<{ value: number; count: number }>;
+  /** Attribute filters of the one chosen type (only those with enough coverage). */
+  attributes: Array<{ key: AttributeKey; label: string; values: FacetCount[] }>;
 };
 export type ListingSelection = {
   types: TypeRef[]; brand?: string | undefined; store?: string | undefined; freeShipping?: boolean | undefined;
   priceMin?: number | undefined; priceMax?: number | undefined; discount?: number | undefined;
+  attributes: Partial<Record<AttributeKey, string[]>>;
 };
 
 export type ListingChange =
@@ -35,7 +39,8 @@ export type ListingChange =
   | { kind: 'store'; value: string | undefined }
   | { kind: 'freeShipping'; value: boolean }
   | { kind: 'price'; min: number | undefined; max: number | undefined }
-  | { kind: 'discount'; value: number | undefined };
+  | { kind: 'discount'; value: number | undefined }
+  | { kind: 'attribute'; key: AttributeKey; value: string };
 
 const TYPE_NAMES = [...new Set([...TYPE_RULES.map(rule => rule.name), OTHER_TYPE])];
 export const typeSlug = (type: string) => categorySlug(type);
@@ -62,7 +67,8 @@ export function formatTypeParam(types: TypeRef[], department?: string | null) {
 /** Number of filters the visitor chose (shown on the mobile "Filtrar (N)" button). */
 export function activeFilterCount(search: CategorySearch) {
   const types = search.tipo ? search.tipo.split(',').filter(Boolean).length : 0;
-  return types + [search.marca, search.loja, search.frete, search.desconto].filter(Boolean).length + (search.preco_min || search.preco_max ? 1 : 0);
+  const attributes = search.atributos ? search.atributos.split(',').filter(Boolean).length : 0;
+  return types + attributes + [search.marca, search.loja, search.frete, search.desconto].filter(Boolean).length + (search.preco_min || search.preco_max ? 1 : 0);
 }
 export const hasListingFilters = (search: CategorySearch) => activeFilterCount(search) > 0 || Boolean(search.ordem);
 
@@ -153,6 +159,13 @@ export function applyListingChange<T extends CategorySearch>(search: T, change: 
     const current = parseTypeParam(search.tipo, department);
     const types = current.some(t => sameType(t, change.ref)) ? current.filter(t => !sameType(t, change.ref)) : [...current, change.ref];
     next.tipo = formatTypeParam(types, department);
+    // Attribute filters belong to one type; changing the types starts them over.
+    next.atributos = undefined;
+  } else if (change.kind === 'attribute') {
+    const entry = `${attributeDef(change.key).slug}.${attributeValueSlug(change.value)}`;
+    const current = (search.atributos ?? '').split(',').filter(Boolean);
+    const list = current.includes(entry) ? current.filter(e => e !== entry) : [...current, entry];
+    next.atributos = list.length ? list.join(',') : undefined;
   } else if (change.kind === 'brand') next.marca = change.value ? categorySlug(change.value) : undefined;
   else if (change.kind === 'store') next.loja = change.value ? categorySlug(change.value) : undefined;
   else if (change.kind === 'freeShipping') next.frete = change.value ? 'true' : undefined;
@@ -166,7 +179,7 @@ export function sameListingSearch(a: CategorySearch & Record<string, unknown>, b
   return norm(a) === norm(b);
 }
 export function clearListingFilters<T extends CategorySearch>(search: T): T {
-  return { ...search, tipo: undefined, marca: undefined, loja: undefined, frete: undefined, preco_min: undefined, preco_max: undefined, desconto: undefined, pagina: 1 };
+  return { ...search, tipo: undefined, atributos: undefined, marca: undefined, loja: undefined, frete: undefined, preco_min: undefined, preco_max: undefined, desconto: undefined, pagina: 1 };
 }
 
 /** One chosen type with its own page is that page; otherwise the department page keeps the selection. */

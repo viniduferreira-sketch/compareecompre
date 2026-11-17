@@ -54,6 +54,17 @@ function ValueFilter({ title, values, chosen, onChange }: { title: string; value
   </Section>;
 }
 
+/** Multiple choice: each ticked value adds to the others of the same attribute. */
+function AttributeFilter({ title, values, chosen, onToggle }: { title: string; values: FacetCount[]; chosen: string[]; onToggle: (value: string) => void }) {
+  const items = [...values, ...chosen.filter(c => !values.some(v => v.value === c)).map(value => ({ value, count: 0 }))];
+  const { open, setOpen, visible, more } = useTop(items, item => chosen.includes(item.value));
+  if (!items.length) return null;
+  return <Section title={title}>
+    <ul className="space-y-1">{visible.map(v => <li key={v.value}><Check checked={chosen.includes(v.value)} label={v.value} results={v.count} onChange={() => onToggle(v.value)} /></li>)}</ul>
+    {more && <MoreButton open={open} total={items.length} onClick={() => setOpen(!open)} />}
+  </Section>;
+}
+
 function PriceFilter({ facets, selection, onChange }: { facets: ListingFacets; selection: ListingSelection; onChange: (change: ListingChange) => void }) {
   const [min, setMin] = useState(selection.priceMin ? String(selection.priceMin) : '');
   const [max, setMax] = useState(selection.priceMax ? String(selection.priceMax) : '');
@@ -77,7 +88,7 @@ function PriceFilter({ facets, selection, onChange }: { facets: ListingFacets; s
   </Section>;
 }
 
-/** Categoria (types), Marca, Loja, Faixa de preço, Desconto informado pela loja and Frete grátis, with live counts. */
+/** Categoria (types), Marca, Loja, Faixa de preço, Desconto informado pela loja, the type's attributes and Frete grátis, with live counts. */
 export function ListingFilters({ facets, selection, groupByDepartment = false, onChange }: { facets: ListingFacets; selection: ListingSelection; groupByDepartment?: boolean; onChange: (change: ListingChange) => void }) {
   const discounts = facets.discounts.filter(d => d.count > 0 || d.value === selection.discount);
   return <div className="space-y-5">
@@ -86,6 +97,7 @@ export function ListingFilters({ facets, selection, groupByDepartment = false, o
     <ValueFilter title="Loja" values={facets.stores} chosen={selection.store} onChange={value => onChange({ kind: 'store', value })} />
     <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
     {discounts.length > 0 && <Section title="Desconto informado pela loja"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
+    {facets.attributes.map(attribute => <AttributeFilter key={attribute.key} title={attribute.label} values={attribute.values} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} />)}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}
   </div>;
 }

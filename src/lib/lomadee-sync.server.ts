@@ -94,7 +94,8 @@ export async function runLomadeeSync(options: { couponsOnly?: boolean } = {}): P
           if (record) ready.push(record); else { skipped += 1; addDiscard(reasons, lomadeeDiscardReason(product, merchant, link) ?? "invalid_affiliate_url"); }
         }
         if (ready.length) {
-          const enriched = withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(ready)), controls.data ?? [])));
+          const { preserveGroupAttributes } = await import('./listing-fields.server');
+          const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(ready)), controls.data ?? []))));
           const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "lomadee", record, last_synced_at: now })), { onConflict: "object_id" });
           if (saved.error) throw new Error("Falha ao salvar produtos da Lomadee.");
           await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);

@@ -1,7 +1,10 @@
 import { algoliasearch } from "algoliasearch";
 import { ALGOLIA_SERVER_TIMEOUTS, withAlgoliaConnectionRetry } from "./algolia-connection";
+import { ATTRIBUTE_KEYS } from "./product-attributes";
 
-export const CATALOG_FACETS = ["searchable(store)", "searchable(categoryName)", "searchable(brand)", "searchable(productType)", "searchable(audience)", "freeShipping", "filterOnly(status)", "filterOnly(quality_status)", "filterOnly(gtin)", "filterOnly(model)", "filterOnly(site_hidden)", "filterOnly(price_review_status)", "filterOnly(image_missing)", "department", "site_type", "department_type", "filterOnly(taxonomy_version)", "filterOnly(medicine)"];
+const ATTRIBUTE_FACETS = [...ATTRIBUTE_KEYS, "attr_present", "filterOnly(attributes_version)", "filterOnly(attr_group_pending)", "filterOnly(group_key)"];
+
+export const CATALOG_FACETS = ["searchable(store)", "searchable(categoryName)", "searchable(brand)", "searchable(productType)", "searchable(audience)", "freeShipping", "filterOnly(status)", "filterOnly(quality_status)", "filterOnly(gtin)", "filterOnly(model)", "filterOnly(site_hidden)", "filterOnly(price_review_status)", "filterOnly(image_missing)", "department", "site_type", "department_type", "filterOnly(taxonomy_version)", "filterOnly(medicine)", ...ATTRIBUTE_FACETS];
 
 /** Merge, never replace existing facet settings or recreate any index. */
 export async function ensureIdentifierFacets() {

@@ -193,7 +193,8 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     for (let i = claim.data; i < list.length; i++) addDiscard(reasons, MERCHANT_LIMIT_REASON);
   }
   if (products.length) {
-    const enriched = withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls)));
+    const { preserveGroupAttributes } = await import('./listing-fields.server');
+    const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls))));
     // Save the source of truth before indexing. A failed Algolia write retries these same IDs safely.
     const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "awin", record, last_synced_at: record.last_synced_at })), { onConflict: "object_id" });
     if (saved.error) throw new Error("Falha ao persistir produtos Awin.");

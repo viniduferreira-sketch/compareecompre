@@ -18,3 +18,12 @@
 - [x] Ocultar medicamentos do site todo (exibição, indexação, sitemap, busca, filtros); manter aparelhos; avisar se Saúde < 100
 - [x] Juntar Saúde com Beleza (aparelhos e suplementos em Beleza; página Saúde deixa de existir)
 - [x] Rótulo do selo e filtro de desconto: "Desconto informado pela loja"
+
+## Filtros por atributo (em andamento)
+- [ ] Extração por regras (título, ficha técnica, variantes) gravada no índice como attr_* na importação e na correção automática
+- [ ] Tamanho de Moda/Esportes somando as variantes do mesmo produto
+- [ ] Filtros nas páginas de tipo e quando exatamente um tipo estiver marcado (departamento, /ofertas, /busca); múltipla escolha com contagem, ordenação natural
+- [ ] Mostrar só atributos com ≥ 50% de cobertura no tipo; nunca "Sem informação"; celular no painel "Filtrar (N)"
+- [ ] SEO: combinações com noindex e canonical para a página do tipo
+- [ ] Carga inicial no catálogo inteiro
+- [ ] Relatório: tabela por departamento com cobertura, descartados, 15 atributos × 5 exemplos, teste desktop e 360/375/390

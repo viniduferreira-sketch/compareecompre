@@ -6,6 +6,8 @@ import { PUBLIC_PRODUCT_ATTRIBUTES, PUBLIC_PRODUCT_INDEX } from './public-produc
 import { categorySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
 import { actualDiscount } from './catalog-pages';
 import type { Offer } from './search-offers';
+import { ATTRIBUTE_MIN_COVERAGE, attributeDef, attributeValueSlug, parseAttributeParam, sortAttributeValues, typeAttributeKeys, type AttributeKey } from './product-attributes';
+import { departmentTypeValue } from './product-taxonomy';
 import {
   DISCOUNT_OPTIONS, PRICE_SHORTCUTS, facetCounts, hasTypePage, parseTypeParam, scopeFilter, selectionFilters, typeCounts, typeSlug,
   type DepartmentTaxonomy, type ListingFacets, type ListingSelection,
@@ -54,28 +56,59 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
   const selection: ListingSelection = {
     types: scope.type ? [] : parseTypeParam(search.tipo, scope.department ?? null),
     brand, store, freeShipping: search.frete === 'true' || undefined,
-    priceMin: search.preco_min, priceMax: search.preco_max, discount: search.desconto,
+    priceMin: search.preco_min, priceMax: search.preco_max, discount: search.desconto, attributes: {},
   };
   const parts = selectionFilters(selection);
-  type Skip = 'types' | 'brand' | 'store' | 'freeShipping' | 'price' | 'discount' | null;
+  // Attribute filters exist only when exactly one type is in view (its page, or one type ticked).
+  const single = scope.type && scope.department ? { department: scope.department, type: scope.type } : selection.types.length === 1 ? selection.types[0]! : null;
+  const attributeKeys = single ? typeAttributeKeys(single.department, single.type) : [];
+  const wanted = parseAttributeParam(search.atributos, attributeKeys);
+  let attributeParts: Array<[AttributeKey, string[]]> = [];
+  type Skip = 'types' | 'brand' | 'store' | 'freeShipping' | 'price' | 'discount' | AttributeKey | null;
   const request = (fresh: boolean, skip: Skip, extra: Record<string, unknown>, extraFilter = ''): SearchRequest => {
-    const facetFilters = [...(skip !== 'types' ? parts.types : []), ...(skip !== 'brand' ? parts.brand : []), ...(skip !== 'store' ? parts.store : []), ...(skip !== 'freeShipping' ? parts.freeShipping : [])];
+    const facetFilters = [...(skip !== 'types' ? parts.types : []), ...(skip !== 'brand' ? parts.brand : []), ...(skip !== 'store' ? parts.store : []), ...(skip !== 'freeShipping' ? parts.freeShipping : []),
+      ...attributeParts.filter(([key]) => key !== skip).map(([key, values]) => values.map(value => `${key}:${value}`))];
     return {
       indexName: PUBLIC_PRODUCT_INDEX, query, distinct: 1, facetingAfterDistinct: true, removeWordsIfNoResults: 'none', maxValuesPerFacet: 1000, hitsPerPage: 0,
       filters: join([baseFilter(scope, fresh), skip !== 'price' ? parts.price : '', skip !== 'discount' ? parts.discount : '', extraFilter]),
       ...(facetFilters.length ? { facetFilters } : {}), ...extra,
     };
   };
+  // Coverage base: the type's visible products (same scope and query, no visitor filters).
+  const coverageRequest = (fresh: boolean): SearchRequest => ({
+    indexName: PUBLIC_PRODUCT_INDEX, query, distinct: 1, facetingAfterDistinct: true, removeWordsIfNoResults: 'none', maxValuesPerFacet: 1000, hitsPerPage: 0,
+    filters: baseFilter(scope, fresh), facets: [...attributeKeys, 'attr_present'],
+    ...(single && !scope.type ? { facetFilters: [[`department_type:${departmentTypeValue(single.department, single.type)}`]] } : {}),
+  });
+  type Result = Awaited<ReturnType<typeof run>>[number];
   const execute = async (fresh: boolean) => {
+    let coverage: Result | null = null;
+    attributeParts = [];
+    if (attributeKeys.length && Object.keys(wanted).length) {
+      // URL slugs resolve to the stored values before filtering.
+      [coverage] = await run([coverageRequest(fresh)]) as [Result];
+      const facetsAll = (coverage?.facets ?? {}) as Record<string, Record<string, number>>;
+      for (const key of attributeKeys) {
+        const slugs = wanted[key];
+        if (!slugs?.length) continue;
+        const values = Object.keys(facetsAll[key] ?? {}).filter(value => slugs.includes(attributeValueSlug(value)));
+        if (values.length) attributeParts.push([key, values]);
+      }
+    }
     const disjunctive = (['types', 'brand', 'store', 'freeShipping'] as const).filter(id => parts[id].length);
+    const attributeDisjunctive = attributeParts.map(([key]) => key);
     const requests: SearchRequest[] = [
-      request(fresh, null, { indexName: indexFor(input.sort), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping'], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
+      request(fresh, null, { indexName: indexFor(input.sort), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
       ...disjunctive.map(id => request(fresh, id, { facets: [id === 'types' ? 'department_type' : id] })),
       ...PRICE_SHORTCUTS.map(band => request(fresh, 'price', {}, join([band.min ? `price >= ${band.min}` : '', band.max ? `price <= ${band.max}` : '']))),
       ...DISCOUNT_OPTIONS.map(value => request(fresh, 'discount', {}, `discountPercent >= ${value}`)),
+      ...attributeDisjunctive.map(key => request(fresh, key, { facets: [key] })),
+      ...(attributeKeys.length && !coverage ? [coverageRequest(fresh)] : []),
     ];
     const results = await run(requests);
     const main = results[0]!;
+    const attributeOffset = 1 + disjunctive.length + PRICE_SHORTCUTS.length + DISCOUNT_OPTIONS.length;
+    coverage ??= attributeKeys.length ? results[attributeOffset + attributeDisjunctive.length] ?? null : null;
     const facetsOf = (id: (typeof disjunctive)[number]): Facets => (results[1 + disjunctive.indexOf(id)] ?? main).facets as Facets;
     const pick = (id: (typeof disjunctive)[number]) => (disjunctive.includes(id) ? facetsOf(id) : main.facets as Facets);
     const offset = 1 + disjunctive.length;
@@ -86,15 +119,37 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
       freeShipping: pick('freeShipping')?.['freeShipping']?.['true'] ?? 0,
       prices: PRICE_SHORTCUTS.map((band, i) => ({ label: band.label, min: band.min, max: band.max, count: results[offset + i]?.nbHits ?? 0 })),
       discounts: DISCOUNT_OPTIONS.map((value, i) => ({ value, count: results[offset + PRICE_SHORTCUTS.length + i]?.nbHits ?? 0 })),
+      attributes: attributeFacets(attributeKeys, coverage, key => {
+        const index = attributeDisjunctive.indexOf(key);
+        return ((index >= 0 ? results[attributeOffset + index] : main)?.facets as Facets)?.[key];
+      }),
     };
     return { main, facets };
   };
   let { main, facets } = await execute(true);
   // When nothing in this selection was synchronized recently, show (and count) the older offers instead.
   if (!main.nbHits) ({ main, facets } = await execute(false));
+  selection.attributes = Object.fromEntries(attributeParts);
   const hits = main.hits;
   const offers = hits.map(hit => relatedOffer(scope.deals ? { ...hit, discountPercent: Math.round(actualDiscount(hit)) } : hit));
   return { offers, hits, total: main.nbHits ?? 0, facets, selection, page, pageSize };
+}
+
+/**
+ * Attribute filters shown for the type: a value must exist on at least ATTRIBUTE_MIN_COVERAGE of the type's
+ * visible products and offer two or more options; options come in natural order with live counts.
+ */
+export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: number | undefined; facets?: unknown } | null | undefined, valuesFor: (key: AttributeKey) => Record<string, number> | undefined) {
+  const total = coverage?.nbHits ?? 0;
+  const base = (coverage?.facets ?? {}) as Record<string, Record<string, number>>;
+  if (!total) return [];
+  return keys.flatMap(key => {
+    const present = base['attr_present']?.[key] ?? 0;
+    const options = Object.keys(base[key] ?? {}).filter(value => value && value !== 'null');
+    if (present / total < ATTRIBUTE_MIN_COVERAGE || options.length < 2) return [];
+    const values = sortAttributeValues(key, facetCounts(valuesFor(key)));
+    return [{ key, label: attributeDef(key).label, values }];
+  });
 }
 
 export const listingQuery = (input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }) => queryOptions({

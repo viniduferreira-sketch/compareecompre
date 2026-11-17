@@ -1,6 +1,7 @@
 import { validProductImage } from './rail-products';
 import { OFFER_FRESHNESS_HOURS } from './offer-freshness';
 import { taxonomyFields, type ProductTaxonomyInput } from './product-taxonomy';
+import { attributeFields, type AttributeInput } from './product-attributes';
 
 /** Records without last_synced_at are legacy and stay fresh (isOfferExpired returns false), so they get a far-future stamp. */
 export const LEGACY_SYNC_TS = 9_999_999_999;
@@ -17,12 +18,12 @@ export function listingFields(record: { imageUrl?: string | null | undefined; la
   };
 }
 
-/** Full-record writers also stamp the site department and product type used by every listing. */
+/** Full-record writers also stamp the site department, product type and the type's attribute filters (attr_*). */
 export function withListingFields<T extends { imageUrl?: string | null | undefined; last_synced_at?: string | null | undefined } & { [K in keyof ProductTaxonomyInput]?: ProductTaxonomyInput[K] | undefined }>(records: T[]) {
   return records.map(record => {
     const taxonomy = taxonomyFields(record);
     // Medicines are hidden everywhere the site already hides products (listings, search, sitemap, filters).
-    return { ...record, ...listingFields(record), ...taxonomy, ...(taxonomy.medicine ? { site_hidden: true } : {}) };
+    return { ...record, ...listingFields(record), ...taxonomy, ...attributeFields(record as AttributeInput, taxonomy.department, taxonomy.site_type), ...(taxonomy.medicine ? { site_hidden: true } : {}) };
   });
 }
 
