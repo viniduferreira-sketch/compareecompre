@@ -2,21 +2,25 @@ import { createServerFn } from '@tanstack/react-start';
 import { categoryByName } from './category-pages';
 import { relatedOffer } from './related-products';
 import { searchPublicProducts } from './public-product-search';
+import { onePerProduct, priceDropProductKey } from './price-drops';
 
-export type PriceDrop = { id: string; title: string; imageUrl: string | null; store: string; category: string | null; categorySlug: string | null; previousPrice: number; currentPrice: number; dropPercent: number; changedAt: string };
+export type PriceDrop = {
+  /** Store + name without size and colour; the page shows one card per key and at most 15 per store. */
+  productKey: string;
+  id: string; title: string; imageUrl: string | null; store: string; category: string | null; categorySlug: string | null; previousPrice: number; currentPrice: number; dropPercent: number; changedAt: string };
 
-/** Mercado Livre products with more than one seller are excluded. Real drops (>=5% in 7 days) from our own price history, joined to visible catalog records whose current price matches. */
+/** One card per product (same store, name without size/colour), at most 15 per store. Mercado Livre products with more than one seller are excluded. Real drops (>=5% in 7 days) from our own price history, joined to visible catalog records whose current price matches. */
 export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async (): Promise<PriceDrop[]> => {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
   const { data, error } = await db.rpc('recent_price_drops', { _min_percent: 5, _days: 7 });
   if (error) throw new Error('Não foi possível ler o histórico de preços.');
-  const rows = (data ?? []).slice(0, 300);
+  const rows = (data ?? []).slice(0, 500);
   const hits = new Map<string, Awaited<ReturnType<typeof searchPublicProducts>>['hits'][number]>();
   for (let i = 0; i < rows.length; i += 100) {
     const ids = rows.slice(i, i + 100).map(r => `objectID:${JSON.stringify(r.object_id)}`);
     if (!ids.length) continue;
-    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount'] });
+    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount', 'colour'] });
     for (const hit of result.hits) hits.set(hit.objectID, hit);
   }
   const out: PriceDrop[] = [];
@@ -28,9 +32,9 @@ export const getPriceDrops = createServerFn({ method: 'GET' }).handler(async ():
     const key = (hit as { group_key?: string }).group_key || hit.objectID;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ id: offer.id, title: offer.title, imageUrl: offer.imageUrl, store: offer.store, category: offer.category,
+    out.push({ productKey: priceDropProductKey(offer.store, hit.title, (hit as { colour?: string | null }).colour), id: offer.id, title: offer.title, imageUrl: offer.imageUrl, store: offer.store, category: offer.category,
       categorySlug: offer.category ? categoryByName(offer.category)?.slug ?? null : null,
       previousPrice: Number(row.previous_price), currentPrice: Number(row.current_price), dropPercent: Number(row.drop_percent), changedAt: row.changed_at });
   }
-  return out;
+  return onePerProduct(out, d => ({ store: d.store, key: d.productKey }), 15);
 });
