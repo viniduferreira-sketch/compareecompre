@@ -1,3 +1,4 @@
+import {RETIRED_DEPARTMENT_SLUGS} from '@/lib/departments';
 import {createFileRoute,notFound,redirect,useNavigate,useRouter,type ErrorComponentProps} from '@tanstack/react-router';
 import {useSuspenseQuery} from '@tanstack/react-query';
 import {Header} from '@/components/marketplace/Header';
@@ -17,7 +18,7 @@ const draftListing=(department:string,search:CategorySearch)=>listingQuery({scop
 export const Route=createFileRoute('/categoria/$slug_/$tipo')({
  staticData:{sitemap:true},validateSearch:categorySearch,
  loaderDeps:({search})=>search,
- beforeLoad:({params})=>{if(!categoryBySlug(params.slug)||!typeBySlug(params.tipo))throw notFound();},
+ beforeLoad:({params,search})=>{const merged=RETIRED_DEPARTMENT_SLUGS[params.slug];if(merged)throw redirect({to:'/categoria/$slug/$tipo',params:{slug:merged,tipo:params.tipo},search,statusCode:301});if(!categoryBySlug(params.slug)||!typeBySlug(params.tipo))throw notFound();},
  loader:async({params,deps,context})=>{
   const department=categoryBySlug(params.slug)?.name,type=typeBySlug(params.tipo);
   if(!department||!type)throw notFound();

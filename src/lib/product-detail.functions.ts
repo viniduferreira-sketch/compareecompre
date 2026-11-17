@@ -6,6 +6,7 @@ import type { PartnerQA } from "@/lib/partner-qa.server";
 import { productIndexability } from "./product-indexability";
 import { partnerDescription } from './product-content';
 import { comparisonKey } from './product-comparison';
+import { isMedicine, type MedicineInput } from './medicine-policy';
 
 export type ProductAttribute = { name: string; value: string };
 
@@ -126,6 +127,8 @@ export const getProductDetail = createServerFn({ method: "POST" })
     }
     const indexed = await getIndexedRecord(data.id);
     if (indexed.priceReviewStatus === "pending") return null;
+    // Medicines are never shown, whatever flags the stored record carries.
+    if (indexed.record && isMedicine(indexed.record as MedicineInput)) return null;
     const { readRealPriceHistory } = await import('./price-history.server');
     const history = await readRealPriceHistory(data.id);
     const record: Record<string, unknown> = { ...indexed.record, price_history: history.get(data.id) ?? [] };

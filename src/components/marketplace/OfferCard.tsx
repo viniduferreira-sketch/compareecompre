@@ -54,7 +54,7 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
           <div className="absolute left-1.5 right-1.5 top-1.5 flex flex-wrap items-center gap-1">
             {offer.discountPercent ? (
               <span className="rounded-full bg-savings px-2 py-0.5 text-[10px] font-bold text-savings-foreground shadow-card">
-                -{offer.discountPercent}%
+                -{offer.discountPercent}% · Desconto informado pela loja
               </span>
             ) : null}
             {offer.freeShipping ? (

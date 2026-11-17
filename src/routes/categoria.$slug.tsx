@@ -1,3 +1,4 @@
+import {RETIRED_DEPARTMENT_SLUGS} from '@/lib/departments';
 import {createFileRoute,notFound,redirect,useNavigate,useRouter,type ErrorComponentProps} from '@tanstack/react-router';
 import {useSuspenseQuery} from '@tanstack/react-query';
 import {Header} from '@/components/marketplace/Header';
@@ -19,7 +20,7 @@ const departmentListing=(department:string,search:CategorySearch)=>listingQuery(
 export const Route=createFileRoute('/categoria/$slug')({
  staticData:{sitemap:true},validateSearch:categorySearch,
  loaderDeps:({search})=>search,
- beforeLoad:({params})=>{if(!categoryBySlug(params.slug))throw notFound();},
+ beforeLoad:({params,search})=>{const merged=RETIRED_DEPARTMENT_SLUGS[params.slug];if(merged)throw redirect({to:'/categoria/$slug',params:{slug:merged},search,statusCode:301});if(!categoryBySlug(params.slug))throw notFound();},
  loader:async({params,deps,context})=>{
   const category=categoryBySlug(params.slug);if(!category)throw notFound();
   const taxonomy=await context.queryClient.ensureQueryData(departmentTaxonomyQuery());

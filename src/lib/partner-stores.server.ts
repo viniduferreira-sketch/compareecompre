@@ -46,8 +46,9 @@ export async function readStoreCounts() {
 
 export async function visibilityPage(store: StoreControl, cursor: string | undefined, preview: boolean) {
   const { client, indexName } = getAlgoliaIndexingConfig();
-  const response = await client.browse<{ objectID: string; source?: string; store?: string; merchant_id?: string; organizationId?: string }>({ indexName, browseParams: cursor ? { cursor } : { hitsPerPage: 500, attributesToRetrieve: ["objectID", "source", "store", "merchant_id", "organizationId"] } });
-  const ids = response.hits.filter((record) => storeMatches(store, record)).map((record) => record.objectID);
+  const response = await client.browse<{ objectID: string; source?: string; store?: string; merchant_id?: string; organizationId?: string; medicine?: boolean }>({ indexName, browseParams: cursor ? { cursor } : { hitsPerPage: 500, attributesToRetrieve: ["objectID", "source", "store", "merchant_id", "organizationId", "medicine"] } });
+  // Showing a store never shows its medicines: they stay hidden whatever the store setting.
+  const ids = response.hits.filter((record) => storeMatches(store, record) && !(store.display_enabled && record.medicine === true)).map((record) => record.objectID);
   if (!preview) {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     if (ids.length) {

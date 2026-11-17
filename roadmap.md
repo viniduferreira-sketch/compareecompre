@@ -12,8 +12,9 @@
 - [x] Novos departamentos (≥100 produtos ou ≥2 tipos com ≥10): Automotivo, Ferramentas e Construção, Livros e Papelaria, Alimentos e Bebidas e outros que os dados justificarem — sem forçar produto em departamento errado; card na home, chip em /ofertas, página, menu e filtros; incluir na tabela final
 - [x] Imagens aprovadas dos 6 novos departamentos nos cards da home
 
-## Auditoria de classificação (em andamento)
-- [ ] Peças de TV → Eletrônicos › "Peças e reparos"; jogos de tabuleiro/memória/cartas → Brinquedos; jogo americano/porta-guardanapo/mesa → Casa; joystick fora de Automotivo; mini moto de brinquedo → Brinquedos
-- [ ] Revisar 30 produtos aleatórios por tipo com página própria, corrigir regras, tabela por departamento
-- [ ] Ocultar medicamentos do site todo (exibição, indexação, sitemap, busca, filtros); manter aparelhos; avisar se Saúde < 100
-- [ ] Rótulo do selo e filtro de desconto: "Desconto informado pela loja"
+## Auditoria de classificação (concluído)
+- [x] Peças de TV → Eletrônicos › "Peças e reparos"; jogos de tabuleiro/memória/cartas → Brinquedos; jogo americano/porta-guardanapo/mesa → Casa; joystick fora de Automotivo; mini moto de brinquedo → Brinquedos
+- [x] Revisar 30 produtos aleatórios por tipo com página própria, corrigir regras, tabela por departamento
+- [x] Ocultar medicamentos do site todo (exibição, indexação, sitemap, busca, filtros); manter aparelhos; avisar se Saúde < 100
+- [x] Juntar Saúde com Beleza (aparelhos e suplementos em Beleza; página Saúde deixa de existir)
+- [x] Rótulo do selo e filtro de desconto: "Desconto informado pela loja"

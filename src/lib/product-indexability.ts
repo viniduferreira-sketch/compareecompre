@@ -1,6 +1,6 @@
 /** Only persisted partner evidence counts; generated charts/copy and star counts do not. */
 export const PRODUCT_INDEXING_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-export const PRODUCT_SEO_ATTRIBUTES = ["objectID", "status", "inStock", "last_synced_at", "qa", "reviews", "price_history", "site_hidden", "quality_status", "price_review_status"];
+export const PRODUCT_SEO_ATTRIBUTES = ["objectID", "status", "inStock", "last_synced_at", "qa", "reviews", "price_history", "site_hidden", "quality_status", "price_review_status", "medicine"];
 type RecordData = Record<string, unknown>;
 const rows = (value: unknown): RecordData[] => Array.isArray(value)
   ? value.filter((item): item is RecordData => !!item && typeof item === "object") : [];
@@ -28,6 +28,6 @@ export function productIndexability(record: RecordData, now = Date.now()) {
   const hasHistory = hasRealPriceHistory(history);
   const hasQuestions = rows(record["qa"]).some(item => text(item["source"]) && text(item["pergunta"]) && text(item["data"]));
   const hasReviews = rows(record["reviews"]).some(item => text(item["source"]) && text(item["text"]));
-  const hidden = record["site_hidden"] === true || record["quality_status"] === "rejected" || record["price_review_status"] === "pending";
+  const hidden = record["site_hidden"] === true || record["medicine"] === true || record["quality_status"] === "rejected" || record["price_review_status"] === "pending";
   return { indexable: !unavailable && !hidden && (hasHistory || hasQuestions || hasReviews), unavailable, stale, history };
 }

@@ -346,7 +346,7 @@ function ProductPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {data.discountPercent && data.discountPercent > 0 ? (
                     <span className="inline-block rounded-md bg-brand px-2 py-0.5 text-[10px] font-semibold text-brand-foreground">
-                      {data.discountPercent}% OFF
+                      -{data.discountPercent}% · Desconto informado pela loja
                     </span>
                   ) : null}
                 </div>

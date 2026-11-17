@@ -76,7 +76,7 @@ function PriceFilter({ facets, selection, onChange }: { facets: ListingFacets; s
   </Section>;
 }
 
-/** Categoria (types), Marca, Loja, Faixa de preço, Desconto mínimo and Frete grátis, with live counts. */
+/** Categoria (types), Marca, Loja, Faixa de preço, Desconto informado pela loja and Frete grátis, with live counts. */
 export function ListingFilters({ facets, selection, groupByDepartment = false, onChange }: { facets: ListingFacets; selection: ListingSelection; groupByDepartment?: boolean; onChange: (change: ListingChange) => void }) {
   const discounts = facets.discounts.filter(d => d.count > 0 || d.value === selection.discount);
   return <div className="space-y-5">
@@ -84,7 +84,7 @@ export function ListingFilters({ facets, selection, groupByDepartment = false, o
     <ValueFilter title="Marca" values={facets.brands} chosen={selection.brand} onChange={value => onChange({ kind: 'brand', value })} />
     <ValueFilter title="Loja" values={facets.stores} chosen={selection.store} onChange={value => onChange({ kind: 'store', value })} />
     <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
-    {discounts.length > 0 && <Section title="Desconto mínimo"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
+    {discounts.length > 0 && <Section title="Desconto informado pela loja"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}
   </div>;
 }

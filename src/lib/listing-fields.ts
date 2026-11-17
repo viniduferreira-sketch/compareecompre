@@ -19,7 +19,11 @@ export function listingFields(record: { imageUrl?: string | null | undefined; la
 
 /** Full-record writers also stamp the site department and product type used by every listing. */
 export function withListingFields<T extends { imageUrl?: string | null | undefined; last_synced_at?: string | null | undefined } & { [K in keyof ProductTaxonomyInput]?: ProductTaxonomyInput[K] | undefined }>(records: T[]) {
-  return records.map(record => ({ ...record, ...listingFields(record), ...taxonomyFields(record) }));
+  return records.map(record => {
+    const taxonomy = taxonomyFields(record);
+    // Medicines are hidden everywhere the site already hides products (listings, search, sitemap, filters).
+    return { ...record, ...listingFields(record), ...taxonomy, ...(taxonomy.medicine ? { site_hidden: true } : {}) };
+  });
 }
 
 /** Filter for listings whose counts must match what is shown; `freshOnly` applies the 48-hour rule. */

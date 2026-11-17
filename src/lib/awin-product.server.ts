@@ -10,6 +10,7 @@ import { partnerDescription, productSpecAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
 import { sortedVariantSizes } from './popularity';
 import { productGalleryImages } from './product-gallery';
+import { isMedicine, type MedicineInput } from './medicine-policy';
 
 export async function getAwinProductDetail(id: string): Promise<ProductDetail | null> {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -37,6 +38,7 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
   }
   const policy = productIndexability({ ...p, price_history: history.get(id) ?? [], last_synced_at: p.last_synced_at ?? data.last_synced_at });
   if (p["price_review_status"] === "pending") return null;
+  if (isMedicine(p as MedicineInput)) return null;
   const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(",", ".")) : NaN);
   const ratingValue = num(p["rating"] ?? p["average_rating"] ?? p["reviews_rating"]);
   const ratingCount = num(p["review_count"] ?? p["reviews"] ?? p["number_of_reviews"]);
