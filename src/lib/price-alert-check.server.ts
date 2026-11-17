@@ -1,6 +1,6 @@
 import { EmailAPIError } from "@lovable.dev/email-js";
 
-import { alertCheckAction, dropPercent, productAlertUrl } from "./product-price-alerts";
+import { alertCheckAction, dropPercent, PRICE_ALERT_CONFIRM_DAYS, productAlertUrl } from "./product-price-alerts";
 
 // Server-only: checks active product price alerts and sends one e-mail per alert whose price fell 5% or more.
 
@@ -97,4 +97,14 @@ export async function cancelAlertsForEmail(email: string) {
     .update({ status: "cancelled", cancelled_at: now, updated_at: now })
     .eq("email", email.trim().toLowerCase()).eq("status", "active");
   if (error) throw new Error("Could not cancel price alerts");
+}
+
+/** Deletes pending alerts whose confirmation was requested more than 7 days ago. */
+export async function deleteExpiredPendingAlerts() {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const cutoff = new Date(Date.now() - PRICE_ALERT_CONFIRM_DAYS * 86_400_000).toISOString();
+  const { data, error } = await db.from("product_price_alerts").delete()
+    .eq("status", "pending").or(`confirmation_requested_at.lt.${cutoff},confirmation_requested_at.is.null`).select("id");
+  if (error) throw new Error("Could not delete expired pending alerts");
+  return data?.length ?? 0;
 }

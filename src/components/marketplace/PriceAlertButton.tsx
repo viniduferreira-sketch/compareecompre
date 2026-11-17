@@ -46,7 +46,7 @@ export function PriceAlertButton({ productId, title }: { productId: string; titl
         </DialogHeader>
         {done ? (
           <p role="status" className="flex items-start gap-2 text-sm text-foreground">
-            <Check className="mt-0.5 size-4 shrink-0 text-savings" /> Pronto! Se você já tinha um alerta para este produto, ele continua valendo. Cada e-mail traz um link para cancelar.
+            <Check className="mt-0.5 size-4 shrink-0 text-savings" /> Enviamos um e-mail para confirmar. Clique no botão do e-mail para ativar o alerta; sem confirmação, o pedido é apagado em 7 dias.
           </p>
         ) : (
           <form onSubmit={submit} className="space-y-3" noValidate={false}>

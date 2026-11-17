@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { template as priceDropAlertTemplate } from './price-drop-alert'
+import { template as priceAlertConfirmTemplate } from './price-alert-confirm'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,4 +21,5 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'price-drop-alert': priceDropAlertTemplate,
+  'price-alert-confirm': priceAlertConfirmTemplate,
 }

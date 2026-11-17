@@ -42,3 +42,27 @@ export function alertCheckAction({ referencePrice, currentPrice, available }: Al
 export function productAlertUrl(productId: string) {
   return `https://compareecompre.com/produto/${encodeURIComponent(productId)}`;
 }
+
+/** Pending alerts not confirmed within this many days of the signup request are deleted. */
+export const PRICE_ALERT_CONFIRM_DAYS = 7;
+/** A new confirmation e-mail for the same alert is sent at most once per this many minutes. */
+export const PRICE_ALERT_RESEND_MINUTES = 10;
+const DAY_MS = 86_400_000;
+
+export const confirmTokenSchema = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
+
+/** True when the confirmation request is older than the 7-day window. */
+export function pendingAlertExpired(requestedAt: string | null, now = new Date()) {
+  if (!requestedAt) return true;
+  return now.getTime() - new Date(requestedAt).getTime() > PRICE_ALERT_CONFIRM_DAYS * DAY_MS;
+}
+
+/** True when no confirmation e-mail went out in the last 10 minutes. */
+export function confirmationResendAllowed(lastSentAt: string | null, now = new Date()) {
+  if (!lastSentAt) return true;
+  return now.getTime() - new Date(lastSentAt).getTime() >= PRICE_ALERT_RESEND_MINUTES * 60_000;
+}
+
+export function alertConfirmUrl(token: string) {
+  return `https://compareecompre.com/alerta/confirmar?token=${encodeURIComponent(token)}`;
+}

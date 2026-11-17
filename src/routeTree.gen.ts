@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AlertaConfirmarRouteImport } from './routes/alerta.confirmar'
 import { Route as AutorEduardoFerreiraRouteImport } from './routes/autor.eduardo-ferreira'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -137,6 +138,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AlertaConfirmarRoute = AlertaConfirmarRouteImport.update({
+  id: '/alerta/confirmar',
+  path: '/alerta/confirmar',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AutorEduardoFerreiraRoute = AutorEduardoFerreiraRouteImport.update({
   id: '/autor/eduardo-ferreira',
@@ -338,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -386,6 +393,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -489,6 +498,7 @@ export interface FileRouteTypes {
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/admin'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -587,6 +598,7 @@ export interface FileRouteTypes {
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/_authenticated/admin'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -638,6 +650,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreNosRoute: typeof SobreNosRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
+  AlertaConfirmarRoute: typeof AlertaConfirmarRoute
   AutorEduardoFerreiraRoute: typeof AutorEduardoFerreiraRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   LojaSlugRoute: typeof LojaSlugRoute
@@ -765,6 +778,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/alerta/confirmar': {
+      id: '/alerta/confirmar'
+      path: '/alerta/confirmar'
+      fullPath: '/alerta/confirmar'
+      preLoaderRoute: typeof AlertaConfirmarRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/autor/eduardo-ferreira': {
       id: '/autor/eduardo-ferreira'
@@ -1099,6 +1119,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreNosRoute: SobreNosRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
+  AlertaConfirmarRoute: AlertaConfirmarRoute,
   AutorEduardoFerreiraRoute: AutorEduardoFerreiraRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   LojaSlugRoute: LojaSlugRoute,

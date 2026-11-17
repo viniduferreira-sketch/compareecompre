@@ -9,9 +9,10 @@ export const Route = createFileRoute("/api/public/hooks/price-alerts")({
         const authError = await authenticateCronRequest(request);
         if (authError) return authError;
         try {
-          const { checkPriceAlerts } = await import("@/lib/price-alert-check.server");
+          const { checkPriceAlerts, deleteExpiredPendingAlerts } = await import("@/lib/price-alert-check.server");
+          const expiredPendingDeleted = await deleteExpiredPendingAlerts();
           const result = await checkPriceAlerts({ limit: 100 });
-          return Response.json({ success: true, ...result });
+          return Response.json({ success: true, expiredPendingDeleted, ...result });
         } catch (error) {
           console.error("Scheduled price alert check failed", error);
           return Response.json({ success: false, error: "Não foi possível verificar os alertas." }, { status: 500 });

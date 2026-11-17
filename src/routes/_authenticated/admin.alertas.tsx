@@ -21,7 +21,7 @@ function AlertSubscribers() {
         <td className="px-3 py-2 break-all">{row.email}</td>
         <td className="px-3 py-2"><a href={`/produto/${row.product_id}`} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">{row.product_title}</a><p className="text-xs text-muted-foreground">{row.store}</p></td>
         <td className="px-3 py-2">{brl(row.reference_price)}</td>
-        <td className="px-3 py-2">{row.status === "active" ? "Ativo" : `Cancelado ${when(row.cancelled_at)}`}</td>
+        <td className="px-3 py-2">{row.status === "active" ? "Ativo" : row.status === "pending" ? "Aguardando confirmação" : `Cancelado ${when(row.cancelled_at)}`}</td>
         <td className="px-3 py-2">{when(row.created_at)}</td>
         <td className="px-3 py-2">{row.last_notified_at ? `${when(row.last_notified_at)} · ${brl(row.last_notified_price)}` : "Nenhum"}{row.notifications_sent > 1 ? ` (${row.notifications_sent} avisos)` : ""}</td>
       </tr>)}</tbody></table></div>}

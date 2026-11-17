@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertCheckAction, alertSignupAction, priceDropReached, productAlertUrl, productPriceAlertSchema } from './product-price-alerts';
+import { alertCheckAction, confirmationResendAllowed, pendingAlertExpired, alertSignupAction, priceDropReached, productAlertUrl, productPriceAlertSchema } from './product-price-alerts';
 
 describe('product price alerts', () => {
   it('fires only when the price falls 5% or more', () => {
@@ -27,5 +27,17 @@ describe('product price alerts', () => {
   });
   it('links to the product page on the site', () => {
     expect(productAlertUrl('awin-30511-46828802580')).toBe('https://compareecompre.com/produto/awin-30511-46828802580');
+  });
+  it('deletes pending alerts only after 7 days without confirmation', () => {
+    const now = new Date('2026-11-17T12:00:00Z');
+    expect(pendingAlertExpired('2026-11-10T13:00:00Z', now)).toBe(false);
+    expect(pendingAlertExpired('2026-11-10T11:00:00Z', now)).toBe(true);
+    expect(pendingAlertExpired(null, now)).toBe(true);
+  });
+  it('does not resend the confirmation e-mail within 10 minutes', () => {
+    const now = new Date('2026-11-17T12:00:00Z');
+    expect(confirmationResendAllowed('2026-11-17T11:55:00Z', now)).toBe(false);
+    expect(confirmationResendAllowed('2026-11-17T11:50:00Z', now)).toBe(true);
+    expect(confirmationResendAllowed(null, now)).toBe(true);
   });
 });

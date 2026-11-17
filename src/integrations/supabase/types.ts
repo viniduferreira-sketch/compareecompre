@@ -865,6 +865,10 @@ export type Database = {
       product_price_alerts: {
         Row: {
           cancelled_at: string | null
+          confirm_token_hash: string | null
+          confirmation_requested_at: string | null
+          confirmation_sent_at: string | null
+          confirmed_at: string | null
           consent_at: string
           consent_text_version: string
           created_at: string
@@ -883,6 +887,10 @@ export type Database = {
         }
         Insert: {
           cancelled_at?: string | null
+          confirm_token_hash?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at: string
           consent_text_version: string
           created_at?: string
@@ -901,6 +909,10 @@ export type Database = {
         }
         Update: {
           cancelled_at?: string | null
+          confirm_token_hash?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at?: string
           consent_text_version?: string
           created_at?: string
