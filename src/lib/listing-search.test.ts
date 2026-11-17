@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CategorySearch } from './category-pages';
 import { applyListingChange, clearListingFilters, DISCOUNT_OPTIONS, departmentTarget, formatTypeParam, hasTypePage, parseTypeParam, selectionFilters, TYPE_FILTER_VISIBLE, typeHead, typeIntroduction, type DepartmentTaxonomy } from './listing-search';
 
 const taxonomy: DepartmentTaxonomy = [{ department: 'Moda', slug: 'moda', total: 30, types: [{ type: 'Tênis', slug: 'tenis', count: 20, page: true }, { type: 'Meias', slug: 'meias', count: 9, page: false }] }];
@@ -11,7 +12,7 @@ describe('type filter and type pages', () => {
     expect(hasTypePage('Outros', 500)).toBe(false);
   });
   it('types are multiple choice and every change returns to page 1', () => {
-    const one = applyListingChange({ pagina: 4 }, { kind: 'type', ref: { department: 'Moda', type: 'Tênis' } }, 'Moda');
+    const one = applyListingChange<CategorySearch>({ pagina: 4 }, { kind: 'type', ref: { department: 'Moda', type: 'Tênis' } }, 'Moda');
     const two = applyListingChange(one, { kind: 'type', ref: { department: 'Moda', type: 'Meias' } }, 'Moda');
     expect(one.pagina).toBe(1);
     expect(parseTypeParam(two.tipo, 'Moda').map(t => t.type)).toEqual(['Tênis', 'Meias']);

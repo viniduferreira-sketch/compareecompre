@@ -38,7 +38,6 @@
 
 - Public blog navigation uses server-filtered URL search and a shared card; heading IDs and table wrappers are derived at render time so editorial content remains unchanged.
 - Blog pagination handles only PostgREST PGRST103 as an empty out-of-range page and recovers the filtered count with a one-row query; other errors remain visible rather than being masked.
-- Category pages reuse the offer-results layout and public-key catalog query in SSR-capable Query loaders, never a privileged search proxy; URL filters resolve existing facet names and sitemap paths use the same category registry.
 - Institutional store discovery combines the existing display-enabled public identity projection with one public-key Algolia facet query cached by Query for five minutes; store links reuse OfferResults and store filters on the directory route without changing homepage search.
 - Product recommendations use public-key Algolia queries and the display-enabled public store projection, share OfferCard and pure selection rules; the category rail waits for proximity and excludes the alternative selection without recording internal navigation as outbound partner clicks.
 - Homepage showcases use one public-key Algolia multi-query with per-store/OR-term candidates in the SSR Query loader; first rail renders in HTML, others mount near viewport. Reuse ProductRail, cap stores at three except configured quotas, deduplicate images/near-identical titles and remove broken photos. Configuration writes verify user_roles and UI confirmation.

@@ -19,6 +19,10 @@ describe('departments and types', () => {
     expect(c('Azeite Extra Virgem 500ml').department).toBe('Alimentos e Bebidas');
   });
   it('supplements go to Saúde', () => { expect(c('Whey Protein Concentrado 900g')).toEqual({ department: 'Saúde', type: 'Suplementos' }); });
+  it('console covers are game accessories and an English model name is not a book', () => {
+    expect(c('Tampas do Console PlayStation 5 Sony, Emerald Green')).toEqual({ department: 'Games', type: 'Acessórios para games' });
+    expect(c('Book 1', { store: 'Nike BR', product_type: 'Tênis' }).department).toBe('Moda');
+  });
   it('the existing departments keep their products', () => {
     expect(c('Tênis Nike Revolution 7 Masculino', { categoryName: 'Moda' })).toEqual({ department: 'Moda', type: 'Tênis' });
     expect(c('Smart TV LG 50" 4K NanoCell', { categoryName: 'Eletrônicos' })).toEqual({ department: 'Eletrônicos', type: 'Televisores' });
