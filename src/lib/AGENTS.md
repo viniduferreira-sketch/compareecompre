@@ -1,3 +1,4 @@
 
 - Mercado Livre revalidation (src/lib/ml-revalidate.server.ts) only marks source="mercadolivre" records status="unavailable" after explicit API answers from /products/{id} and its /items list (the /items?ids= multiget is 403 for this token), never deletes, and aborts all writes when unavailable exceeds 30% of verified; the ML items list returns item_id, not id.
 - Mercado Livre quality rules (src/lib/ml-quality.ts, thresholds in ML_QUALITY_CONFIG) mark records quality_status approved/rejected without deleting; sold_quantity does not exist in any ML payload, so demand = category best-sellers (/highlights/MLB/category/{id}), buy_box_winner, or >=3 competing sellers; seller reputation comes from /users/{seller_id} cached per run.
+- Category editorial rows are read with parseCategoryContent (invalid FAQ items dropped, non-list FAQ empty) and the department loader catches editorial failures, so texts/FAQ/guides can never take the product page down.
