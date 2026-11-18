@@ -3,12 +3,16 @@ import type { Database } from '@/integrations/supabase/types';
 import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
 import { storeDisplayName } from './store-pages';
+import { departmentLabel } from './departments';
 import { buildCaption, checkSend, mlSellerLabel, postLink, saoPauloParts, SITE_URL, storeBlocked, TELEGRAM_CHANNEL, type SentPost, type TelegramRules, type TelegramSource } from './telegram-posts';
 
 type Db = SupabaseClient<Database>;
 type Post = Database['public']['Tables']['telegram_posts']['Row'];
 type Settings = Database['public']['Tables']['telegram_settings']['Row'];
 const DRAFTS_PER_SOURCE = 10;
+const DRAFTS_PER_STORE = 3;
+/** Same ceiling as /quedas-de-preco: a gap above 70% almost always means a different product or a listing error. */
+const MAX_GAP_PERCENT = 70;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function telegramLog(db: Db, level: 'info' | 'warning' | 'error', message: string, postId?: string | null) {
@@ -103,12 +107,16 @@ export async function generateDrafts(db: Db) {
   try {
     const { loadPriceDrops } = await import('./price-drops.server');
     const drops = (await loadPriceDrops()).filter(d => d.dropPercent >= Number(settings.min_drop_percent)).sort((a, b) => b.dropPercent - a.dropPercent);
+    const perStore = new Map<string, number>();
     for (const drop of drops) {
       if (created.quedas >= DRAFTS_PER_SOURCE) break;
       const store = storeDisplayName(drop.store);
+      // At most three new drafts per store per run, so one big catalog cannot fill the queue.
+      if ((perStore.get(store) ?? 0) >= DRAFTS_PER_STORE) continue;
       if (openObjects.has(drop.id) || storeBlocked(store, rules.blocked_stores) || repeatBlocked(drop.id, drop.currentPrice)) continue;
+      perStore.set(store, (perStore.get(store) ?? 0) + 1);
       const path = `/produto/${drop.id}`;
-      await insert({ source: 'quedas', dedupe_key: `quedas:${drop.id}:${drop.currentPrice}`, object_id: drop.id, title: drop.title, store, department: drop.category, image_url: drop.imageUrl, page_path: path,
+      await insert({ source: 'quedas', dedupe_key: `quedas:${drop.id}:${drop.currentPrice}`, object_id: drop.id, title: drop.title, store, department: drop.category ? departmentLabel(drop.category) : null, image_url: drop.imageUrl, page_path: path,
         price: drop.currentPrice, previous_price: drop.previousPrice, percent: drop.dropPercent, price_seen_at: now.toISOString(), details: { changedAt: drop.changedAt } },
         id => buildCaption({ source: 'quedas', title: drop.title, store, previousPrice: drop.previousPrice, price: drop.currentPrice, percent: drop.dropPercent, seenAt: now, link: postLink(path, 'quedas', id) }), 'quedas');
     }
@@ -118,8 +126,11 @@ export async function generateDrafts(db: Db) {
   try {
     const { data: candidates, error } = await db.rpc('telegram_ml_candidates', { _min_percent: Number(settings.ml_min_cheaper_percent), _limit: 60 });
     if (error) throw new Error(error.message);
-    const hits = await catalogHits((candidates ?? []).map(c => c.object_id));
-    for (const c of candidates ?? []) {
+    const usable = (candidates ?? []).filter(c => Number(c.cheaper_percent) <= MAX_GAP_PERCENT);
+    const hits = await catalogHits(usable.map(c => c.object_id));
+    const { data: depts } = await db.from('ml_pilot_products').select('object_id,department').in('object_id', usable.map(c => c.object_id));
+    const departmentOf = new Map((depts ?? []).map(d => [d.object_id, departmentLabel(d.department)]));
+    for (const c of usable) {
       if (created.mercadolivre >= DRAFTS_PER_SOURCE) break;
       const offer = hits.get(c.object_id);
       if (!offer || Math.abs(offer.price - Number(c.our_price)) > 0.01) continue; // the main offer must still be the one on the page
@@ -129,7 +140,7 @@ export async function generateDrafts(db: Db) {
       const path = `/produto/${c.object_id}`;
       const seen = new Date(c.verified_at);
       const seller = mlSellerLabel(c);
-      await insert({ source: 'mercadolivre', dedupe_key: `mercadolivre:${c.object_id}:${c.item_id}:${price}`, object_id: c.object_id, title: offer.title, store: 'Mercado Livre', department: offer.category, image_url: offer.imageUrl, page_path: path,
+      await insert({ source: 'mercadolivre', dedupe_key: `mercadolivre:${c.object_id}:${c.item_id}:${price}`, object_id: c.object_id, title: offer.title, store: 'Mercado Livre', department: departmentOf.get(c.object_id) ?? offer.category, image_url: offer.imageUrl, page_path: path,
         price, previous_price: Number(c.our_price), percent: Number(c.cheaper_percent), price_seen_at: seen.toISOString(), details: { itemId: c.item_id, seller, mainStore: store, mainPrice: Number(c.our_price) } },
         id => buildCaption({ source: 'mercadolivre', title: offer.title, store, mainPrice: Number(c.our_price), price, percent: Number(c.cheaper_percent), seller, seenAt: seen, link: postLink(path, 'mercadolivre', id) }), 'mercadolivre');
     }
@@ -182,6 +193,7 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
         const ml = await currentMlOffer(db, post.object_id);
         current = offer && ml ? { available: true, price: ml.price } : { available: false, price: null };
         if (offer && ml) fresh = { price: ml.price, previous: offer.price, percent: (offer.price - ml.price) / offer.price * 100, store: storeDisplayName(offer.store) };
+        if (fresh && fresh.percent > MAX_GAP_PERCENT) current = { available: false, price: null };
       }
     }
     const check = checkSend({ post: { source: post.source as TelegramSource, object_id: post.object_id, store: post.store, department: post.department, price: post.price === null ? null : Number(post.price) }, rules: rulesOf(settings), now, sent: await sentPosts(db, settings.repeat_days), current });

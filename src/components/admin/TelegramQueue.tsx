@@ -69,7 +69,7 @@ function Connection({ data, refresh }: { data: Queue; refresh: () => Promise<voi
       <p className="mt-1 text-sm">Inscritos: <strong>{s.subscribers?.toLocaleString('pt-BR') ?? '—'}</strong> <span className="text-xs text-muted-foreground">(atualizado {when(s.subscribers_at)}; a cada 6 horas)</span></p>
       <div className="mt-3 flex flex-wrap gap-4">
         <AdminAction writes variant="outline" description="Manda uma mensagem simples de teste ao canal agora." onClick={async () => { const r = await test(); toast.success(`Mensagem de teste enviada (id ${r.messageId}).`); await refresh(); }}><Send className="size-4" />Enviar mensagem de teste</AdminAction>
-        <AdminAction variant="outline" description="Lê agora o número de inscritos do canal." onClick={async () => { const r = await subs(); toast.success(`${r.subscribers} inscritos.`); await refresh(); }}><RefreshCw className="size-4" />Atualizar inscritos</AdminAction>
+        <AdminAction writes variant="outline" description="Lê agora no Telegram o número de inscritos do canal e guarda o valor." onClick={async () => { const r = await subs(); toast.success(`${r.subscribers} inscritos.`); await refresh(); }}><RefreshCw className="size-4" />Atualizar inscritos</AdminAction>
       </div>
     </div>
     <div className={`rounded-lg border p-4 ${s.paused ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-card'}`}>
