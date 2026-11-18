@@ -418,6 +418,7 @@ export type Database = {
           reputation_level: string
           seller_id: number
           seller_nickname: string
+          seller_sales: number | null
           source: string
           verified_at: string
         }
@@ -434,6 +435,7 @@ export type Database = {
           reputation_level: string
           seller_id: number
           seller_nickname: string
+          seller_sales?: number | null
           source?: string
           verified_at?: string
         }
@@ -450,6 +452,7 @@ export type Database = {
           reputation_level?: string
           seller_id?: number
           seller_nickname?: string
+          seller_sales?: number | null
           source?: string
           verified_at?: string
         }
@@ -568,6 +571,7 @@ export type Database = {
           level_id: string | null
           nickname: string
           power_seller_status: string | null
+          sales: number | null
           seller_id: number
         }
         Insert: {
@@ -575,6 +579,7 @@ export type Database = {
           level_id?: string | null
           nickname: string
           power_seller_status?: string | null
+          sales?: number | null
           seller_id: number
         }
         Update: {
@@ -582,6 +587,7 @@ export type Database = {
           level_id?: string | null
           nickname?: string
           power_seller_status?: string | null
+          sales?: number | null
           seller_id?: number
         }
         Relationships: []
@@ -1387,6 +1393,7 @@ export type Database = {
           price: number
           reputation_level: string
           seller_nickname: string
+          seller_sales: number
           verified_at: string
         }[]
       }

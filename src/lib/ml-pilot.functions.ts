@@ -6,7 +6,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 export type PublicPilotOffer = {
-  itemId: string; sellerNickname: string; reputationLevel: string; officialStore: boolean; mercadoLider: string | null;
+  itemId: string; sellerNickname: string; sellerSales: number | null; reputationLevel: string; officialStore: boolean; mercadoLider: string | null;
   price: number; freeShipping: boolean; affiliateUrl: string; verifiedAt: string;
 };
 
@@ -24,7 +24,7 @@ export const getPilotOffers = createServerFn({ method: 'GET' })
     } } });
     const { data: rows, error } = await db.rpc('ml_pilot_public_offers', { _object_id: data.objectId });
     if (error) { console.error('ML pilot offers unavailable', error.message); return []; }
-    return (rows ?? []).map(row => ({ itemId: row.item_id, sellerNickname: row.seller_nickname, reputationLevel: row.reputation_level, officialStore: row.official_store,
+    return (rows ?? []).map(row => ({ itemId: row.item_id, sellerNickname: row.seller_nickname, sellerSales: row.seller_sales, reputationLevel: row.reputation_level, officialStore: row.official_store,
       mercadoLider: row.mercado_lider, price: Number(row.price), freeShipping: row.free_shipping, affiliateUrl: row.affiliate_url, verifiedAt: row.verified_at }));
   });
 

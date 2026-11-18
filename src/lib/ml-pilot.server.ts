@@ -123,16 +123,17 @@ async function processProduct(product: Claimed, token: string, counters: Counter
   const sellerIds = [...new Set(newOffers(items).map(item => item.seller_id))];
   const sellers = new Map<number, MlSeller>();
   if (sellerIds.length) {
-    const { data: cached } = await db.from('ml_pilot_sellers').select('seller_id,nickname,level_id,power_seller_status,checked_at').in('seller_id', sellerIds)
+    const { data: cached } = await db.from('ml_pilot_sellers').select('seller_id,nickname,level_id,power_seller_status,sales,checked_at').in('seller_id', sellerIds)
       .gte('checked_at', new Date(Date.now() - ML_PILOT_CONFIG.refreshHours * HOUR).toISOString());
     for (const row of cached ?? []) sellers.set(Number(row.seller_id), { ...row, seller_id: Number(row.seller_id) });
     const missing = sellerIds.filter(id => !sellers.has(id));
     for (let i = 0; i < missing.length; i += 20) {
       const users = await mlGet(`/users?ids=${missing.slice(i, i + 20).join(',')}`, token, 'user_calls', counters, deadline);
       if (users.status !== 200) continue;
-      const fresh = ((users.body as Array<{ code: number; body?: { id: number; nickname?: string; seller_reputation?: { level_id?: string | null; power_seller_status?: string | null } } }>) ?? [])
+      const fresh = ((users.body as Array<{ code: number; body?: { id: number; nickname?: string; seller_reputation?: { level_id?: string | null; power_seller_status?: string | null; transactions?: { completed?: number | null } | null } } }>) ?? [])
         .flatMap(entry => entry.code === 200 && entry.body ? [{ seller_id: entry.body.id, nickname: entry.body.nickname ?? `Vendedor ${entry.body.id}`,
-          level_id: entry.body.seller_reputation?.level_id ?? null, power_seller_status: entry.body.seller_reputation?.power_seller_status ?? null }] : []);
+          level_id: entry.body.seller_reputation?.level_id ?? null, power_seller_status: entry.body.seller_reputation?.power_seller_status ?? null,
+          sales: entry.body.seller_reputation?.transactions?.completed ?? null }] : []);
       for (const seller of fresh) sellers.set(seller.seller_id, seller);
       if (fresh.length) await db.from('ml_pilot_sellers').upsert(fresh.map(seller => ({ ...seller, checked_at: new Date().toISOString() })), { onConflict: 'seller_id' });
     }
