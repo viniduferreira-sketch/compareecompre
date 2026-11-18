@@ -40,7 +40,7 @@
 - [x] Celulares: "Somente 5G" como caixa única (sem opção "Não")
 - [x] Geladeiras: "Somente frost free" como caixa única
 - [x] Separar "Roteadores e redes" em "Roteadores Wi-Fi" e "Cabos, switches e adaptadores"; filtro Wi-Fi no primeiro
-- [ ] Teste ao vivo em compareecompre.com e cobertura nova
+- [x] Teste ao vivo em compareecompre.com e cobertura nova
 
 ## Cabeçalho e home
 - [x] Remover "Categorias" do cabeçalho (computador e celular), manter Ofertas, Quedas, Cupons, Blog
