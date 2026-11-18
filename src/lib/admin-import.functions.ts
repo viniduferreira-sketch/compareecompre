@@ -105,3 +105,16 @@ export const startAwinImport = createServerFn({ method: "POST" })
     const { dispatchAwinImport } = await import('./awin-dispatch.server');
     return dispatchAwinImport();
   });
+/** Attribute loss per source: latest import and last seven days, with the >5% warning (admin only). */
+export const getAttributeLossSummary = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).eq("role", "admin").maybeSingle();
+    if (role.error || !role.data) throw new Error("Acesso restrito ao administrador.");
+    const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    const { data, error } = await context.supabase.from("import_attribute_checks").select("source,import_id,checked,without_attributes,lost,lost_examples,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(5000);
+    if (error) throw new Error("Não foi possível consultar a conferência de atributos.");
+    const { summarizeAttributeChecks } = await import("./attribute-audit");
+    return summarizeAttributeChecks(data ?? []);
+  });

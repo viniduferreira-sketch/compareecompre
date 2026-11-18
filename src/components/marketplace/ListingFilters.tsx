@@ -55,13 +55,15 @@ function ValueFilter({ title, values, chosen, onChange }: { title: string; value
 }
 
 /** Multiple choice: each ticked value adds to the others of the same attribute. */
-function AttributeFilter({ title, values, chosen, onToggle }: { title: string; values: FacetCount[]; chosen: string[]; onToggle: (value: string) => void }) {
-  const items = [...values, ...chosen.filter(c => !values.some(v => v.value === c)).map(value => ({ value, count: 0 }))];
+function AttributeFilter({ title, values, others = [], note, chosen, onToggle }: { title: string; values: FacetCount[]; others?: FacetCount[] | undefined; note?: string | undefined; chosen: string[]; onToggle: (value: string) => void }) {
+  const items = [...values, ...chosen.filter(c => !values.some(v => v.value === c) && !others.some(v => v.value === c)).map(value => ({ value, count: 0 }))];
   const { open, setOpen, visible, more } = useTop(items, item => chosen.includes(item.value));
   if (!items.length) return null;
   return <Section title={title}>
     <ul className="space-y-1">{visible.map(v => <li key={v.value}><Check checked={chosen.includes(v.value)} label={v.value} results={v.count} onChange={() => onToggle(v.value)} /></li>)}</ul>
     {more && <MoreButton open={open} total={items.length} onClick={() => setOpen(!open)} />}
+    {others.length > 0 && <div className="mt-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">Outros</p><ul className="space-y-1">{others.map(v => <li key={v.value}><Check checked={chosen.includes(v.value)} label={v.value} results={v.count} onChange={() => onToggle(v.value)} /></li>)}</ul></div>}
+    {note && <p className="mt-2 text-xs text-muted-foreground">{note}</p>}
   </Section>;
 }
 
@@ -97,7 +99,7 @@ export function ListingFilters({ facets, selection, groupByDepartment = false, o
     <ValueFilter title="Loja" values={facets.stores} chosen={selection.store} onChange={value => onChange({ kind: 'store', value })} />
     <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
     {discounts.length > 0 && <Section title="Desconto informado pela loja"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
-    {facets.attributes.map(attribute => <AttributeFilter key={attribute.key} title={attribute.label} values={attribute.values} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} />)}
+    {facets.attributes.map(attribute => <AttributeFilter key={attribute.key} title={attribute.label} values={attribute.values} others={attribute.others} note={attribute.note} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} />)}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}
   </div>;
 }

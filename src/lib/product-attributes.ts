@@ -6,7 +6,7 @@
  */
 import { departmentTypeValue } from './product-taxonomy';
 
-export const ATTRIBUTES_VERSION = 1;
+export const ATTRIBUTES_VERSION = 3;
 export const OUTDATED_ATTRIBUTES = `NOT attributes_version:${ATTRIBUTES_VERSION}`;
 /** Share of a type's visible products that must carry a value before its filter is shown. */
 export const ATTRIBUTE_MIN_COVERAGE = 0.5;
@@ -14,14 +14,14 @@ export const ATTRIBUTE_MIN_COVERAGE = 0.5;
 type Value = string | string[] | null;
 type Ctx = { t: string; d: string; spec: Record<string, string>; raw: AttributeInput; dept: string; type: string };
 type Order = 'count' | 'numeric' | readonly string[];
-type Def = { label: string; slug: string; multi?: boolean; order: Order; group?: boolean; read: (c: Ctx) => Value };
+type Def = { label: string; slug: string; multi?: boolean; order: Order; group?: boolean; measure?: boolean; read: (c: Ctx) => Value };
 
 export type AttributeInput = {
   title?: unknown; grouped_title?: unknown; description?: unknown; attributes?: unknown; size?: unknown; colour?: unknown;
   audience?: unknown; suitable_for?: unknown; category_path?: unknown; merchant_category?: unknown; category?: unknown; product_type?: unknown;
-  objectID?: unknown; group_key?: unknown;
+  objectID?: unknown; group_key?: unknown; spec_attributes?: unknown;
 };
-export const ATTRIBUTE_INPUT_ATTRIBUTES = ['title', 'grouped_title', 'description', 'attributes', 'size', 'colour', 'audience', 'suitable_for', 'category_path', 'merchant_category', 'category', 'product_type', 'group_key'] as const;
+export const ATTRIBUTE_INPUT_ATTRIBUTES = ['title', 'grouped_title', 'description', 'attributes', 'size', 'colour', 'audience', 'suitable_for', 'category_path', 'merchant_category', 'category', 'product_type', 'group_key', 'spec_attributes'] as const;
 
 // ---------- text helpers ----------
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ordm: 'º', ordf: 'ª', deg: '°' };
@@ -79,7 +79,11 @@ const gb = (texts: string[], min: number, max: number) => { for (const t of text
 const capacityLabel = (value: number | null) => value === null ? null : value >= 1024 ? `${fmt(value / 1024)} TB` : `${value} GB`;
 /** Storage capacity: an explicit SSD/storage mention, else the single large GB/TB value that is not RAM. */
 function storage(c: Ctx, min = 16) {
+  const fromSpec = specGb(spec(c, 'memoria interna', 'armazenamento', 'capacidade de armazenamento', 'armazenamento interno'), 65536);
+  if (fromSpec && fromSpec >= min) return capacityLabel(fromSpec);
   const text = c.t;
+  const slash = /(?<![\w.,])(64|128|256|512)\s?(?:gb)?\s?\/\s?(\d{1,2})\s?(?:gb|ram)?(?![\w.,\/])/i.exec(text);
+  if (slash && Number(slash[2]) >= 2 && Number(slash[2]) <= 24 && min <= Number(slash[1])) return capacityLabel(Number(slash[1]));
   const lab = /\b(?:ssd|hdd?|emmc|ufs|nvme|armazenamento(?: interno)?|memoria interna)\s*(?:de\s+)?(\d{1,4})\s?(gb|tb)\b|(?<![\w.,])(\d{1,4})\s?(gb|tb)\s?(?:de\s+)?(?:ssd|hdd?|emmc|nvme|de armazenamento|armazenamento|interno|de memoria interna)\b/i.exec(text);
   if (lab) return capacityLabel(Number(lab[1] ?? lab[3]) * (((lab[2] ?? lab[4])!).toLowerCase() === 'tb' ? 1024 : 1));
   const plus = /(?<![\w.,])(\d{1,2})\s?(?:gb)?\s?\+\s?(\d{2,4})\s?(gb|tb)\b/i.exec(text);
@@ -88,7 +92,16 @@ function storage(c: Ctx, min = 16) {
   const values = uniq([...cleaned.matchAll(/(?<![\w.,])(\d{1,4})\s?(gb|tb)\b/gi)].map(m => Number(m[1]) * (m[2]!.toLowerCase() === 'tb' ? 1024 : 1)).filter(v => v >= min).map(v => String(v)));
   return values.length === 1 ? capacityLabel(Number(values[0])) : null;
 }
+/** "8 GB" from a technical-sheet value; plain "Memória" counts only when it is clearly RAM-sized. */
+function specGb(value: string | null, max: number) { const m = value ? /(\d{1,4})\s?(gb|tb)\b/i.exec(fold(value)) : null; if (!m) return null; const v = Number(m[1]) * (m[2]!.toLowerCase() === 'tb' ? 1024 : 1); return v > 0 && v <= max ? v : null; }
 function ram(c: Ctx) {
+  const fromSpec = specGb(spec(c, 'memoria ram', 'ram', 'memoria ram instalada', 'capacidade da memoria ram'), 128) ?? specGb(spec(c, 'memoria'), 24);
+  if (fromSpec) return `${fromSpec} GB`;
+  // Marketplace titles: "256gb / 8ram", "8gb ram", "256/8".
+  const short = /(?<![\w.,])(\d{1,2})\s?(?:gb\s?)?ram\b/i.exec(c.t);
+  if (short && Number(short[1]) <= 24) return `${Number(short[1])} GB`;
+  const slash = /(?<![\w.,])(64|128|256|512)\s?(?:gb)?\s?\/\s?(\d{1,2})\s?(?:gb)?(?![\w.,\/])/i.exec(c.t);
+  if (slash && Number(slash[2]) >= 2 && Number(slash[2]) <= 24) return `${Number(slash[2])} GB`;
   const m = /(?<![\w.,])(\d{1,3})\s?gb\s?(?:de\s+)?(?:memoria\s+)?(?:ram|lpddr\d\w*|ddr\d\w*)\b|\bram\s?(?:de\s+)?(\d{1,3})\s?gb\b/i.exec(c.t);
   if (m) return `${m[1] ?? m[2]} GB`;
   const plus = /(?<![\w.,])(\d{1,2})\s?(?:gb)?\s?\+\s?(\d{2,4})\s?(?:gb|tb)\b/i.exec(c.t);
@@ -222,7 +235,11 @@ function gpu(c: Ctx) {
 }
 function vram(c: Ctx) { const m = /(?<![\w.,])(\d{1,2})\s?gb?\s?(?:g?ddr\d\w?|de vram|vram|\b(?=\s?nvidia|\s?amd|\s?geforce|\s?radeon))/i.exec(c.t) ?? /\b(?:oc|twin x2|windforce|eagle|ventus|aero|dual|gaming)\s?(?:[\w-]+\s)?(\d{1,2})g\b/i.exec(c.t); return m ? `${Number(m[1])} GB` : null; }
 function wifi(c: Ctx) {
-  return firstOf([c.t], [[/\bwi-?fi\s?7\b|\bbe\d{3,5}\b/, 'Wi-Fi 7'], [/\bwi-?fi\s?6e\b|\baxe\d{3,5}\b/, 'Wi-Fi 6E'], [/\bwi-?fi\s?6\b|\bax\s?\d{3,5}\b|\b802\.11ax\b/, 'Wi-Fi 6'], [/\bwi-?fi\s?5\b|\bac\s?\d{3,4}\b|\b802\.11ac\b|\bdual band\b/, 'Wi-Fi 5'], [/\bwi-?fi\s?4\b|\bn\s?(?:150|300|450|600)\b|\b802\.11n\b/, 'Wi-Fi 4']]);
+  // Title first, then the technical sheet, then the store description (generation names only).
+  const strict = [[/\bwi-?fi\s?7\b|\bbe\d{4,5}\b/, 'Wi-Fi 7'], [/\bwi-?fi\s?6e\b|\baxe\d{4,5}\b/, 'Wi-Fi 6E'], [/\bwi-?fi\s?6\b|\bax\d{4,5}\b|\b802\.11\s?ax\b/, 'Wi-Fi 6'], [/\bwi-?fi\s?5\b|\b802\.11\s?ac\b/, 'Wi-Fi 5'], [/\bwi-?fi\s?4\b|\b802\.11\s?n\b/, 'Wi-Fi 4']] as const;
+  return firstOf([c.t, fold(spec(c, 'wi-fi', 'wifi', 'padrao wi-fi', 'padroes wi-fi', 'padrao de rede sem fio', 'padroes de rede sem fio', 'protocolo wi-fi', 'rede sem fio') ?? '')], [[/\bwi-?fi\s?7\b|\bbe\d{3,5}\b/, 'Wi-Fi 7'], [/\bwi-?fi\s?6e\b|\baxe\d{3,5}\b/, 'Wi-Fi 6E'], [/\bwi-?fi\s?6\b|\bax\s?\d{3,5}\b|\b802\.11ax\b/, 'Wi-Fi 6'], [/\bwi-?fi\s?5\b|\bac\s?\d{3,4}\b|\b802\.11ac\b|\bdual band\b/, 'Wi-Fi 5'], [/\bwi-?fi\s?4\b|\bn\s?(?:150|300|450|600)\b|\b802\.11n\b/, 'Wi-Fi 4']]) ?? firstOf([c.d], strict)
+    // A wireless device sold as 150/300 Mbps is the single-band 802.11n (N150/N300) class.
+    ?? (/\b(?:wi-?fi|wireless|sem fio|repetidor|access point)\b/.test(c.t) && /(?<![\w.,])(?:150|300)\s?mbps\b/.test(c.t) && !/\b(?:ac|ax)\s?\d{3,4}\b|\bdual band\b/.test(c.t) ? 'Wi-Fi 4' : null);
 }
 const TOOL_POWER = [[/\bbateria\b|\bsem fio\b|\bcordless\b|\b(?:12|18|20|36|40|54|60)\s?v\b(?!.*\b(?:127|220)\s?v)/, 'Bateria'], [/\bpneumatic[oa]\b|\bar comprimido\b/, 'Pneumática'], [/\bgasolina\b|\bcombust(?:ao|ivel)\b|\b\d{2,3}\s?cc\b|\b2 tempos\b|\b4 tempos\b/, 'A combustão'],
   [/\beletric[oa]\b|\b\d{3,4}\s?w\b|\bbivolt\b|\b(?:127|220)\s?v\b/, 'Elétrica com fio']] as const;
@@ -247,6 +264,21 @@ const MOTO_MODELS = [[/\bcg\b|\btitan\b|\bfan\b|\bstart 160\b/, 'Honda CG (Titan
 const APPLIANCE_FOR = [[/\bar[- ]?condicionado\b|\bsplit\b|\bevaporadora\b|\bcondensadora\b/, 'Ar-condicionado'], [/\blava e seca\b|\blavadora\b|\bmaquina de lavar\b|\blava roupas?\b|\btanquinho\b|\bsecadora\b/, 'Lavadora e secadora'], [/\bgeladeira\b|\brefrigerador\b|\bfreezer\b|\bfrigobar\b/, 'Geladeira e freezer'],
   [/\bmicro[- ]?ondas\b/, 'Micro-ondas'], [/\blava[- ]?loucas\b/, 'Lava-louças'], [/\bfogao\b|\bcooktop\b|\bforno\b|\bcoifa\b/, 'Fogão, forno e coifa'], [/\baspirador\b/, 'Aspirador'], [/\bliquidificador\b|\bnutribullet\b|\bprocessador\b|\bbatedeira\b|\bmixer\b/, 'Liquidificador e processador'], [/\bpurificador\b|\bbebedouro\b|\bfiltro de agua\b/, 'Purificador e bebedouro'], [/\bventilador\b/, 'Ventilador'], [/\bcafeteira\b/, 'Cafeteira'], [/\btv\b|\btelevisor\b|\bmonitor\b/, 'TV e monitor']] as const;
 
+function frostFree(c: Ctx) {
+  const sheet = fold(spec(c, 'frost free', 'sistema de degelo', 'degelo', 'tipo de degelo') ?? '');
+  if (/\bfrost[\s-]?free\b/.test(c.t) || /^sim\b|frost[\s-]?free|automatico/.test(sheet)) return 'Sim';
+  if (/\bdegelo\b|\bcycle defrost\b|\bdefrost\b/.test(c.t) || /^nao\b|manual|cycle defrost|seco/.test(sheet)) return 'Não';
+  if (/\bfrost[\s-]?free\b/.test(c.d)) return 'Sim';
+  return /\bdegelo (?:manual|seco)\b|\bcycle defrost\b/.test(c.d) ? 'Não' : null;
+}
+const AC_TYPES = [[/\bclimatizador\b/, 'Climatizador'], [/\bcortina de ar\b/, 'Cortina de ar'], [/\bmulti[- ]?split\b|\bbi[- ]?split\b|\btri[- ]?split\b/, 'Multi split'], [/\bcass?ete\b|\bcasste\b/, 'Cassete'], [/\bpiso[- ]?teto\b|\bteto\b/, 'Piso-teto'], [/\bjanela\b/, 'Janela'], [/\bportatil\b/, 'Portátil'], [/\bsplit\b|\bhi[- ]?wall\b|\bparede\b/, 'Split']] as const;
+/** Air-conditioner kind: title, then the technical sheet, then the store description. */
+function acType(c: Ctx) {
+  return firstOf([c.t, fold(spec(c, 'tipo', 'tipo de ar condicionado', 'tipo de ar-condicionado') ?? '')], AC_TYPES)
+    // Descriptions only decide installation kinds named outright (a portable unit's text also mentions its window kit).
+    ?? firstOf([c.d.slice(0, 400)], [[/\bmulti[- ]?split\b/, 'Multi split'], [/\bcass?ete\b/, 'Cassete'], [/\bpiso[- ]?teto\b/, 'Piso-teto'], [/\bsplit\b|\bhi[- ]?wall\b/, 'Split']]);
+}
+
 // ---------- attribute definitions ----------
 const L = (label: string, slug: string, read: Def['read'], order: Order = 'count', extra: Partial<Def> = {}): Def => ({ label, slug, read, order, ...extra });
 export const ATTRIBUTE_DEFS = {
@@ -259,7 +291,7 @@ export const ATTRIBUTE_DEFS = {
   attr_tela_tv: L('Tamanho da tela', 'polegadas', c => { const v = inches([c.t], 19, 120) ?? (() => { const m = /\b(?:tv|televisor)\s+(\d{2,3})\b(?!\s?(?:hz|w|gb|cm|mm))|\b(?:oled|qned|un|qn|ls)(\d{2})[a-z]|\b(\d{2})(?:nano|qned|ua|uq|ur|ut|nu|uh|um|lq|lm|up|us)\d/i.exec(c.t); const x = m ? Number(m[1] ?? m[2] ?? m[3]) : null; return x && x >= 19 && x <= 120 ? x : null; })(); return v ? `${fmt(Math.round(v))} pol` : null; }, 'numeric'),
   attr_tela_monitor: L('Tamanho da tela', 'polegadas', c => { const v = inches([c.t, labelled(c.d, 'tamanho da tela|tela') ?? ''], 10, 60); return v ? `${fmt(v)} pol` : null; }, 'numeric'),
   attr_tela_notebook: L('Tela', 'tela', c => { const v = inches([c.t], 10, 19) ?? (() => { const m = /(?<![\w.,])(1[0-8](?:[.,]\d)?)\s?(?=(?:fhd\+?|full hd|wuxga|wqxga|qhd\+?|uhd|oled|ips|hd\+?|2\.?5k|3k|2k|retina)\b)/i.exec(c.t); return m ? n(m[1]!) : null; })(); return v ? `${fmt(v)} pol` : null; }, 'numeric'),
-  attr_tela_celular: L('Tamanho da tela', 'tela', c => band(inches([c.t, labelled(c.d, 'tamanho da tela|tela') ?? ''], 3, 9), SCREEN_BANDS_PHONE, '6,7 pol ou mais'), ['Até 6 pol', '6,1 a 6,4 pol', '6,5 a 6,6 pol', '6,7 pol ou mais']),
+  attr_tela_celular: L('Tamanho da tela', 'tela', c => band(inches([fold(spec(c, 'tamanho da tela') ?? ''), c.t, labelled(c.d, 'tamanho da tela|tela') ?? ''], 3, 9), SCREEN_BANDS_PHONE, '6,7 pol ou mais'), ['Até 6 pol', '6,1 a 6,4 pol', '6,5 a 6,6 pol', '6,7 pol ou mais']),
   attr_tela_tablet: L('Tamanho da tela', 'tela', c => { const v = inches([c.t], 7, 15); return v ? `${fmt(v)} pol` : null; }, 'numeric'),
   attr_caixa_relogio: L('Tamanho da caixa', 'caixa', c => { const m = /(?<![\w.,])(\d{2})\s?mm\b/.exec(c.t); const v = m ? Number(m[1]) : null; return v && v >= 30 && v <= 55 ? `${v} mm` : null; }, 'numeric'),
   attr_conexao_relogio: L('Conexão', 'conexao', c => firstOf([c.t], [[/\bcellular\b|\blte\b|\b4g\b|\besim\b/, 'GPS + rede celular'], [/\bgps\b/, 'GPS'], [/\bbluetooth\b|\bchamadas\b|\bsmartwatch\b/, 'Bluetooth']])),
@@ -299,12 +331,12 @@ export const ATTRIBUTE_DEFS = {
   attr_capacidade_l_panela: L('Capacidade', 'capacidade', c => band(liters([c.t], 0.2, 30), [[1, 'Até 1 L'], [2.5, '1,1 a 2,5 L'], [5, '2,6 a 5 L']], 'Acima de 5 L'), ['Até 1 L', '1,1 a 2,5 L', '2,6 a 5 L', 'Acima de 5 L']),
   attr_bocas: L('Bocas', 'bocas', c => { const m = /\b(\d)\s?bocas\b/.exec(c.t); return m ? `${m[1]} bocas` : null; }, 'numeric'),
   attr_btus: L('Capacidade (BTUs)', 'btus', c => { const v = firstNumber([c.t, labelled(c.d, 'capacidade(?: de refrigeracao)?') ?? ''], String.raw`btus?(?:/h)?`, 5000, 80000); return v ? `${fmt(v)} BTUs` : null; }, 'numeric'),
-  attr_tipo_ar: L('Tipo', 'tipo', c => firstOf([c.t], [[/\bclimatizador\b/, 'Climatizador'], [/\bcortina de ar\b/, 'Cortina de ar'], [/\bmulti[- ]?split\b|\bbi[- ]?split\b|\btri[- ]?split\b/, 'Multi split'], [/\bcassete\b/, 'Cassete'], [/\bpiso[- ]?teto\b/, 'Piso-teto'], [/\bjanela\b/, 'Janela'], [/\bportatil\b/, 'Portátil'], [/\bsplit\b|\bhi[- ]?wall\b|\bparede\b/, 'Split']])),
+  attr_tipo_ar: L('Tipo', 'tipo', acType),
   attr_inverter: L('Inverter', 'inverter', c => /\binverter\b/.test(c.t) ? 'Sim' : /\bmecanico\b|\bconvencional\b|\bon[- /]?off\b|\brotativo\b/.test(c.t) ? 'Não' : null, ['Sim', 'Não']),
   attr_ciclo: L('Ciclo', 'ciclo', c => /\bquente\s?(?:e|\/|&)\s?frio\b|\bfrio\s?(?:e|\/)\s?quente\b|\bq\/f\b|\breverso\b/.test(c.t) ? 'Quente e frio' : /\bfrio\b|\bso frio\b/.test(c.t) ? 'Só frio' : null),
   attr_capacidade_l_geladeira: L('Capacidade', 'capacidade', c => band(liters([c.t, labelled(c.d, 'capacidade(?: total| de armazenamento)?|volume(?: interno| total)?') ?? ''], 20, 1500), [[150, 'Até 150 L'], [300, '151 a 300 L'], [400, '301 a 400 L'], [500, '401 a 500 L']], 'Acima de 500 L'), ['Até 150 L', '151 a 300 L', '301 a 400 L', '401 a 500 L', 'Acima de 500 L']),
   attr_portas_geladeira: L('Tipo', 'tipo', c => firstOf([c.t], [[/\bside by side\b/, 'Side by Side'], [/\bfrench door\b/, 'French Door'], [/\bmulti\s?door\b/, 'Multidoor'], [/\binverse\b|\bbottom freezer\b/, 'Inverse'], [/\bduplex\b|\b2 portas\b/, 'Duplex'], [/\bfreezer horizontal\b|\bhorizontal\b/, 'Freezer horizontal'], [/\bfreezer vertical\b/, 'Freezer vertical'], [/\bfrigobar\b/, 'Frigobar'], [/\bcervejeira\b|\badega\b/, 'Cervejeira e adega'], [/\bbebedouro\b|\bpurificador\b/, 'Bebedouro'], [/\b1 porta\b|\buma porta\b/, '1 porta']])),
-  attr_frost_free: L('Frost Free', 'frost-free', c => /\bfrost\s?free\b/.test(c.t) ? 'Sim' : /\bdegelo\b|\bcycle defrost\b|\bdefrost\b/.test(c.t) || /\bdegelo (?:manual|seco)\b/.test(c.d) ? 'Não' : null, ['Sim', 'Não']),
+  attr_frost_free: L('Frost Free', 'frost-free', frostFree, ['Sim', 'Não']),
   attr_kg: L('Capacidade', 'capacidade', c => { const v = firstNumber([c.t, labelled(c.d, 'capacidade(?: de lavagem)?') ?? ''], 'kg', 2, 30); return v ? `${fmt(v)} kg` : null; }, 'numeric'),
   attr_tipo_lavadora: L('Tipo', 'tipo', c => firstOf([c.t], [[/\blava e seca\b|\blava & seca\b|\bwashtower\b/, 'Lava e seca'], [/\btanquinho\b|\bsemiautomatica\b/, 'Tanquinho'], [/\bsecadora\b/, 'Secadora'], [/\blavadora\b|\bmaquina de lavar\b/, 'Lavadora']])),
   attr_tamanho_cama: L('Tamanho', 'tamanho', c => firstOf([c.t], BED_SIZES), ['Berço e infantil', 'Solteiro', 'Viúva', 'Casal', 'Queen', 'King', 'Super King']),
@@ -315,7 +347,7 @@ export const ATTRIBUTE_DEFS = {
   attr_tipo_aspirador: L('Tipo', 'tipo', c => firstOf([c.t], [[/\brobo\b/, 'Robô'], [/\bextratora\b|\bvaporizador\b|\bsteam\b|\bvapor\b/, 'Extratora e vapor'], [/\bvertical\b|\b2 em 1\b/, 'Vertical'], [/\bportatil\b|\bde mao\b|\bautomotivo\b/, 'Portátil'], [/\bpo e agua\b|\bagua e po\b|\bwet\b/, 'Pó e água'], [/\baspirador\b/, 'Aspirador'], [/\bmop\b|\brodo\b|\bvassoura\b|\bescova\b|\bbalde\b/, 'Limpeza manual']])),
   attr_va: L('Potência', 'potencia', c => { const v = firstNumber([c.t], 'va', 300, 20000); return band(v, [[600, 'Até 600 VA'], [1000, '601 a 1.000 VA'], [1500, '1.001 a 1.500 VA']], 'Acima de 1.500 VA'); }, ['Até 600 VA', '601 a 1.000 VA', '1.001 a 1.500 VA', 'Acima de 1.500 VA']),
   attr_aparelho: L('Para', 'aparelho', c => firstOf([c.t], APPLIANCE_FOR)),
-  attr_5g: L('5G', '5g', c => /\b5g\b/.test(c.t) ? 'Sim' : /\b4g\b|\blte\b/.test(c.t) ? 'Não' : null, ['Sim', 'Não']),
+  attr_5g: L('5G', '5g', c => { const net = fold(spec(c, 'rede movel', 'rede', 'conectividade') ?? ''); return /\b5g\b/.test(c.t) || /\b5g\b/.test(net) ? 'Sim' : /\b4g\b|\blte\b/.test(net) || /\b4g\b|\blte\b/.test(c.t) ? 'Não' : null; }, ['Sim', 'Não']),
   attr_plataforma: L('Plataforma', 'plataforma', platforms, 'count', { multi: true }),
   attr_volume_perfume: L('Volume', 'volume', c => { const v = firstNumber([c.t, str(c.raw.size)].map(fold), 'ml', 1, 1000); return band(v, [[30, 'Até 30 ml'], [60, '31 a 60 ml'], [100, '61 a 100 ml']], 'Acima de 100 ml'); }, ['Até 30 ml', '31 a 60 ml', '61 a 100 ml', 'Acima de 100 ml']),
   attr_concentracao: L('Concentração', 'concentracao', concentration),
@@ -341,6 +373,38 @@ const DEFS: Record<AttributeKey, Def> = ATTRIBUTE_DEFS;
 export const ATTRIBUTE_KEYS = Object.keys(ATTRIBUTE_DEFS) as AttributeKey[];
 export const attributeDef = (key: AttributeKey) => DEFS[key];
 export const attributeBySlug = (keys: AttributeKey[], slug: string) => keys.find(key => DEFS[key].slug === slug) ?? null;
+
+/** Measures of one item (screen, BTUs, capacity, weight, power): a kit of several items has no single value. */
+export const MEASURE_KEYS: ReadonlySet<AttributeKey> = new Set<AttributeKey>([
+  'attr_tela_tv', 'attr_tela_monitor', 'attr_tela_notebook', 'attr_tela_celular', 'attr_tela_tablet', 'attr_caixa_relogio', 'attr_hz', 'attr_ram', 'attr_armazenamento',
+  'attr_capacidade_gb', 'attr_capacidade_ram', 'attr_vram', 'attr_potencia_fonte', 'attr_potencia_som', 'attr_canais', 'attr_capacidade_l_fryer', 'attr_capacidade_l_forno',
+  'attr_capacidade_l_panela', 'attr_bocas', 'attr_btus', 'attr_capacidade_l_geladeira', 'attr_kg', 'attr_lugares', 'attr_ml_copo', 'attr_va', 'attr_volume_perfume', 'attr_fps', 'attr_peso_suplemento',
+  'attr_pecas', 'attr_potencia_ferramenta', 'attr_peso_volume',
+]);
+const KIT_NOUNS = String.raw`(?:unidades?|un|pecas? iguais|pares|tvs?|smart tvs?|televisor(?:es)?|ar(?:es)?[- ]condicionados?|aparelhos?|geladeiras?|refrigeradores?|celulares?|smartphones?|iphones?|notebooks?|monitores?|garrafas?|copos?|canecas?|latas?|pacotes?|frascos?|potes?|caixas?|perfumes?|sabonetes?|shampoos?|cremes?|desodorantes?|ssds?|pen ?drives?|cartoes?|hds?|ventiladores?|panelas?|lampadas?|unid)`;
+const KIT_PATTERNS = [
+  /\b(?:kit|combo|pack)\b|\b(?:jogo|conjunto) (?:de|com) ([2-9]|[1-9]\d)\b|\bleve ([2-9])\b/,
+  new RegExp(String.raw`(?<![\w.,'’])([2-9]|[1-9]\d)\s?(?:x\s)?${KIT_NOUNS}\b(?! ou\b)`),
+  // "2x Smart TV ..." at the start of the title; "Ventus 2X OC" or "4x Baterias" inside a name are not kits.
+  /^([2-9]|[1-9]\d)\s?x\s+[a-z]/,
+];
+/** Single products whose name says kit/jogo/pares (tool sets, memory games, "com Kit SNMP" accessories). */
+const NOT_KIT = /\b(?:kit|jogo|conjunto) (?:de )?(?:chaves|ferramentas|brocas|bits|soquetes|pecas|montar|construcao|blocos)\b|\bjogo (?:americano|de tabuleiro|da memoria|de cartas)\b|\bjogos? (?:ps\d|xbox|nintendo|switch|pc)\b|\bcom kit\b/;
+const PLUS_PRODUCT = /^(?:\d+\s?x?\s)?(?:(?:samsung |lg |philco |tcl )?(?:smart )?tv|televisor|geladeira|refrigerador|freezer|micro-?ondas|ar[- ]condicionado|lavadora|lava e seca|celular|smartphone|notebook|monitor|soundbar|caixas? (?:de )?som|air ?fryer|fritadeira|cooktop|fogao|forno|perfume|protetor solar)\b/;
+/**
+ * A title that sells two or more items (Kit 2 TVs, Combo geladeira + micro-ondas, 6 copos, 2x ...). Memory kits that state their
+ * total (16GB 2x8GB) are one product with one capacity, so they do not count.
+ */
+export function isKit(title: unknown) {
+  const t = fold(decodeEntities(str(title)));
+  if (!t) return false;
+  const ramKit = /\(?\b\d\s?x\s?\d{1,2}\s?gb\b\)?/.test(t);
+  const plus = /\s\+\s(.+)$/.exec(t);
+  // "TV 55 + TV 32", "Geladeira + Micro-ondas": the part after "+" names another product ("Fryer + de 3.8L" or "60W + 60W" do not).
+  if (plus && PLUS_PRODUCT.test(plus[1]!)) return true;
+  if (ramKit || NOT_KIT.test(t)) return false;
+  return KIT_PATTERNS.some(pattern => pattern.test(t));
+}
 
 // ---------- which attributes each type uses ----------
 const FASHION: AttributeKey[] = ['attr_genero', 'attr_tamanho', 'attr_cor'];
@@ -397,12 +461,15 @@ export function attributeFields(input: AttributeInput, department: string, type:
   const keys = typeAttributeKeys(department, type);
   const fields: Record<string, unknown> = { attributes_version: ATTRIBUTES_VERSION, attr_present: [] as string[] };
   if (!keys.length) return fields;
-  const ctx: Ctx = { t: fold(decodeEntities(str(input.grouped_title) || str(input.title))), d: cleanDescription(input.description), spec: specOf(input.attributes), raw: input, dept: department, type };
+  const ctx: Ctx = { t: fold(decodeEntities(str(input.grouped_title) || str(input.title))), d: cleanDescription(input.description), spec: { ...specOf(input.spec_attributes), ...specOf(input.attributes) }, raw: input, dept: department, type };
   if (str(input.grouped_title) && str(input.title) && str(input.grouped_title) !== str(input.title)) ctx.t = fold(decodeEntities(str(input.title)));
   const present: string[] = [];
+  // Kits (two or more items) keep their non-measure filters but carry no single screen, BTU or capacity value.
+  const kit = isKit(input.grouped_title || input.title);
+  fields['attr_kit'] = kit;
   for (const key of keys) {
     let value: Value = null;
-    try { value = DEFS[key].read(ctx); } catch { value = null; }
+    try { value = kit && MEASURE_KEYS.has(key) ? null : DEFS[key].read(ctx); } catch { value = null; }
     if (Array.isArray(value) && !value.length) value = null;
     fields[key] = value;
     if (value !== null) present.push(key);

@@ -199,6 +199,9 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "awin", record, last_synced_at: record.last_synced_at })), { onConflict: "object_id" });
     if (saved.error) throw new Error("Falha ao persistir produtos Awin.");
     const { indexName } = getAlgoliaIndexingConfig();
+    // Compared with the index before it is overwritten.
+    const { recordAttributeLoss } = await import('./attribute-audit.server');
+    await recordAttributeLoss('awin', enriched, { importId: job.id, batch: input.batch });
     await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
   }
   const counts = batchCounts(input.rows.length, products.length, duplicates);

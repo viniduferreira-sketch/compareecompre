@@ -28,7 +28,7 @@ export function comparisonKey(record: Evidence): string | null {
 }
 
 /** Explicit partner attributes only; unsupported or incomplete devices stay ungrouped. */
-export function comparisonVariant(attributes: Array<{ id?: string; name?: string; value?: string; value_name?: string }> = []) {
+export function comparisonVariant(attributes: Array<{ id?: string | undefined; name?: string | undefined; value?: string | null | undefined; value_name?: string | null | undefined }> = []) {
   const aliases: Record<string, string[]> = {
     type: ['DEVICE_TYPE', 'PRODUCT_TYPE'], storage: ['INTERNAL_MEMORY'], ram: ['RAM'],
     colour: ['COLOR', 'COLOUR', 'COR'], network: ['MOBILE_NETWORK'], capacity: ['CAPACITY', 'CAPACIDADE'],

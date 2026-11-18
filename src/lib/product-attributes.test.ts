@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attributeFields, groupUnion, normalizeSize, parseAttributeParam, sortAttributeValues, typeAttributeKeys } from './product-attributes';
+import { attributeFields, isKit, groupUnion, normalizeSize, parseAttributeParam, sortAttributeValues, typeAttributeKeys } from './product-attributes';
 import { attributeFacets } from './listing-search.queries';
 import { activeFilterCount, applyListingChange, clearListingFilters, hasListingFilters, typeHead } from './listing-search';
 import { categorySearch, type CategorySearch } from './category-pages';
@@ -69,5 +69,33 @@ describe('group attributes', () => {
     expect(ma?.['attr_tamanho']).toEqual(['38', '40']);
     expect(ma?.['attr_genero']).toEqual(['Masculino', 'Unissex']);
     expect(attributeFields({ objectID: 'c', group_key: 'single:c', title: 'Tênis' }, 'Moda', 'Tênis')['attr_group_pending']).toBeUndefined();
+  });
+});
+
+describe('round 3', () => {
+  it('reads RAM, Wi-Fi, Frost Free and air-conditioner kind from technical sheets and descriptions', () => {
+    expect(attributeFields({ title: 'iPhone 17e 512GB Preto', spec_attributes: [{ name: 'Memória RAM', value: '8 GB' }] }, 'Celulares', 'Celulares')['attr_ram']).toBe('8 GB');
+    expect(attributeFields({ title: 'Roteador TP-Link Archer', description: 'Suporta Wi-Fi 6 com velocidade AX1500' }, 'Eletrônicos', 'Roteadores e redes')['attr_wifi']).toBe('Wi-Fi 6');
+    expect(attributeFields({ title: 'Cervejeira Refribras 400 Litros', description: 'o sistema frost-free assegura operacao livre de gelo' }, 'Casa', 'Geladeiras e freezers')['attr_frost_free']).toBe('Sim');
+    expect(attributeFields({ title: 'Ar-Condicionado LG Dual Inverter 24.000 BTU Frio 220V', description: 'O Ar-Condicionado Split LG Dual Inverter' }, 'Casa', 'Ar-condicionado')['attr_tipo_ar']).toBe('Split');
+  });
+  it('kits of two or more items carry no single measure, other filters stay', () => {
+    expect(isKit('Kit 2 TVs LG 50"')).toBe(true);
+    expect(isKit('2 Ar-condicionados Split 9000 BTUs')).toBe(true);
+    expect(isKit('Samsung Smart Tv 55 4k U8000h + Samsung Smart Tv 32 Hd.')).toBe(true);
+    expect(isKit('Memória Kingston Fury 16GB (2x8GB) DDR4')).toBe(false);
+    expect(isKit('Placa de Vídeo MSI RTX 5060 Ti 8G SHADOW 2X OC PLUS')).toBe(false);
+    expect(isKit('Air fryer Cadence Super Light Fryer + de 3.8L preto')).toBe(false);
+    const tv = attributeFields({ title: 'Samsung Smart Tv 55 4k U8000h + Samsung Smart Tv 32 Hd.' }, 'Eletrônicos', 'Televisores');
+    expect(tv['attr_kit']).toBe(true);
+    expect(tv['attr_tela_tv']).toBeNull();
+    expect(tv['attr_resolucao_tv']).toBe('4K');
+  });
+  it('shoe sizes ascend numerically with letter sizes under Outros; gender overlap adds the note', () => {
+    const coverage = { nbHits: 10, facets: { attr_present: { attr_tamanho: 10, attr_genero: 10 }, attr_tamanho: { '40': 5, '38': 4, 'G': 1, '41,5': 2 }, attr_genero: { Masculino: 8, Feminino: 6 } } };
+    const facets = attributeFacets(['attr_tamanho', 'attr_genero'], coverage, key => (coverage.facets as Record<string, Record<string, number>>)[key], { numericSizes: true });
+    expect(facets[0]?.values.map(v => v.value)).toEqual(['38', '40', '41,5']);
+    expect(facets[0]?.others?.map(v => v.value)).toEqual(['G']);
+    expect(facets[1]?.note).toBe('Um produto com variantes para mais de um público aparece em cada um');
   });
 });

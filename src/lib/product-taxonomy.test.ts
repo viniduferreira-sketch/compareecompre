@@ -61,4 +61,19 @@ describe('departments and types', () => {
     expect(c('Gris PlayStation 5 (Físico)')).toEqual({ department: 'Games', type: 'Jogos' });
     expect(c('Console PlayStation 5 Slim Digital')).toEqual({ department: 'Games', type: 'Consoles' });
   });
+  it('pet water fountains are Pets and air curtains are Ventiladores, not Geladeiras or Ar-condicionado', () => {
+    expect(c('Bebedouro Automático Pet Sensor Presença Kala')).toEqual({ department: 'Casa', type: 'Pets' });
+    expect(c('Bebedouro de Bancada Frisbel RA010 10 Litros 220V').type).toBe('Geladeiras e freezers');
+    expect(c('Cortina de Ar Vix One 120cm Preta – 220 Volts')).toEqual({ department: 'Casa', type: 'Ventiladores' });
+  });
+  it('audit 2: names that say what the product is win over brand, subject or the device it fits', () => {
+    expect(c('LEGO® Marvel - Chaveiro do Hulk', { store: 'LEGO BR' })).toEqual({ department: 'Moda', type: 'Acessórios de moda' });
+    expect(c('Kit reposição para Robô Aspirador KABUM! smart 500/700 - 4 Filtros HEPA').type).toBe('Peças de reposição');
+    expect(c('Canopla Para Ventilador de Teto Branco').type).toBe('Peças de reposição');
+    expect(c('Lavadora de Peças LPL-120 220V Lynus').type).toBe('Ferramentas');
+    expect(c('Hot Wheels Brick Shop Speed 94 Audi Avant RS2 - Mattel').type).toBe('Blocos de montar');
+    expect(c('Futebol universitário 25 - Playstation 5')).toEqual({ department: 'Games', type: 'Jogos' });
+    expect(c('Pedais Logitech G PRO WHEEL para PS5, PS4, Xbox Series X|S').type).toBe('Controles e volantes');
+    expect(c('Controlador DJ Pioneer DJ DDJ-FLX2, 2 Canais').type).not.toBe('Controles e volantes');
+  });
 });

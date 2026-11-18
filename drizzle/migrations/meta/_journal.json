@@ -288,6 +288,13 @@
       "when": 1794889964528,
       "tag": "0040_price_alert_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794974921529,
+      "tag": "0041_import_attribute_checks",
+      "breakpoints": true
     }
   ]
 }

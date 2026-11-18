@@ -27,3 +27,11 @@
 - [x] SEO: combinações com noindex e canonical para a página do tipo
 - [x] Carga inicial no catálogo inteiro
 - [x] Relatório: tabela por departamento com cobertura, descartados, 15 atributos × 5 exemplos, teste desktop e 360/375/390
+
+## Filtros rodada 3
+- [x] Cobertura: RAM (Celulares), Wi-Fi (Roteadores), Frost Free (Geladeiras), Tipo (Ar-condicionado) também da ficha técnica e nomes alternativos
+- [x] Kits (2+ itens) fora dos filtros numéricos em todos os tipos; contagem por departamento
+- [x] Auditoria 2: bebedouro pet fora de Geladeiras, decidir cortinas de ar, amostra 30 por tipo com filtro
+- [x] Tênis: tamanhos numéricos, texto no fim em "Outros"; nota em Gênero sobre variantes
+- [x] Proteção: contagem de produtos sem atributos por importação, resumo no admin, aviso >5%, teste por fonte
+- [ ] Teste ao vivo: Celulares, Roteadores, Geladeiras, Televisores, Tênis

@@ -25,7 +25,7 @@ export type ListingFacets = {
   prices: Array<{ label: string; min: number | undefined; max: number | undefined; count: number }>;
   discounts: Array<{ value: number; count: number }>;
   /** Attribute filters of the one chosen type (only those with enough coverage). */
-  attributes: Array<{ key: AttributeKey; label: string; values: FacetCount[] }>;
+  attributes: Array<{ key: AttributeKey; label: string; values: FacetCount[]; others?: FacetCount[]; note?: string }>;
 };
 export type ListingSelection = {
   types: TypeRef[]; brand?: string | undefined; store?: string | undefined; freeShipping?: boolean | undefined;

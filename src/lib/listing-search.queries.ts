@@ -122,7 +122,7 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
       attributes: attributeFacets(attributeKeys, coverage, key => {
         const index = attributeDisjunctive.indexOf(key);
         return ((index >= 0 ? results[attributeOffset + index] : main)?.facets as Facets)?.[key];
-      }),
+      }, { numericSizes: single?.type === 'Tênis' }),
     };
     return { main, facets };
   };
@@ -139,7 +139,8 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
  * Attribute filters shown for the type: a value must exist on at least ATTRIBUTE_MIN_COVERAGE of the type's
  * visible products and offer two or more options; options come in natural order with live counts.
  */
-export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: number | undefined; facets?: unknown } | null | undefined, valuesFor: (key: AttributeKey) => Record<string, number> | undefined) {
+export const GENDER_VARIANTS_NOTE = 'Um produto com variantes para mais de um público aparece em cada um';
+export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: number | undefined; facets?: unknown } | null | undefined, valuesFor: (key: AttributeKey) => Record<string, number> | undefined, settings: { numericSizes?: boolean } = {}): ListingFacets['attributes'] {
   const total = coverage?.nbHits ?? 0;
   const base = (coverage?.facets ?? {}) as Record<string, Record<string, number>>;
   if (!total) return [];
@@ -148,6 +149,17 @@ export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: numbe
     const options = Object.keys(base[key] ?? {}).filter(value => value && value !== 'null');
     if (present / total < ATTRIBUTE_MIN_COVERAGE || options.length < 2) return [];
     const values = sortAttributeValues(key, facetCounts(valuesFor(key)));
+    // Shoe sizes: numbers ascending, letter sizes (G, GG...) after them under "Outros".
+    if (key === 'attr_tamanho' && settings.numericSizes) {
+      const numeric = values.filter(v => /^\d/.test(v.value)).sort((a, b) => parseFloat(a.value.replace(',', '.')) - parseFloat(b.value.replace(',', '.')));
+      const others = values.filter(v => !/^\d/.test(v.value));
+      if (numeric.length) return [{ key, label: attributeDef(key).label, values: numeric, ...(others.length ? { others } : {}) }];
+    }
+    // A product whose variants serve several audiences counts in each one: the counts add up to more than the products.
+    if (key === 'attr_genero') {
+      const sum = Object.values(base[key] ?? {}).reduce((total, count) => total + count, 0);
+      if (sum > total) return [{ key, label: attributeDef(key).label, values, note: GENDER_VARIANTS_NOTE }];
+    }
     return [{ key, label: attributeDef(key).label, values }];
   });
 }

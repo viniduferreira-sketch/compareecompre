@@ -368,6 +368,42 @@ export type Database = {
         }
         Relationships: []
       }
+      import_attribute_checks: {
+        Row: {
+          batch: number
+          checked: number
+          created_at: string
+          id: string
+          import_id: string | null
+          lost: number
+          lost_examples: Json
+          source: string
+          without_attributes: number
+        }
+        Insert: {
+          batch?: number
+          checked?: number
+          created_at?: string
+          id?: string
+          import_id?: string | null
+          lost?: number
+          lost_examples?: Json
+          source: string
+          without_attributes?: number
+        }
+        Update: {
+          batch?: number
+          checked?: number
+          created_at?: string
+          id?: string
+          import_id?: string | null
+          lost?: number
+          lost_examples?: Json
+          source?: string
+          without_attributes?: number
+        }
+        Relationships: []
+      }
       offer_sync_category_leases: {
         Row: {
           category: string

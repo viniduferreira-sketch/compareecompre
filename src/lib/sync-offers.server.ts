@@ -1,7 +1,7 @@
 import { refineSiteCategory } from "./partner-category";
 import type { SiteCategory } from "./storefront-mix";
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "@/lib/algolia-indexing.server";
-import { mercadoLivreIdentifiers } from "./product-identifiers";
+import { mercadoLivreIdentifiers, mercadoLivreSpecs } from "./product-identifiers";
 import { fetchQA_MercadoLivre, type PartnerQA } from "@/lib/partner-qa.server";
 import { ADULT_CONTENT_REASON, getAdultContentMatch } from "./content-policy";
 import { addDiscard, type DiscardReasons } from "./import-discards";
@@ -51,7 +51,7 @@ type CatalogProduct = {
   name: string;
   domain_id?: string;
   pictures?: Array<{ url?: string }>;
-  attributes?: Array<{ id?: string; value_name?: string }>;
+  attributes?: Array<{ id?: string; name?: string; value_name?: string }>;
 };
 
 type CatalogItem = {
@@ -82,6 +82,7 @@ type AlgoliaOffer = {
   gtin: string | null;
   model: string | null;
   comparison_variant: Record<string, string>;
+  spec_attributes: Array<{ name: string; value: string; source: "mercadolivre" }>;
   sellerCount: number;
   qa: PartnerQA[];
   source: "mercadolivre";
@@ -207,6 +208,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
         brand,
         ...identifiers,
         comparison_variant: comparisonVariant(product.attributes),
+        spec_attributes: mercadoLivreSpecs(product.attributes),
         sellerCount: items.length,
          qa,
         source: "mercadolivre",
@@ -288,6 +290,9 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   });
   // Upsert only: existing records are never deleted or replaced during synchronization.
   const enriched = withListingFields(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(records)), controls.data ?? []));
+  // Compared with the index before it is overwritten.
+  const { recordAttributeLoss } = await import('./attribute-audit.server');
+  await recordAttributeLoss('mercadolivre', enriched);
   await client.saveObjects({ indexName, objects: enriched, batchSize: 500, waitForTasks: true });
   const { recordMercadoLivrePrices } = await import('./price-history.server');
   await recordMercadoLivrePrices(enriched);
