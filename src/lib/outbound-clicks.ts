@@ -7,8 +7,8 @@ export const outboundClickSchema = z.object({
   source: z.enum(["mercadolivre", "lomadee", "awin"]),
   store_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u),
   category: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u).nullable(),
-  page_type: z.enum(["produto", "home", "cupom", "busca", "blog"]),
-  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers"]),
+  page_type: z.enum(["produto", "home", "cupom", "busca", "blog", "loja"]),
+  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers", "loja_cupom"]),
   article_slug: z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable().optional(),
   referrer_host: z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/).nullable(),
   utm_source: campaignToken, utm_medium: campaignToken, utm_campaign: campaignToken,
@@ -34,7 +34,7 @@ export function recordOutboundClick(item: { id: string; source?: string | undefi
   try { trackOutbound(item, placement, editorial); } catch { /* Analytics must never block the anonymous record or navigation. */ }
   try {
     const path = window.location.pathname;
-    const page_type = path.startsWith("/produto/") ? "produto" : path === "/cupons" ? "cupom" : path.startsWith("/blog/") || path.startsWith("/blog-preview/") ? "blog" : new URLSearchParams(window.location.search).has("q") ? "busca" : "home";
+    const page_type = placement === "loja_cupom" ? "loja" : path.startsWith("/produto/") ? "produto" : path === "/cupons" ? "cupom" : path.startsWith("/blog/") || path.startsWith("/blog-preview/") ? "blog" : new URLSearchParams(window.location.search).has("q") ? "busca" : "home";
     const parsed = outboundClickSchema.safeParse({ offer_id: item.id, source: item.source, store_name: item.store, category: item.category || null, placement, page_type, article_slug: editorial?.articleSlug ?? null, seller_name: item.seller ? item.seller.replace(/[^\p{L}\p{N} &.'()_+-]/gu, '').trim().slice(0, 100) || null : null,
       ...clickContext(window.location.href, document.referrer, window.matchMedia("(max-width: 767px)").matches),
     });

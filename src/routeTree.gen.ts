@@ -45,6 +45,7 @@ import { Route as AuthenticatedAdminSincronizacaoRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminVitrinesRouteImport } from './routes/_authenticated/admin.vitrines'
 import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authenticated/blog-preview.$id'
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
+import { Route as ApiPublicStorePromoClickRouteImport } from './routes/api/public/store-promo-click'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
 import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
@@ -250,6 +251,12 @@ const ApiPublicOutboundClickRoute = ApiPublicOutboundClickRouteImport.update({
   path: '/api/public/outbound-click',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStorePromoClickRoute =
+  ApiPublicStorePromoClickRouteImport.update({
+    id: '/api/public/store-promo-click',
+    path: '/api/public/store-promo-click',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogCategoriaSlugRoute = BlogCategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -381,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -432,6 +440,7 @@ export interface FileRoutesByTo {
   '/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -488,6 +497,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/_authenticated/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
@@ -544,6 +554,7 @@ export interface FileRouteTypes {
     | '/admin/vitrines'
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -595,6 +606,7 @@ export interface FileRouteTypes {
     | '/admin/vitrines'
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -650,6 +662,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vitrines'
     | '/_authenticated/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug_/$tipo'
@@ -693,6 +706,7 @@ export interface RootRouteChildren {
   LojaSlugRoute: typeof LojaSlugRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
+  ApiPublicStorePromoClickRoute: typeof ApiPublicStorePromoClickRoute
   CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
@@ -958,6 +972,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOutboundClickRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/store-promo-click': {
+      id: '/api/public/store-promo-click'
+      path: '/api/public/store-promo-click'
+      fullPath: '/api/public/store-promo-click'
+      preLoaderRoute: typeof ApiPublicStorePromoClickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/categoria/$slug': {
       id: '/blog/categoria/$slug'
       path: '/categoria/$slug'
@@ -1186,6 +1207,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugRoute: LojaSlugRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
+  ApiPublicStorePromoClickRoute: ApiPublicStorePromoClickRoute,
   CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,

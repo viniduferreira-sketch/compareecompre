@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Copy, ExternalLink, Ticket, Search } from "lucide-react";
@@ -12,7 +12,9 @@ import { recordOutboundClick } from "@/lib/outbound-clicks";
 const couponsQuery = queryOptions({ queryKey: ["active-coupons"], queryFn: () => getActiveCoupons(), staleTime: 60_000 });
 export const Route = createFileRoute("/cupons")({
   staticData: { sitemap: true },
-  head: () => ({ meta: [
+  validateSearch: (s: Record<string, unknown>): { loja?: string | undefined } => ({ loja: typeof s["loja"] === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s["loja"]) ? s["loja"] : undefined }),
+  head: ({ match }) => ({ links: [{ rel: "canonical", href: "https://compareecompre.com/cupons" }], meta: [
+    ...(match.search.loja ? [{ name: "robots", content: "noindex, follow" }] : []),
     { title: "Cupons de Desconto | Compare e Compre" },
     { name: "description", content: "Cupons ativos das lojas parceiras do Compare e Compre, com códigos de desconto, validade e links de afiliado." },
     { property: "og:title", content: "Cupons de Desconto | Compare e Compre" },
@@ -56,15 +58,18 @@ function CouponCard({ coupon }: { coupon: CouponRow }) {
 function CouponsPage() {
   const { data: coupons } = useSuspenseQuery(couponsQuery);
   const navigate = Route.useNavigate();
+  const { loja } = Route.useSearch();
   const [term, setTerm] = useState("");
-  const filtered = coupons.filter((c) => `${c.store} ${c.title} ${c.code}`.toLocaleLowerCase("pt-BR").includes(term.toLocaleLowerCase("pt-BR")));
+  const storeCoupons = loja ? coupons.filter((c) => c.store_slug === loja) : coupons;
+  const storeName = loja ? storeCoupons[0]?.store ?? null : null;
+  const filtered = storeCoupons.filter((c) => `${c.store} ${c.title} ${c.code}`.toLocaleLowerCase("pt-BR").includes(term.toLocaleLowerCase("pt-BR")));
   return <><Header initialTerm="" onSearch={(q) => { void navigate({ to: "/", search: { q } }); }} />
     <main className="mx-auto min-h-[60vh] max-w-7xl px-4 py-8 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-7">
-        <div><div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary"><Ticket className="size-5" />Lojas parceiras</div><h1 className="font-display text-3xl font-extrabold">Cupons de Desconto</h1><p className="mt-3 text-sm text-muted-foreground">{coupons.length} {coupons.length === 1 ? "cupom ativo" : "cupons ativos"} · Condições e disponibilidade definidas pela loja.</p></div>
+        <div><div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary"><Ticket className="size-5" />Lojas parceiras</div><h1 className="font-display text-3xl font-extrabold">Cupons de Desconto</h1><p className="mt-3 text-sm text-muted-foreground">{storeCoupons.length} {storeCoupons.length === 1 ? "cupom ativo" : "cupons ativos"}{loja ? ` da loja ${storeName ?? "selecionada"}` : ""} · Condições e disponibilidade definidas pela loja.</p>{loja && <p className="mt-2 flex flex-wrap gap-x-4 text-sm"><Link to="/loja/$slug" params={{ slug: loja }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver produtos da loja</Link><Link to="/cupons" search={{ loja: undefined }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver cupons de todas as lojas</Link></p>}</div>
         <label className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:w-80"><Search className="size-4 text-muted-foreground" /><input aria-label="Buscar cupons por loja" placeholder="Buscar loja ou cupom" value={term} onChange={(e) => setTerm(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
       </div>
       <p className="py-5 text-xs text-muted-foreground">Os links são de afiliado: podemos receber comissão, sem custo adicional para você.</p>
-      {filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map((coupon) => <CouponCard key={coupon.id} coupon={coupon} />)}</div> : <div className="py-16 text-center"><Ticket className="mx-auto mb-4 size-10 text-muted-foreground" /><p className="font-semibold">{term ? "Nenhum cupom encontrado para esta busca." : "Nenhum cupom ativo disponível no momento."}</p></div>}
+      {filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map((coupon) => <CouponCard key={coupon.id} coupon={coupon} />)}</div> : <div className="py-16 text-center"><Ticket className="mx-auto mb-4 size-10 text-muted-foreground" /><p className="font-semibold">{term ? "Nenhum cupom encontrado para esta busca." : loja ? "Nenhum cupom ativo desta loja no momento." : "Nenhum cupom ativo disponível no momento."}</p></div>}
     </main><SiteFooter /></>;
 }

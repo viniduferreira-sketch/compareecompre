@@ -1398,6 +1398,51 @@ export type Database = {
         }
         Relationships: []
       }
+      store_promo_click_budget: {
+        Row: {
+          minute: string
+          singleton: boolean
+          used: number
+        }
+        Insert: {
+          minute: string
+          singleton?: boolean
+          used: number
+        }
+        Update: {
+          minute?: string
+          singleton?: boolean
+          used?: number
+        }
+        Relationships: []
+      }
+      store_promo_clicks: {
+        Row: {
+          action: string
+          created_at: string
+          device: string
+          id: string
+          placement: string
+          store_slug: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          device: string
+          id?: string
+          placement: string
+          store_slug: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          device?: string
+          id?: string
+          placement?: string
+          store_slug?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           id: string
@@ -1621,6 +1666,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_store_promo_click: { Args: { payload: Json }; Returns: boolean }
       release_offer_sync_category: {
         Args: { _category: string; _execution_id: string }
         Returns: undefined
@@ -1664,6 +1710,7 @@ export type Database = {
           points: Json
         }[]
       }
+      store_promo_click_report: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never

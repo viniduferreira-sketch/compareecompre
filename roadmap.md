@@ -54,3 +54,9 @@
 - [x] Bloco "Compare as ofertas" na página de produto + aviso de afiliado
 - [x] Cliques com fonte e vendedor em Cliques de saída
 - [x] Carga inicial, relatório e teste ao vivo em 5 Celulares + 5 Eletrônicos
+
+## Bloco promocional nas páginas de loja
+- [x] Versões cupons / quedas / genérico no HTML inicial, entre cabeçalho da loja e produtos
+- [x] Filtros /cupons?loja= e /quedas-de-preco?loja=
+- [x] Cliques por posição e loja no admin (Cliques)
+- [ ] Relatório das lojas e testes ao vivo (Brinox, Nike, versão 3; 360/375/390)
