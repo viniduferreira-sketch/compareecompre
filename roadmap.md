@@ -53,4 +53,4 @@
 - [x] Interruptor e resumo no admin (Sincronização)
 - [x] Bloco "Compare as ofertas" na página de produto + aviso de afiliado
 - [x] Cliques com fonte e vendedor em Cliques de saída
-- [ ] Carga inicial, relatório e teste ao vivo em 5 Celulares + 5 Eletrônicos
+- [x] Carga inicial, relatório e teste ao vivo em 5 Celulares + 5 Eletrônicos

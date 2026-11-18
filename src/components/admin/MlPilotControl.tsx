@@ -18,7 +18,7 @@ export function MlPilotControl() {
     {isPending ? <p className="py-4 text-muted-foreground">Carregando…</p> : isError || !data ? <p role="alert" className="py-4 text-destructive">Não foi possível consultar o piloto.</p> : <>
       <dl className="my-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[['Situação', data.enabled ? 'Ligado' : 'Desligado'], ['Produtos no escopo', data.active], ['Com catálogo no ML', data.matched], ['Sem correspondência', data.noMatch],
-          ['Aguardando 1ª consulta', data.pending], ['Ofertas válidas (24 h)', data.offers], ['Chamadas nas últimas 6 h', data.calls6h], ['Respostas 429 (6 h)', data.rateLimited6h]].map(([label, value]) =>
+          ['Sem anúncios ativos ou aguardando', data.pending], ['Ofertas válidas (24 h)', data.offers], ['Chamadas nas últimas 6 h', data.calls6h], ['Respostas 429 (6 h)', data.rateLimited6h]].map(([label, value]) =>
           <div key={String(label)} className="border-l-2 border-primary pl-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="text-lg font-bold tabular-nums">{typeof value === 'number' ? value.toLocaleString('pt-BR') : value}</dd></div>)}
       </dl>
       <p className="mb-4 text-xs text-muted-foreground">Lista de produtos atualizada em {when(data.rosterAt)} · última rodada {when(data.lastRunAt)}{data.backoffUntil && Date.parse(data.backoffUntil) > Date.now() ? ` · pausado até ${when(data.backoffUntil)} por excesso de chamadas` : ''}</p>
