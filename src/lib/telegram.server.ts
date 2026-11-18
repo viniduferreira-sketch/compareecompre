@@ -193,7 +193,7 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
         const ml = await currentMlOffer(db, post.object_id);
         current = offer && ml ? { available: true, price: ml.price } : { available: false, price: null };
         if (offer && ml) fresh = { price: ml.price, previous: offer.price, percent: (offer.price - ml.price) / offer.price * 100, store: storeDisplayName(offer.store) };
-        if (fresh && fresh.percent > MAX_GAP_PERCENT) current = { available: false, price: null };
+        if (fresh && (fresh.percent ?? 0) > MAX_GAP_PERCENT) current = { available: false, price: null };
       }
     }
     const check = checkSend({ post: { source: post.source as TelegramSource, object_id: post.object_id, store: post.store, department: post.department, price: post.price === null ? null : Number(post.price) }, rules: rulesOf(settings), now, sent: await sentPosts(db, settings.repeat_days), current });
