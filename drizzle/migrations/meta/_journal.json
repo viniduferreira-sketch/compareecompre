@@ -330,6 +330,20 @@
       "when": 1794983587810,
       "tag": "0046_store_promo_clicks",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795016719781,
+      "tag": "0047_telegram_marketing_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795016769936,
+      "tag": "0048_telegram_ml_candidates",
+      "breakpoints": true
     }
   ]
 }

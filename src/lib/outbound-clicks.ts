@@ -11,7 +11,7 @@ export const outboundClickSchema = z.object({
   placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers", "loja_cupom"]),
   article_slug: z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable().optional(),
   referrer_host: z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/).nullable(),
-  utm_source: campaignToken, utm_medium: campaignToken, utm_campaign: campaignToken,
+  utm_source: campaignToken, utm_medium: campaignToken, utm_campaign: campaignToken, utm_content: campaignToken.optional(),
   device: z.enum(["mobile", "desktop"]),
   seller_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_+-]+$/u).nullable().optional(),
 }).strict();
@@ -26,7 +26,7 @@ export function clickContext(url: string, referrer: string, mobile: boolean) {
   };
   let host: string | null = null;
   try { host = new URL(referrer).hostname; } catch { /* No referrer. */ }
-  return { referrer_host: host, utm_source: token("utm_source"), utm_medium: token("utm_medium"), utm_campaign: token("utm_campaign"), device: mobile ? "mobile" as const : "desktop" as const };
+  return { referrer_host: host, utm_source: token("utm_source"), utm_medium: token("utm_medium"), utm_campaign: token("utm_campaign"), utm_content: token("utm_content"), device: mobile ? "mobile" as const : "desktop" as const };
 }
 
 /** No navigation interception, cookies, storage, IP or user-agent collection. */

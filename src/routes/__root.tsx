@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { recordTelegramVisit } from "@/lib/telegram-visit";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -158,6 +159,8 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+  // Landing from a Telegram post: one anonymous visit per page load.
+  useEffect(() => { recordTelegramVisit(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -876,6 +876,7 @@ export type Database = {
           source: string
           store_name: string
           utm_campaign: string | null
+          utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
         }
@@ -893,6 +894,7 @@ export type Database = {
           source: string
           store_name: string
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
         }
@@ -910,6 +912,7 @@ export type Database = {
           source?: string
           store_name?: string
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
         }
@@ -1461,6 +1464,246 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_log: {
+        Row: {
+          created_at: string
+          id: number
+          level: string
+          message: string
+          post_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          level: string
+          message: string
+          post_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          level?: string
+          message?: string
+          post_id?: string | null
+        }
+        Relationships: []
+      }
+      telegram_post_visits: {
+        Row: {
+          created_at: string
+          device: string
+          id: number
+          post_id: string
+        }
+        Insert: {
+          created_at?: string
+          device: string
+          id?: never
+          post_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: never
+          post_id?: string
+        }
+        Relationships: []
+      }
+      telegram_posts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          attempts: number
+          auto_approved: boolean
+          blog_post_id: string | null
+          caption: string
+          caption_edited: boolean
+          created_at: string
+          dedupe_key: string
+          deleted_at: string | null
+          department: string | null
+          details: Json
+          id: string
+          image_url: string | null
+          message_id: number | null
+          object_id: string | null
+          page_path: string
+          percent: number | null
+          previous_price: number | null
+          price: number | null
+          price_seen_at: string
+          scheduled_for: string | null
+          sending_until: string | null
+          sent_at: string | null
+          sent_price: number | null
+          source: string
+          status: string
+          status_reason: string | null
+          store: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          attempts?: number
+          auto_approved?: boolean
+          blog_post_id?: string | null
+          caption: string
+          caption_edited?: boolean
+          created_at?: string
+          dedupe_key: string
+          deleted_at?: string | null
+          department?: string | null
+          details?: Json
+          id?: string
+          image_url?: string | null
+          message_id?: number | null
+          object_id?: string | null
+          page_path: string
+          percent?: number | null
+          previous_price?: number | null
+          price?: number | null
+          price_seen_at?: string
+          scheduled_for?: string | null
+          sending_until?: string | null
+          sent_at?: string | null
+          sent_price?: number | null
+          source: string
+          status?: string
+          status_reason?: string | null
+          store?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          attempts?: number
+          auto_approved?: boolean
+          blog_post_id?: string | null
+          caption?: string
+          caption_edited?: boolean
+          created_at?: string
+          dedupe_key?: string
+          deleted_at?: string | null
+          department?: string | null
+          details?: Json
+          id?: string
+          image_url?: string | null
+          message_id?: number | null
+          object_id?: string | null
+          page_path?: string
+          percent?: number | null
+          previous_price?: number | null
+          price?: number | null
+          price_seen_at?: string
+          scheduled_for?: string | null
+          sending_until?: string | null
+          sent_at?: string | null
+          sent_price?: number | null
+          source?: string
+          status?: string
+          status_reason?: string | null
+          store?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      telegram_settings: {
+        Row: {
+          auto_send: boolean
+          blocked_stores: string[]
+          blog_since: string
+          cancel_on_price_change: boolean
+          drafts_generated_at: string | null
+          max_per_day: number
+          max_per_department: number
+          max_per_store: number
+          min_drop_percent: number
+          min_interval_minutes: number
+          ml_min_cheaper_percent: number
+          paused: boolean
+          repeat_days: number
+          repeat_min_drop_percent: number
+          send_lock_until: string | null
+          singleton: boolean
+          subscribers: number | null
+          subscribers_at: string | null
+          updated_at: string
+          updated_by: string | null
+          window_end_hour: number
+          window_start_hour: number
+        }
+        Insert: {
+          auto_send?: boolean
+          blocked_stores?: string[]
+          blog_since?: string
+          cancel_on_price_change?: boolean
+          drafts_generated_at?: string | null
+          max_per_day?: number
+          max_per_department?: number
+          max_per_store?: number
+          min_drop_percent?: number
+          min_interval_minutes?: number
+          ml_min_cheaper_percent?: number
+          paused?: boolean
+          repeat_days?: number
+          repeat_min_drop_percent?: number
+          send_lock_until?: string | null
+          singleton?: boolean
+          subscribers?: number | null
+          subscribers_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          window_end_hour?: number
+          window_start_hour?: number
+        }
+        Update: {
+          auto_send?: boolean
+          blocked_stores?: string[]
+          blog_since?: string
+          cancel_on_price_change?: boolean
+          drafts_generated_at?: string | null
+          max_per_day?: number
+          max_per_department?: number
+          max_per_store?: number
+          min_drop_percent?: number
+          min_interval_minutes?: number
+          ml_min_cheaper_percent?: number
+          paused?: boolean
+          repeat_days?: number
+          repeat_min_drop_percent?: number
+          send_lock_until?: string | null
+          singleton?: boolean
+          subscribers?: number | null
+          subscribers_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          window_end_hour?: number
+          window_start_hour?: number
+        }
+        Relationships: []
+      }
+      telegram_visit_budget: {
+        Row: {
+          minute: string
+          singleton: boolean
+          used: number
+        }
+        Insert: {
+          minute: string
+          singleton?: boolean
+          used: number
+        }
+        Update: {
+          minute?: string
+          singleton?: boolean
+          used?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -1667,6 +1910,10 @@ export type Database = {
         Returns: boolean
       }
       record_store_promo_click: { Args: { payload: Json }; Returns: boolean }
+      record_telegram_visit: {
+        Args: { _device: string; _post_id: string }
+        Returns: boolean
+      }
       release_offer_sync_category: {
         Args: { _category: string; _execution_id: string }
         Returns: undefined
@@ -1711,6 +1958,20 @@ export type Database = {
         }[]
       }
       store_promo_click_report: { Args: never; Returns: Json }
+      telegram_ml_candidates: {
+        Args: { _limit: number; _min_percent: number }
+        Returns: {
+          cheaper_percent: number
+          item_id: string
+          mercado_lider: string
+          ml_price: number
+          object_id: string
+          official_store: boolean
+          our_price: number
+          seller_nickname: string
+          verified_at: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

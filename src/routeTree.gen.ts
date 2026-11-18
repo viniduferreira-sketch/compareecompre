@@ -39,6 +39,7 @@ import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
 import { Route as AuthenticatedAdminCliquesRouteImport } from './routes/_authenticated/admin.cliques'
 import { Route as AuthenticatedAdminCuponsRouteImport } from './routes/_authenticated/admin.cupons'
+import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
 import { Route as AuthenticatedAdminParceirosRouteImport } from './routes/_authenticated/admin.parceiros'
 import { Route as AuthenticatedAdminQualidadeRouteImport } from './routes/_authenticated/admin.qualidade'
 import { Route as AuthenticatedAdminSincronizacaoRouteImport } from './routes/_authenticated/admin.sincronizacao'
@@ -46,6 +47,7 @@ import { Route as AuthenticatedAdminVitrinesRouteImport } from './routes/_authen
 import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authenticated/blog-preview.$id'
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
 import { Route as ApiPublicStorePromoClickRouteImport } from './routes/api/public/store-promo-click'
+import { Route as ApiPublicTelegramVisitRouteImport } from './routes/api/public/telegram-visit'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
 import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
@@ -62,6 +64,7 @@ import { Route as ApiPublicHooksMlPilotRouteImport } from './routes/api/public/h
 import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/public/hooks/price-alerts'
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
 import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
+import { Route as ApiPublicHooksTelegramRouteImport } from './routes/api/public/hooks/telegram'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -216,6 +219,12 @@ const AuthenticatedAdminCuponsRoute =
     path: '/cupons',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminMarketingRoute =
+  AuthenticatedAdminMarketingRouteImport.update({
+    id: '/marketing',
+    path: '/marketing',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminParceirosRoute =
   AuthenticatedAdminParceirosRouteImport.update({
     id: '/parceiros',
@@ -257,6 +266,11 @@ const ApiPublicStorePromoClickRoute =
     path: '/api/public/store-promo-click',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTelegramVisitRoute = ApiPublicTelegramVisitRouteImport.update({
+  id: '/api/public/telegram-visit',
+  path: '/api/public/telegram-visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogCategoriaSlugRoute = BlogCategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -346,6 +360,11 @@ const ApiPublicHooksSyncLomadeeRoute =
     path: '/api/public/hooks/sync-lomadee',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTelegramRoute = ApiPublicHooksTelegramRouteImport.update({
+  id: '/api/public/hooks/telegram',
+  path: '/api/public/hooks/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -382,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -389,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -405,6 +426,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -434,6 +456,7 @@ export interface FileRoutesByTo {
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -441,6 +464,7 @@ export interface FileRoutesByTo {
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -457,6 +481,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -491,6 +516,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/_authenticated/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/_authenticated/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/_authenticated/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/_authenticated/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/_authenticated/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -498,6 +524,7 @@ export interface FileRoutesById {
   '/_authenticated/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
@@ -514,6 +541,7 @@ export interface FileRoutesById {
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -548,6 +576,7 @@ export interface FileRouteTypes {
     | '/admin/busca'
     | '/admin/cliques'
     | '/admin/cupons'
+    | '/admin/marketing'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
@@ -555,6 +584,7 @@ export interface FileRouteTypes {
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -571,6 +601,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
     | '/lovable/email/transactional/preview'
     | '/admin/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -600,6 +631,7 @@ export interface FileRouteTypes {
     | '/admin/busca'
     | '/admin/cliques'
     | '/admin/cupons'
+    | '/admin/marketing'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
@@ -607,6 +639,7 @@ export interface FileRouteTypes {
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -623,6 +656,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
     | '/lovable/email/transactional/preview'
     | '/admin/blog'
   id:
@@ -656,6 +690,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/busca'
     | '/_authenticated/admin/cliques'
     | '/_authenticated/admin/cupons'
+    | '/_authenticated/admin/marketing'
     | '/_authenticated/admin/parceiros'
     | '/_authenticated/admin/qualidade'
     | '/_authenticated/admin/sincronizacao'
@@ -663,6 +698,7 @@ export interface FileRouteTypes {
     | '/_authenticated/blog-preview/$id'
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug_/$tipo'
@@ -679,6 +715,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/admin/blog/'
   fileRoutesById: FileRoutesById
@@ -707,6 +744,7 @@ export interface RootRouteChildren {
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
   ApiPublicStorePromoClickRoute: typeof ApiPublicStorePromoClickRoute
+  ApiPublicTelegramVisitRoute: typeof ApiPublicTelegramVisitRoute
   CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
@@ -715,6 +753,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPriceAlertsRoute: typeof ApiPublicHooksPriceAlertsRoute
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
   ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
+  ApiPublicHooksTelegramRoute: typeof ApiPublicHooksTelegramRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -930,6 +969,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCuponsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/marketing': {
+      id: '/_authenticated/admin/marketing'
+      path: '/marketing'
+      fullPath: '/admin/marketing'
+      preLoaderRoute: typeof AuthenticatedAdminMarketingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/parceiros': {
       id: '/_authenticated/admin/parceiros'
       path: '/parceiros'
@@ -977,6 +1023,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/store-promo-click'
       fullPath: '/api/public/store-promo-click'
       preLoaderRoute: typeof ApiPublicStorePromoClickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram-visit': {
+      id: '/api/public/telegram-visit'
+      path: '/api/public/telegram-visit'
+      fullPath: '/api/public/telegram-visit'
+      preLoaderRoute: typeof ApiPublicTelegramVisitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/categoria/$slug': {
@@ -1091,6 +1144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncLomadeeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/telegram': {
+      id: '/api/public/hooks/telegram'
+      path: '/api/public/hooks/telegram'
+      fullPath: '/api/public/hooks/telegram'
+      preLoaderRoute: typeof ApiPublicHooksTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -1132,6 +1192,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
   AuthenticatedAdminCliquesRoute: typeof AuthenticatedAdminCliquesRoute
   AuthenticatedAdminCuponsRoute: typeof AuthenticatedAdminCuponsRoute
+  AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
   AuthenticatedAdminParceirosRoute: typeof AuthenticatedAdminParceirosRoute
   AuthenticatedAdminQualidadeRoute: typeof AuthenticatedAdminQualidadeRoute
   AuthenticatedAdminSincronizacaoRoute: typeof AuthenticatedAdminSincronizacaoRoute
@@ -1145,6 +1206,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,
   AuthenticatedAdminCliquesRoute: AuthenticatedAdminCliquesRoute,
   AuthenticatedAdminCuponsRoute: AuthenticatedAdminCuponsRoute,
+  AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
   AuthenticatedAdminParceirosRoute: AuthenticatedAdminParceirosRoute,
   AuthenticatedAdminQualidadeRoute: AuthenticatedAdminQualidadeRoute,
   AuthenticatedAdminSincronizacaoRoute: AuthenticatedAdminSincronizacaoRoute,
@@ -1208,6 +1270,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
   ApiPublicStorePromoClickRoute: ApiPublicStorePromoClickRoute,
+  ApiPublicTelegramVisitRoute: ApiPublicTelegramVisitRoute,
   CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
@@ -1216,6 +1279,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPriceAlertsRoute: ApiPublicHooksPriceAlertsRoute,
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
   ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
+  ApiPublicHooksTelegramRoute: ApiPublicHooksTelegramRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
