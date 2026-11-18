@@ -22,12 +22,14 @@ export function PopularCategories({
   // server renders them from the loader's data; the browser keeps that HTML until its own copy arrives
   // (Suspense), so both match, and a failed count request only hides the type links.
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
+    <section className="mt-4 bg-cream py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase text-primary">Atalhos para economizar</p>
       <h2 className="mb-5 mt-1 font-display text-2xl font-extrabold">O que você está procurando?</h2>
       <TaxonomyBoundary fallback={<CategoryCards taxonomy={undefined} />}>
         <Suspense fallback={<CategoryCards taxonomy={undefined} />}><CategoryCardsWithTypes /></Suspense>
       </TaxonomyBoundary>
+      </div>
     </section>
   );
 }

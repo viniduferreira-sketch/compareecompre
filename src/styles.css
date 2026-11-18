@@ -19,6 +19,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-cream: var(--cream);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -81,7 +82,8 @@
 
 :root {
   --radius: 0.9rem;
-  --background: oklch(0.985 0.008 85);
+  --background: oklch(1 0 0);
+  --cream: oklch(0.985 0.008 85);
   --foreground: oklch(0.24 0.03 55);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.03 55);
@@ -97,7 +99,7 @@
   --accent-foreground: oklch(0.3 0.05 60);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0.01 85);
-  --border: oklch(0.91 0.012 80);
+  --border: oklch(0.88 0.014 80);
   --input: oklch(0.91 0.012 80);
   --ring: oklch(0.68 0.19 45);
   --ink: oklch(0.24 0.045 260);
@@ -166,6 +168,12 @@
   --google-foreground: #1F1F1F;
 }
 
+/* The admin keeps the original cream canvas and border; public pages use white. */
+.admin-workspace:not(:is(.dark *)) {
+  --background: var(--cream);
+  --border: oklch(0.91 0.012 80);
+}
+
 .dark {
   --google-background: #131314;
   --google-border: #8E918F;
@@ -217,7 +225,7 @@
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   body {
