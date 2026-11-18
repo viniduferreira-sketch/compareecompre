@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { Header } from '@/components/marketplace/Header';
 import { SiteFooter } from '@/components/marketplace/SiteFooter';
 import { ProductImage } from '@/components/marketplace/ProductImage';
-import { formatBRL } from '@/components/marketplace/OfferCard';
+import { CardBadgeRow, formatBRL } from '@/components/marketplace/OfferCard';
 import { Button } from '@/components/ui/button';
 import { PRODUCT_CATEGORIES } from '@/lib/category-pages';
 import { getPriceDrops } from '@/lib/price-drops.functions';
@@ -53,9 +53,9 @@ function PriceDropsPage() {
       {items.length === 0 ? <p className="mt-8 text-sm text-muted-foreground">Nenhuma queda de 5% ou mais nos últimos 7 dias nesta seleção.</p> :
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{items.slice(0, 96).map(item => <li key={item.id}>
           <Link to="/produto/$id" params={{ id: item.id }} className="flex h-full flex-col rounded-lg border border-border bg-card p-3 shadow-sm hover:border-primary/30">
-            <div className="relative h-40"><ProductImage src={item.imageUrl} alt={item.title} loading="lazy" className="h-full w-full object-contain p-2" placeholderClassName="bg-card" />
-              <span className="absolute left-1.5 top-1.5 rounded-full bg-savings px-2 py-0.5 text-xs font-bold text-savings-foreground">-{item.dropPercent.toLocaleString('pt-BR')}%</span></div>
-            <h2 className="mt-3 line-clamp-2 min-h-10 text-sm font-medium">{item.title}</h2>
+            <div className="relative h-40"><ProductImage src={item.imageUrl} alt={item.title} loading="lazy" className="h-full w-full object-contain p-2" placeholderClassName="bg-card" /></div>
+            <CardBadgeRow dropPercent={item.dropPercent} />
+            <h2 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium">{item.title}</h2>
             <div className="mt-auto pt-2 text-sm">
               <p className="text-xs text-muted-foreground">Antes: <span className="line-through">{formatBRL(item.previousPrice)}</span></p>
               <p className="font-display text-xl font-bold">{formatBRL(item.currentPrice)}</p>

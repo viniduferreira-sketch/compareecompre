@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Truck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { CompareToggle, CompareWithLink } from "@/components/marketplace/CompareControls";
@@ -50,28 +51,11 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
           className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
           placeholderClassName="rounded-none bg-card"
         />
-        {offer.discountPercent || offer.freeShipping ? (
-          <div className="absolute left-1.5 right-1.5 top-1.5 flex flex-wrap items-center gap-1">
-            {offer.discountPercent ? (
-              <span title="Desconto informado pela loja" aria-label={`-${offer.discountPercent}%, desconto informado pela loja`} className="whitespace-nowrap rounded-full bg-savings px-2 py-0.5 text-[10px] font-bold text-savings-foreground shadow-card">
-                -{offer.discountPercent}%<span aria-hidden="true"> (loja)</span>
-              </span>
-            ) : null}
-            {offer.freeShipping ? (
-              <span className="flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[10px] font-semibold text-savings shadow-card">
-                <Truck className="size-3" /> Frete grátis
-              </span>
-            ) : null}
-          </div>
-        ) : null}
-        {rank ? (
-          <span className="absolute bottom-1.5 left-1.5 flex size-7 items-center justify-center rounded-full bg-ink font-display text-xs font-extrabold text-ink-foreground shadow-card">
-            {rank}
-          </span>
-        ) : null}
       </div>
 
-      <h3 className="mt-3 line-clamp-2 min-h-10 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
+      <CardBadgeRow rank={rank} discountPercent={offer.discountPercent} freeShipping={offer.freeShipping} />
+
+      <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
         {offer.title}
       </h3>
       {features && features.length > 0 ? (
@@ -90,5 +74,54 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
         {showStore && <p className="mt-1 truncate text-xs text-muted-foreground">{offer.store.replace(/^kabum(?: br)?$/i,'KaBuM').replace(/ br$/i,'')}</p>}
       </div>
     </>
+  );
+}
+
+/**
+ * Seals live on their own fixed-height row between the photo and the title, so the photo stays clean
+ * and titles/prices line up across a row even when a card has no seal. When the full "Frete grátis"
+ * label does not fit next to the discount, only the truck icon is shown (its label stays for screen readers).
+ */
+export function CardBadgeRow({ rank, discountPercent, freeShipping, dropPercent }: { rank?: number | undefined; discountPercent?: number | null | undefined; freeShipping?: boolean | undefined; dropPercent?: number | undefined }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const fullWidth = useRef(0);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || !freeShipping) return;
+    const measure = () => {
+      if (!row.dataset['compact']) fullWidth.current = row.scrollWidth;
+      setCompact(fullWidth.current > row.clientWidth + 0.5);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    void document.fonts?.ready.then(() => { if (!row.dataset['compact']) measure(); });
+    return () => observer.disconnect();
+  }, [freeShipping, discountPercent, rank]);
+  return (
+    <div ref={rowRef} data-compact={compact ? "true" : undefined} className="relative mt-2 flex h-5 min-w-0 flex-nowrap items-center gap-1 overflow-hidden">
+      {rank ? (
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[10px] font-extrabold text-ink-foreground">
+          {rank}
+        </span>
+      ) : null}
+      {dropPercent ? (
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-savings px-2 py-0.5 text-[11px] font-bold leading-4 text-savings-foreground">
+          -{dropPercent.toLocaleString("pt-BR")}%
+        </span>
+      ) : null}
+      {discountPercent ? (
+        <span title="Desconto informado pela loja" aria-label={`-${discountPercent}%, desconto informado pela loja`} className="shrink-0 whitespace-nowrap rounded-full bg-savings px-1.5 py-0.5 text-[9px] font-bold leading-4 text-savings-foreground sm:text-[10px]">
+          -{discountPercent}%<span aria-hidden="true"> (loja)</span>
+        </span>
+      ) : null}
+      {freeShipping ? (
+        <span title="Frete grátis" className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-deal-soft px-1.5 py-0.5 text-[9px] font-semibold leading-4 text-savings sm:text-[10px]">
+          <Truck className="size-3 shrink-0" aria-hidden="true" />
+          <span className={compact ? "sr-only" : undefined}>Frete grátis</span>
+        </span>
+      ) : null}
+    </div>
   );
 }
