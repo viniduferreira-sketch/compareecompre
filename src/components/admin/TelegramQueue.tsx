@@ -200,7 +200,7 @@ function TelegramHtml({ html }: { html: string }) {
 function TelegramPreview({ post }: { post: Post }) {
   const button = BUTTON_TEXT[post.source as TelegramSource];
   return <div className="mt-2 max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="Prévia do post no Telegram">
-    {post.image_url ? <img src={post.image_url} alt="" className="aspect-square w-full bg-card object-contain" loading="lazy" /> : null}
+    {post.image_url ? <img src={post.image_url} alt="" className="h-auto max-h-[28rem] w-full bg-card object-contain" loading="lazy" /> : null}
     <div className="whitespace-pre-wrap break-words px-3 py-2 text-sm leading-relaxed"><TelegramHtml html={post.caption} /></div>
     <div className="border-t border-border px-3 py-2 text-center text-sm font-semibold text-primary">{button}</div>
     <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">Botão abre {post.short_code ? shortLink(post.short_code) : 'o link curto do post'} · prévia de link desativada</p>
