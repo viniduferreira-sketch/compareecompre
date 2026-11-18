@@ -9,7 +9,7 @@ import {Button} from '@/components/ui/button';
 import {departmentLabel} from '@/lib/departments';
 import {categoryBySlug,categorySearch,categorySort,type CategorySearch} from '@/lib/category-pages';
 import {departmentTaxonomyQuery,listingQuery,typeSummaryQuery} from '@/lib/listing-search.queries';
-import {activeFilterCount,applyListingChange,clearListingFilters,departmentTarget,formatTypeParam,hasListingFilters,listingQueryString,parseTypeParam,typeBySlug,typeHead,typeIntroduction,typePageExists,typePagePath} from '@/lib/listing-search';
+import {RETIRED_TYPE_SLUGS,activeFilterCount,applyListingChange,clearListingFilters,departmentTarget,formatTypeParam,hasListingFilters,listingQueryString,parseTypeParam,typeBySlug,typeHead,typeIntroduction,typePageExists,typePagePath} from '@/lib/listing-search';
 
 const PAGE_SIZE=40;
 const typeListing=(department:string,tipo:string,search:CategorySearch)=>listingQuery({scope:{department},search:{...search,tipo},pageSize:PAGE_SIZE,sort:categorySort(search.ordem)});
@@ -19,7 +19,7 @@ const draftListing=(department:string,search:CategorySearch)=>listingQuery({scop
 export const Route=createFileRoute('/categoria/$slug_/$tipo')({
  staticData:{sitemap:true},validateSearch:categorySearch,
  loaderDeps:({search})=>search,
- beforeLoad:({params,search})=>{const merged=RETIRED_DEPARTMENT_SLUGS[params.slug];if(merged)throw redirect({to:'/categoria/$slug/$tipo',params:{slug:merged,tipo:params.tipo},search,statusCode:301});if(!categoryBySlug(params.slug)||!typeBySlug(params.tipo))throw notFound();},
+ beforeLoad:({params,search})=>{const merged=RETIRED_DEPARTMENT_SLUGS[params.slug],renamed=RETIRED_TYPE_SLUGS[params.tipo];if(merged||renamed)throw redirect({to:'/categoria/$slug/$tipo',params:{slug:merged??params.slug,tipo:renamed??params.tipo},search,statusCode:301});if(!categoryBySlug(params.slug)||!typeBySlug(params.tipo))throw notFound();},
  loader:async({params,deps,context})=>{
   const department=categoryBySlug(params.slug)?.name,type=typeBySlug(params.tipo);
   if(!department||!type)throw notFound();

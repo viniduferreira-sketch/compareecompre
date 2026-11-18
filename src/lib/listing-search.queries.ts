@@ -145,6 +145,12 @@ export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: numbe
   const base = (coverage?.facets ?? {}) as Record<string, Record<string, number>>;
   if (!total) return [];
   return keys.flatMap(key => {
+    // "Somente …" checkboxes: shown when some, but not all, of the type's products have the value written.
+    const only = attributeDef(key).only;
+    if (only) {
+      const yes = base[key]?.['Sim'] ?? 0;
+      return yes > 0 && yes < total ? [{ key, label: attributeDef(key).label, values: [{ value: 'Sim', count: valuesFor(key)?.['Sim'] ?? 0 }], only }] : [];
+    }
     const present = base['attr_present']?.[key] ?? 0;
     const options = Object.keys(base[key] ?? {}).filter(value => value && value !== 'null');
     if (present / total < ATTRIBUTE_MIN_COVERAGE || options.length < 2) return [];

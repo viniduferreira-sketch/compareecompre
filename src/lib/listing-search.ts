@@ -25,7 +25,7 @@ export type ListingFacets = {
   prices: Array<{ label: string; min: number | undefined; max: number | undefined; count: number }>;
   discounts: Array<{ value: number; count: number }>;
   /** Attribute filters of the one chosen type (only those with enough coverage). */
-  attributes: Array<{ key: AttributeKey; label: string; values: FacetCount[]; others?: FacetCount[]; note?: string }>;
+  attributes: Array<{ key: AttributeKey; label: string; values: FacetCount[]; others?: FacetCount[]; note?: string; only?: string }>;
 };
 export type ListingSelection = {
   types: TypeRef[]; brand?: string | undefined; store?: string | undefined; freeShipping?: boolean | undefined;
@@ -45,6 +45,8 @@ export type ListingChange =
 const TYPE_NAMES = [...new Set([...TYPE_RULES.map(rule => rule.name), OTHER_TYPE])];
 export const typeSlug = (type: string) => categorySlug(type);
 export const typeBySlug = (slug: string) => TYPE_NAMES.find(name => typeSlug(name) === slug) ?? null;
+/** Type slugs that were split or renamed: old links redirect permanently to the type that kept their main products. */
+export const RETIRED_TYPE_SLUGS: Readonly<Record<string, string>> = { 'roteadores-e-redes': 'roteadores-wi-fi' };
 export const departmentBySlug = (slug: string) => categoryBySlug(slug)?.name ?? null;
 
 /** `tipo` holds type slugs (inside a department) or department/type slug pairs (offers and search). */
@@ -54,7 +56,7 @@ export function parseTypeParam(value: string | undefined, department?: string | 
   for (const part of value.split(',').map(p => p.trim()).filter(Boolean)) {
     const [first, second] = part.includes('/') ? part.split('/') : [undefined, part];
     const dept = first ? departmentBySlug(first) : department ?? null;
-    const type = second ? typeBySlug(second) : null;
+    const type = second ? typeBySlug(RETIRED_TYPE_SLUGS[second] ?? second) : null;
     if (dept && type && !result.some(r => r.department === dept && r.type === type)) result.push({ department: dept, type });
   }
   return result;

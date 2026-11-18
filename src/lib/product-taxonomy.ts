@@ -87,7 +87,9 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Equipamentos para streaming', 'Eletrônicos', 'mesas? controladoras?|mesas? de (?:som|mixagem|audio)|placas? de captura|capture cards?|stream decks?|ring lights?|iluminador(?:es)? de led|green screen|bracos? articulados?|mixers? de audio|interfaces? de audio', TECH),
   r('Caixas de som', 'Eletrônicos', 'caixas? som|caixas? de som|caixas? acusticas?|speakers?|alto falantes?|caixas? (?:bluetooth|amplificadas?|portateis?)|subwoofers?|amplificador(?:es)?|receivers?|home theaters?|micro ?systems?|mini ?systems?|aparelhos? de som|sistemas? de som|toca discos|vitrolas?|radios?|echo dot|smart speakers?|jbl (?:go|flip|charge|boombox|partybox)', TECH),
   r('Soundbars', 'Eletrônicos', 'home theater soundbar|soundbars?|sound bars?', HOME_TECH),
-  r('Roteadores e redes', 'Eletrônicos', 'switch(?:es)? de mesa|switch(?:es)?(?=.*\\b\\d+ portas\\b)|fontes? (?=.*\\bpoe\\b)|roteador(?:es)?|routers?|repetidor(?:es)?|access points?|switch(?:es)? (?:de rede|gigabit|poe)|switch gerenciavel|switches|placas? de rede|adaptador(?:es)? (?:usb )?(?:wi ?fi|wireless|bluetooth|de rede)|sistemas? mesh|mesh|modems?|cabos? de rede|patch cords?|antenas?', TECH),
+  // Wi-Fi equipment and the wired network gear sold next to it are separate types, so the Wi-Fi filter reads only devices that have Wi-Fi.
+  r('Roteadores Wi-Fi', 'Eletrônicos', 'kits? starlink|starlink|roteador(?:es)?|routers?|repetidor(?:es)?|extensor(?:es)? de (?:sinal|alcance)|range extenders?|access points?|sistemas? mesh|(?:wi ?fi|roteador(?:es)?) mesh|modems?', TECH),
+  r('Cabos, switches e adaptadores', 'Eletrônicos', 'switch(?:es)? de mesa|switch(?:es)?(?=.*\\b\\d+ portas\\b)|fontes? (?=.*\\bpoe\\b)|switch(?:es)? (?:de rede|gigabit|poe)|switch gerenciavel|switches|placas? de rede|adaptador(?:es)? (?:usb )?(?:wi ?fi|wireless|bluetooth|de rede)|cabos? de rede|patch cords?|antenas?', TECH),
   r('Nobreaks e estabilizadores', 'Eletrônicos', 'pdus?|baterias? seladas?|baterias? (?:para |de )nobreak|baterias? vrla|nobreaks?|no breaks?|estabilizador(?:es)?|filtros? de linha|protetor(?:es)? eletronicos?|dps|reguas? (?:de energia|de tomadas|filtro)|protetor(?:es)? de surto|transformador(?:es)?|autotransformador(?:es)?|inversor(?:es)? de energia', HOME_TECH),
   r('Cabos e adaptadores', 'Eletrônicos', 'cabos?|adaptador(?:es)?|hubs?(?: usb)?|extensor(?:es)?|conversor(?:es)?|splitters?|dock(?:ing)? stations?|docks?|extensoes|extensao|benjamins?|tomadas? inteligentes?|plugues?', TECH),
   r('Carregadores e baterias', 'Celulares', 'fontes? (?:carregador|de carregador|turbo)|carregador(?:es)?|chargers?|power ?banks?|powerbanks?|baterias? (?:externas?|portateis?)|baterias? para (?:celular|notebook)|pilhas?|baterias?|carregamento', TECH),
@@ -259,10 +261,14 @@ const TITLE_OVERRIDES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(?!.*\b(?:cameras?|filmadoras?)\b).*\bchaveiros?\b/, 'Acessórios de moda'],
   [/\bbrick shop\b/, 'Blocos de montar'],
   [/\bjogos? eletronicos?\b/, 'Jogos'],
+  // Keyboard switches (Kit de Switches Ktt, switches mecânicos) are keyboard parts, not network switches.
+  [/^kits? de switches\b|\bswitches? (?:mecanicos?|para teclados?)\b/, 'Teclados'],
 ];
 // A console name followed by "para/p/compatível com" another console is an accessory for it (Virtual Boy p/ Nintendo Switch).
 const FOR_CONSOLE = /\b(?:p|para|compativel com)\s+(?:nintendo switch|ps[45]|playstation|xbox)\b/;
 
+const WIRED_ROUTER = /\b(?:routerboard|mikrotik|cloud gateway|multi wan|vpn|sfp|hex)\b/;
+const WIRELESS = /\b(?:wi ?fi|wireless|sem fio|mesh|deco|dual band|tri band|802 11|antenas?|(?:ax|ac|be|n)\d{3,5})\b/;
 export function productTypeRule(input: ProductTaxonomyInput): Rule | null {
   const categories = partnerCategories(input).map(normalizeTaxonomyText);
   const title = input.grouped_title || input.title || '';
@@ -296,6 +302,8 @@ export function productTypeRule(input: ProductTaxonomyInput): Rule | null {
   if (rule?.name === 'Consoles' && CONSOLE_FIRST.test(normalizedTitle) && FOR_CONSOLE.test(normalizedTitle)) rule = ruleByName.get('Acessórios para games') ?? rule;
   // A game title followed by its platform (Gris PlayStation 5, Nba 2k19 Nintendo Switch) is a game, not a console.
   if (rule?.name === 'Consoles' && !CONSOLE_FIRST.test(normalizedTitle) && !/\bconsoles?\b/.test(normalizedTitle)) rule = ruleByName.get('Jogos') ?? rule;
+  // A router whose title shows only wired markers (MikroTik, multi-WAN, SFP) and no Wi-Fi is wired network gear.
+  if (rule?.name === 'Roteadores Wi-Fi' && WIRED_ROUTER.test(normalizedTitle) && !WIRELESS.test(normalizedTitle)) rule = ruleByName.get('Cabos, switches e adaptadores') ?? rule;
   return rule?.name === 'Peças de reposição' ? partRule(title, categories) : rule;
 }
 
@@ -314,7 +322,7 @@ export function classifyProduct(input: ProductTaxonomyInput): { department: Site
 }
 
 /** Bump when the rules change so the scheduled healer reclassifies every record. */
-export const TAXONOMY_VERSION = 5;
+export const TAXONOMY_VERSION = 6;
 export const departmentTypeValue = (department: string, type: string) => `${department} > ${type}`;
 /** Records written by an older writer or under older rules. */
 export const OUTDATED_TAXONOMY = `NOT taxonomy_version:${TAXONOMY_VERSION}`;

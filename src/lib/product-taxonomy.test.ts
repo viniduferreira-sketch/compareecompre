@@ -77,3 +77,28 @@ describe('departments and types', () => {
     expect(c('Controlador DJ Pioneer DJ DDJ-FLX2, 2 Canais').type).not.toBe('Controles e volantes');
   });
 });
+
+describe('network equipment split', () => {
+  const type = (title: string) => c(title, { categoryName: 'Eletrônicos' }).type;
+  it('routers, repeaters, access points and mesh kits are Roteadores Wi-Fi', () => {
+    expect(type('Roteador Wireless TP-Link Archer AX1500, Gigabit, Wi-Fi 6')).toBe('Roteadores Wi-Fi');
+    expect(type('Repetidor Wifi Mercusys AC1200, Indicador LED')).toBe('Roteadores Wi-Fi');
+    expect(type('Access Point TP-Link Omada EAP225, Wi-Fi 5')).toBe('Roteadores Wi-Fi');
+    expect(type('Kit Starlink Mini X, Antena + Roteador, Internet via Satélite, Wi-Fi 5')).toBe('Roteadores Wi-Fi');
+  });
+  it('cables, switches, adapters and wired-only routers are Cabos, switches e adaptadores', () => {
+    expect(type('Switch 8 Portas TP-link 10/100/1000 Gigabit - TL-SG108')).toBe('Cabos, switches e adaptadores');
+    expect(type('Cabo de Rede CAT.6 Furukawa SOHOPLUS, 305 Metros')).toBe('Cabos, switches e adaptadores');
+    expect(type('Adaptador Wireless TP-Link USB AC600 Archer T2U Nano')).toBe('Cabos, switches e adaptadores');
+    expect(type('Roteador Mikrotik Routerboard E50UG HEX, 5 portas Ethernet 10/100/1000 Mbps')).toBe('Cabos, switches e adaptadores');
+  });
+  it('a shoe named Mesh is not a router', () => {
+    expect(c('Nike Ava X Mesh', { merchant_category: 'Masculino > Calçados > Tênis' }).type).toBe('Tênis');
+  });
+});
+
+describe('keyboard switches', () => {
+  it('a kit of keyboard switches is a keyboard item, not network gear', () => {
+    expect(c('Kit de Switches Ktt, Rose Silver, 35 Peças', { category: 'technology digital' }).type).toBe('Teclados');
+  });
+});

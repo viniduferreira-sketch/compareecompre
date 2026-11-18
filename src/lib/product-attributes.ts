@@ -6,7 +6,7 @@
  */
 import { departmentTypeValue } from './product-taxonomy';
 
-export const ATTRIBUTES_VERSION = 3;
+export const ATTRIBUTES_VERSION = 4;
 export const OUTDATED_ATTRIBUTES = `NOT attributes_version:${ATTRIBUTES_VERSION}`;
 /** Share of a type's visible products that must carry a value before its filter is shown. */
 export const ATTRIBUTE_MIN_COVERAGE = 0.5;
@@ -14,7 +14,8 @@ export const ATTRIBUTE_MIN_COVERAGE = 0.5;
 type Value = string | string[] | null;
 type Ctx = { t: string; d: string; spec: Record<string, string>; raw: AttributeInput; dept: string; type: string };
 type Order = 'count' | 'numeric' | readonly string[];
-type Def = { label: string; slug: string; multi?: boolean; order: Order; group?: boolean; measure?: boolean; read: (c: Ctx) => Value };
+/** `only`: shown as a single "Somente …" checkbox for the value Sim; absence of the word never means Não. */
+type Def = { label: string; slug: string; multi?: boolean; only?: string; order: Order; group?: boolean; measure?: boolean; read: (c: Ctx) => Value };
 
 export type AttributeInput = {
   title?: unknown; grouped_title?: unknown; description?: unknown; attributes?: unknown; size?: unknown; colour?: unknown;
@@ -336,7 +337,7 @@ export const ATTRIBUTE_DEFS = {
   attr_ciclo: L('Ciclo', 'ciclo', c => /\bquente\s?(?:e|\/|&)\s?frio\b|\bfrio\s?(?:e|\/)\s?quente\b|\bq\/f\b|\breverso\b/.test(c.t) ? 'Quente e frio' : /\bfrio\b|\bso frio\b/.test(c.t) ? 'Só frio' : null),
   attr_capacidade_l_geladeira: L('Capacidade', 'capacidade', c => band(liters([c.t, labelled(c.d, 'capacidade(?: total| de armazenamento)?|volume(?: interno| total)?') ?? ''], 20, 1500), [[150, 'Até 150 L'], [300, '151 a 300 L'], [400, '301 a 400 L'], [500, '401 a 500 L']], 'Acima de 500 L'), ['Até 150 L', '151 a 300 L', '301 a 400 L', '401 a 500 L', 'Acima de 500 L']),
   attr_portas_geladeira: L('Tipo', 'tipo', c => firstOf([c.t], [[/\bside by side\b/, 'Side by Side'], [/\bfrench door\b/, 'French Door'], [/\bmulti\s?door\b/, 'Multidoor'], [/\binverse\b|\bbottom freezer\b/, 'Inverse'], [/\bduplex\b|\b2 portas\b/, 'Duplex'], [/\bfreezer horizontal\b|\bhorizontal\b/, 'Freezer horizontal'], [/\bfreezer vertical\b/, 'Freezer vertical'], [/\bfrigobar\b/, 'Frigobar'], [/\bcervejeira\b|\badega\b/, 'Cervejeira e adega'], [/\bbebedouro\b|\bpurificador\b/, 'Bebedouro'], [/\b1 porta\b|\buma porta\b/, '1 porta']])),
-  attr_frost_free: L('Frost Free', 'frost-free', frostFree, ['Sim', 'Não']),
+  attr_frost_free: L('Frost Free', 'frost-free', frostFree, ['Sim', 'Não'], { only: 'Somente frost free' }),
   attr_kg: L('Capacidade', 'capacidade', c => { const v = firstNumber([c.t, labelled(c.d, 'capacidade(?: de lavagem)?') ?? ''], 'kg', 2, 30); return v ? `${fmt(v)} kg` : null; }, 'numeric'),
   attr_tipo_lavadora: L('Tipo', 'tipo', c => firstOf([c.t], [[/\blava e seca\b|\blava & seca\b|\bwashtower\b/, 'Lava e seca'], [/\btanquinho\b|\bsemiautomatica\b/, 'Tanquinho'], [/\bsecadora\b/, 'Secadora'], [/\blavadora\b|\bmaquina de lavar\b/, 'Lavadora']])),
   attr_tamanho_cama: L('Tamanho', 'tamanho', c => firstOf([c.t], BED_SIZES), ['Berço e infantil', 'Solteiro', 'Viúva', 'Casal', 'Queen', 'King', 'Super King']),
@@ -347,7 +348,8 @@ export const ATTRIBUTE_DEFS = {
   attr_tipo_aspirador: L('Tipo', 'tipo', c => firstOf([c.t], [[/\brobo\b/, 'Robô'], [/\bextratora\b|\bvaporizador\b|\bsteam\b|\bvapor\b/, 'Extratora e vapor'], [/\bvertical\b|\b2 em 1\b/, 'Vertical'], [/\bportatil\b|\bde mao\b|\bautomotivo\b/, 'Portátil'], [/\bpo e agua\b|\bagua e po\b|\bwet\b/, 'Pó e água'], [/\baspirador\b/, 'Aspirador'], [/\bmop\b|\brodo\b|\bvassoura\b|\bescova\b|\bbalde\b/, 'Limpeza manual']])),
   attr_va: L('Potência', 'potencia', c => { const v = firstNumber([c.t], 'va', 300, 20000); return band(v, [[600, 'Até 600 VA'], [1000, '601 a 1.000 VA'], [1500, '1.001 a 1.500 VA']], 'Acima de 1.500 VA'); }, ['Até 600 VA', '601 a 1.000 VA', '1.001 a 1.500 VA', 'Acima de 1.500 VA']),
   attr_aparelho: L('Para', 'aparelho', c => firstOf([c.t], APPLIANCE_FOR)),
-  attr_5g: L('5G', '5g', c => { const net = fold(spec(c, 'rede movel', 'rede', 'conectividade') ?? ''); return /\b5g\b/.test(c.t) || /\b5g\b/.test(net) ? 'Sim' : /\b4g\b|\blte\b/.test(net) || /\b4g\b|\blte\b/.test(c.t) ? 'Não' : null; }, ['Sim', 'Não']),
+  // Only a written 5G counts; a title without it (or with 4G/LTE) does not prove the phone lacks 5G.
+  attr_5g: L('5G', '5g', c => /\b5g\b/.test(c.t) || /\b5g\b/.test(fold(spec(c, 'rede movel', 'rede', 'conectividade') ?? '')) ? 'Sim' : null, ['Sim'], { only: 'Somente 5G' }),
   attr_plataforma: L('Plataforma', 'plataforma', platforms, 'count', { multi: true }),
   attr_volume_perfume: L('Volume', 'volume', c => { const v = firstNumber([c.t, str(c.raw.size)].map(fold), 'ml', 1, 1000); return band(v, [[30, 'Até 30 ml'], [60, '31 a 60 ml'], [100, '61 a 100 ml']], 'Acima de 100 ml'); }, ['Até 30 ml', '31 a 60 ml', '61 a 100 ml', 'Acima de 100 ml']),
   attr_concentracao: L('Concentração', 'concentracao', concentration),
@@ -427,7 +429,7 @@ export const TYPE_ATTRIBUTES: Readonly<Record<string, AttributeKey[]>> = Object.
   ...T('Eletrônicos', ['Fones de ouvido'], ['attr_conexao_audio', 'attr_tipo_fone']), ...T('Games', ['Fones de ouvido'], ['attr_conexao_audio', 'attr_tipo_fone', 'attr_plataforma']),
   ...T('Eletrônicos', ['Caixas de som'], ['attr_conexao_audio', 'attr_potencia_som']), ...T('Eletrônicos', ['Soundbars'], ['attr_canais', 'attr_potencia_som']), ...T('Casa', ['Soundbars'], ['attr_canais', 'attr_potencia_som']),
   ...T('Eletrônicos', ['Microfones'], ['attr_conexao_audio']), ...T('Eletrônicos', ['Mouses'], ['attr_conexao_periferico']), ...T('Eletrônicos', ['Teclados'], ['attr_tipo_teclado', 'attr_conexao_periferico']),
-  ...T('Eletrônicos', ['Roteadores e redes'], ['attr_wifi']), ...T('Eletrônicos', ['Câmeras e drones'], ['attr_resolucao_camera', 'attr_local_camera']), ...T('Eletrônicos', ['Webcams', 'Projetores'], ['attr_resolucao_camera']),
+  ...T('Eletrônicos', ['Roteadores Wi-Fi'], ['attr_wifi']), ...T('Eletrônicos', ['Câmeras e drones'], ['attr_resolucao_camera', 'attr_local_camera']), ...T('Eletrônicos', ['Webcams', 'Projetores'], ['attr_resolucao_camera']),
   ...T('Eletrônicos', ['Coolers e ventoinhas'], ['attr_tipo_cooler', 'attr_tamanho_cooler']), ...T('Eletrônicos', ['Placas de vídeo'], ['attr_gpu', 'attr_vram']), ...T('Games', ['Placas de vídeo'], ['attr_gpu', 'attr_vram']),
   ...T('Eletrônicos', ['Nobreaks e estabilizadores'], ['attr_va']), ...T('Casa', ['Nobreaks e estabilizadores'], ['attr_va']), ...T('Eletrônicos', ['Smartwatches'], ['attr_conexao_relogio', 'attr_caixa_relogio']),
   ...T('Casa', ['Air fryers'], ['attr_capacidade_l_fryer', 'attr_voltagem']), ...T('Casa', ['Fogões, fornos e cooktops'], ['attr_capacidade_l_forno', 'attr_bocas', 'attr_voltagem']), ...T('Casa', ['Micro-ondas'], ['attr_capacidade_l_forno', 'attr_voltagem']),

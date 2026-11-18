@@ -75,7 +75,7 @@ describe('group attributes', () => {
 describe('round 3', () => {
   it('reads RAM, Wi-Fi, Frost Free and air-conditioner kind from technical sheets and descriptions', () => {
     expect(attributeFields({ title: 'iPhone 17e 512GB Preto', spec_attributes: [{ name: 'Memória RAM', value: '8 GB' }] }, 'Celulares', 'Celulares')['attr_ram']).toBe('8 GB');
-    expect(attributeFields({ title: 'Roteador TP-Link Archer', description: 'Suporta Wi-Fi 6 com velocidade AX1500' }, 'Eletrônicos', 'Roteadores e redes')['attr_wifi']).toBe('Wi-Fi 6');
+    expect(attributeFields({ title: 'Roteador TP-Link Archer', description: 'Suporta Wi-Fi 6 com velocidade AX1500' }, 'Eletrônicos', 'Roteadores Wi-Fi')['attr_wifi']).toBe('Wi-Fi 6');
     expect(attributeFields({ title: 'Cervejeira Refribras 400 Litros', description: 'o sistema frost-free assegura operacao livre de gelo' }, 'Casa', 'Geladeiras e freezers')['attr_frost_free']).toBe('Sim');
     expect(attributeFields({ title: 'Ar-Condicionado LG Dual Inverter 24.000 BTU Frio 220V', description: 'O Ar-Condicionado Split LG Dual Inverter' }, 'Casa', 'Ar-condicionado')['attr_tipo_ar']).toBe('Split');
   });
@@ -97,5 +97,24 @@ describe('round 3', () => {
     expect(facets[0]?.values.map(v => v.value)).toEqual(['38', '40', '41,5']);
     expect(facets[0]?.others?.map(v => v.value)).toEqual(['G']);
     expect(facets[1]?.note).toBe('Um produto com variantes para mais de um público aparece em cada um');
+  });
+});
+
+describe('"Somente" checkboxes', () => {
+  const read = (department: string, type: string, title: string) => attributeFields({ title }, department, type);
+  it('5G is Sim only when written; 4G or no mention never becomes Não', () => {
+    expect(read('Celulares', 'Celulares', 'Smartphone Samsung Galaxy A16 5G 128GB')['attr_5g']).toBe('Sim');
+    expect(read('Celulares', 'Celulares', 'Smartphone Samsung Galaxy A06 4G 128GB')['attr_5g']).toBeNull();
+    expect(read('Celulares', 'Celulares', 'Apple iPhone 16 128GB Preto')['attr_5g']).toBeNull();
+  });
+  const facets = (key: 'attr_5g' | 'attr_frost_free', yes: number, total: number) =>
+    attributeFacets([key], { nbHits: total, facets: { [key]: { Sim: yes }, attr_present: { [key]: yes } } }, () => ({ Sim: yes }));
+  it('5G and frost free appear as one checkbox, even below 50% coverage', () => {
+    expect(facets('attr_5g', 20, 100)).toEqual([{ key: 'attr_5g', label: '5G', values: [{ value: 'Sim', count: 20 }], only: 'Somente 5G' }]);
+    expect(facets('attr_frost_free', 30, 100)[0]?.only).toBe('Somente frost free');
+  });
+  it('the checkbox is hidden when no product or every product has the value', () => {
+    expect(facets('attr_5g', 0, 100)).toHaveLength(0);
+    expect(facets('attr_frost_free', 100, 100)).toHaveLength(0);
   });
 });
