@@ -32,6 +32,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
+import { Route as OCodeRouteImport } from './routes/o.$code'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAlertasRouteImport } from './routes/_authenticated/admin.alertas'
@@ -179,6 +180,11 @@ const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
 const LojaSlugRoute = LojaSlugRouteImport.update({
   id: '/loja/$slug',
   path: '/loja/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OCodeRoute = OCodeRouteImport.update({
+  id: '/o/$code',
+  path: '/o/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
@@ -394,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
@@ -450,6 +457,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog': typeof BlogIndexRoute
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
@@ -509,6 +517,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/admin/alertas': typeof AuthenticatedAdminAlertasRoute
@@ -569,6 +578,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog/'
     | '/admin/alertas'
@@ -625,6 +635,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog'
     | '/admin/alertas'
@@ -683,6 +694,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog/'
     | '/_authenticated/admin/alertas'
@@ -741,6 +753,7 @@ export interface RootRouteChildren {
   AutorEduardoFerreiraRoute: typeof AutorEduardoFerreiraRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   LojaSlugRoute: typeof LojaSlugRoute
+  OCodeRoute: typeof OCodeRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
   ApiPublicStorePromoClickRoute: typeof ApiPublicStorePromoClickRoute
@@ -918,6 +931,13 @@ declare module '@tanstack/react-router' {
       path: '/loja/$slug'
       fullPath: '/loja/$slug'
       preLoaderRoute: typeof LojaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o/$code': {
+      id: '/o/$code'
+      path: '/o/$code'
+      fullPath: '/o/$code'
+      preLoaderRoute: typeof OCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produto/$id': {
@@ -1267,6 +1287,7 @@ const rootRouteChildren: RootRouteChildren = {
   AutorEduardoFerreiraRoute: AutorEduardoFerreiraRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   LojaSlugRoute: LojaSlugRoute,
+  OCodeRoute: OCodeRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
   ApiPublicStorePromoClickRoute: ApiPublicStorePromoClickRoute,

@@ -1464,6 +1464,45 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_link_budget: {
+        Row: {
+          minute: string
+          singleton: boolean
+          used: number
+        }
+        Insert: {
+          minute: string
+          singleton?: boolean
+          used: number
+        }
+        Update: {
+          minute?: string
+          singleton?: boolean
+          used?: number
+        }
+        Relationships: []
+      }
+      telegram_link_clicks: {
+        Row: {
+          created_at: string
+          device: string
+          id: number
+          post_id: string
+        }
+        Insert: {
+          created_at?: string
+          device: string
+          id?: never
+          post_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: never
+          post_id?: string
+        }
+        Relationships: []
+      }
       telegram_log: {
         Row: {
           created_at: string
@@ -1516,6 +1555,7 @@ export type Database = {
           attempts: number
           auto_approved: boolean
           blog_post_id: string | null
+          brand: string | null
           caption: string
           caption_edited: boolean
           created_at: string
@@ -1523,6 +1563,7 @@ export type Database = {
           deleted_at: string | null
           department: string | null
           details: Json
+          flags: string[]
           id: string
           image_url: string | null
           message_id: number | null
@@ -1536,6 +1577,7 @@ export type Database = {
           sending_until: string | null
           sent_at: string | null
           sent_price: number | null
+          short_code: string | null
           source: string
           status: string
           status_reason: string | null
@@ -1549,6 +1591,7 @@ export type Database = {
           attempts?: number
           auto_approved?: boolean
           blog_post_id?: string | null
+          brand?: string | null
           caption: string
           caption_edited?: boolean
           created_at?: string
@@ -1556,6 +1599,7 @@ export type Database = {
           deleted_at?: string | null
           department?: string | null
           details?: Json
+          flags?: string[]
           id?: string
           image_url?: string | null
           message_id?: number | null
@@ -1569,6 +1613,7 @@ export type Database = {
           sending_until?: string | null
           sent_at?: string | null
           sent_price?: number | null
+          short_code?: string | null
           source: string
           status?: string
           status_reason?: string | null
@@ -1582,6 +1627,7 @@ export type Database = {
           attempts?: number
           auto_approved?: boolean
           blog_post_id?: string | null
+          brand?: string | null
           caption?: string
           caption_edited?: boolean
           created_at?: string
@@ -1589,6 +1635,7 @@ export type Database = {
           deleted_at?: string | null
           department?: string | null
           details?: Json
+          flags?: string[]
           id?: string
           image_url?: string | null
           message_id?: number | null
@@ -1602,6 +1649,7 @@ export type Database = {
           sending_until?: string | null
           sent_at?: string | null
           sent_price?: number | null
+          short_code?: string | null
           source?: string
           status?: string
           status_reason?: string | null
@@ -1629,6 +1677,7 @@ export type Database = {
           repeat_min_drop_percent: number
           send_lock_until: string | null
           singleton: boolean
+          store_discount_min_percent: number
           subscribers: number | null
           subscribers_at: string | null
           updated_at: string
@@ -1653,6 +1702,7 @@ export type Database = {
           repeat_min_drop_percent?: number
           send_lock_until?: string | null
           singleton?: boolean
+          store_discount_min_percent?: number
           subscribers?: number | null
           subscribers_at?: string | null
           updated_at?: string
@@ -1677,6 +1727,7 @@ export type Database = {
           repeat_min_drop_percent?: number
           send_lock_until?: string | null
           singleton?: boolean
+          store_discount_min_percent?: number
           subscribers?: number | null
           subscribers_at?: string | null
           updated_at?: string
@@ -1917,6 +1968,14 @@ export type Database = {
       release_offer_sync_category: {
         Args: { _category: string; _execution_id: string }
         Returns: undefined
+      }
+      resolve_telegram_link: {
+        Args: { _code: string; _device: string }
+        Returns: {
+          page_path: string
+          post_id: string
+          source: string
+        }[]
       }
       save_awin_feed: {
         Args: {

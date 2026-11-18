@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { CAPTION_LIMIT, TELEGRAM_STATUSES } from './telegram-posts';
+import { CAPTION_LIMIT, CAPTION_RAW_LIMIT, TELEGRAM_STATUSES, visibleLength } from './telegram-posts';
 
 type Ctx = { supabase: { from: (t: 'user_roles') => any }; userId: string };
 /** Role check through the caller's own session; only then is the service client loaded. */
@@ -29,13 +29,15 @@ export const getTelegramQueue = createServerFn({ method: 'POST' }).middleware([r
     ]);
     if (settings.error || posts.error) throw new Error('Não foi possível ler a fila do Telegram.');
     const ids = (posts.data ?? []).filter(p => p.sent_at).map(p => p.id);
-    const visits = new Map<string, number>(), clicks = new Map<string, number>();
+    const visits = new Map<string, number>(), clicks = new Map<string, number>(), linkClicks = new Map<string, number>();
     if (ids.length) {
-      const [v, c] = await Promise.all([
+      const [v, c, l] = await Promise.all([
         db.from('telegram_post_visits').select('post_id').in('post_id', ids).limit(20_000),
         db.from('outbound_clicks').select('utm_content').eq('utm_source', 'telegram').in('utm_content', ids).limit(20_000),
+        db.from('telegram_link_clicks').select('post_id').in('post_id', ids).limit(20_000),
       ]);
       for (const row of v.data ?? []) visits.set(row.post_id, (visits.get(row.post_id) ?? 0) + 1);
+      for (const row of l.data ?? []) linkClicks.set(row.post_id, (linkClicks.get(row.post_id) ?? 0) + 1);
       for (const row of c.data ?? []) if (row.utm_content) clicks.set(row.utm_content, (clicks.get(row.utm_content) ?? 0) + 1);
     }
     const { send_lock_until: _lock, ...publicSettings } = settings.data;
@@ -45,13 +47,13 @@ export const getTelegramQueue = createServerFn({ method: 'POST' }).middleware([r
       counts: Object.fromEntries(counts) as Record<typeof TELEGRAM_STATUSES[number], number>,
       total: posts.count ?? 0,
       posts: (posts.data ?? []).map(p => ({ ...p, price: p.price === null ? null : Number(p.price), previous_price: p.previous_price === null ? null : Number(p.previous_price), percent: p.percent === null ? null : Number(p.percent),
-        sent_price: p.sent_price === null ? null : Number(p.sent_price), visits: visits.get(p.id) ?? 0, clicks: clicks.get(p.id) ?? 0 })),
+        sent_price: p.sent_price === null ? null : Number(p.sent_price), visits: visits.get(p.id) ?? 0, clicks: clicks.get(p.id) ?? 0, linkClicks: linkClicks.get(p.id) ?? 0 })),
       log: log.data ?? [],
     };
   });
 
 const settingsInput = z.object({
-  min_drop_percent: z.number().min(5).max(70), ml_min_cheaper_percent: z.number().min(1).max(70),
+  min_drop_percent: z.number().min(5).max(70), ml_min_cheaper_percent: z.number().min(1).max(70), store_discount_min_percent: z.number().min(5).max(90),
   max_per_day: z.number().int().min(0).max(100), min_interval_minutes: z.number().int().min(0).max(1440),
   window_start_hour: z.number().int().min(0).max(23), window_end_hour: z.number().int().min(1).max(24),
   max_per_store: z.number().int().min(0).max(100), max_per_department: z.number().int().min(0).max(100),
@@ -97,7 +99,7 @@ export const approveAndSchedule = createServerFn({ method: 'POST' }).middleware(
   return { ok: true };
 });
 
-export const editTelegramCaption = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string; caption: string }) => z.object({ id: z.string().uuid(), caption: z.string().trim().min(1).max(CAPTION_LIMIT) }).parse(input)).handler(async ({ data, context }) => {
+export const editTelegramCaption = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string; caption: string }) => z.object({ id: z.string().uuid(), caption: z.string().trim().min(1).max(CAPTION_RAW_LIMIT).refine(t => visibleLength(t) <= CAPTION_LIMIT, { message: `O texto visível passa de ${CAPTION_LIMIT} caracteres.` }) }).parse(input)).handler(async ({ data, context }) => {
   const { db } = await adminDb(context);
   const { data: rows, error } = await db.from('telegram_posts').update({ caption: data.caption, caption_edited: true, updated_at: new Date().toISOString() }).eq('id', data.id).in('status', ['rascunho', 'aprovado']).select('id');
   if (error || !rows?.length) throw new Error('Só dá para editar rascunhos e posts aprovados ainda não enviados.');
@@ -135,10 +137,10 @@ export const sendTelegramTest = createServerFn({ method: 'POST' }).middleware([r
   return { messageId: result.result.message_id };
 });
 
-export const generateTelegramDrafts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+export const generateTelegramDrafts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { replaceOpenDrafts?: boolean } | undefined) => z.object({ replaceOpenDrafts: z.boolean().optional() }).parse(input ?? {})).handler(async ({ data, context }) => {
   const { db } = await adminDb(context);
   const { generateDrafts } = await import('./telegram.server');
-  return generateDrafts(db);
+  return generateDrafts(db, { replaceOpenDrafts: data.replaceOpenDrafts ?? false });
 });
 
 export const refreshTelegramSubscribers = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

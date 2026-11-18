@@ -2,14 +2,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
-import { storeDisplayName } from './store-pages';
+import { storeDisplayName, storeSlug } from './store-pages';
 import { departmentLabel } from './departments';
-import { buildCaption, checkSend, mlSellerLabel, postLink, saoPauloParts, SITE_URL, storeBlocked, TELEGRAM_CHANNEL, type SentPost, type TelegramRules, type TelegramSource } from './telegram-posts';
+import { BUTTON_TEXT, buildCaption, checkSend, historyFacts, MIN_IMAGE_SIDE, mlSellerLabel, newShortCode, saoPauloParts, shortLink, SITE_URL, storeBlocked, storeDiscountExcluded, TELEGRAM_CHANNEL, type ProductCaption, type SentPost, type TelegramRules, type TelegramSource } from './telegram-posts';
+import { imageSize } from './image-size';
+import { productGalleryImages } from './product-gallery';
 
 type Db = SupabaseClient<Database>;
 type Post = Database['public']['Tables']['telegram_posts']['Row'];
 type Settings = Database['public']['Tables']['telegram_settings']['Row'];
-const DRAFTS_PER_SOURCE = 10;
+const DRAFTS_PER_SOURCE = 5;
 const DRAFTS_PER_STORE = 3;
 /** Same ceiling as /quedas-de-preco: a gap above 70% almost always means a different product or a listing error. */
 const MAX_GAP_PERCENT = 70;
@@ -57,19 +59,19 @@ const rulesOf = (s: Settings): TelegramRules => ({ max_per_day: s.max_per_day, m
 
 async function sentPosts(db: Db, days: number): Promise<SentPost[]> {
   const since = new Date(Date.now() - Math.max(days, 2) * 86_400_000).toISOString();
-  const { data, error } = await db.from('telegram_posts').select('object_id,store,department,sent_at,sent_price').not('sent_at', 'is', null).gte('sent_at', since).limit(2000);
+  const { data, error } = await db.from('telegram_posts').select('object_id,store,department,sent_at,sent_price,source,brand').not('sent_at', 'is', null).gte('sent_at', since).limit(2000);
   if (error) throw new Error('Não foi possível ler os posts enviados.');
   return (data ?? []).map(r => ({ ...r, sent_at: r.sent_at!, sent_price: r.sent_price === null ? null : Number(r.sent_price) }));
 }
 
-/** Current visible catalog entries (available, approved, not hidden) by id. */
+/** Current visible catalog entries (available, approved, not hidden) by id, with the raw hit for brand/type. */
 async function catalogHits(ids: string[]) {
-  const out = new Map<string, ReturnType<typeof relatedOffer>>();
+  const out = new Map<string, ReturnType<typeof relatedOffer> & { brand: string | null }>();
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
     if (!chunk.length) continue;
     const result = await searchPublicProducts({ filters: `(${chunk.map(id => `objectID:${JSON.stringify(id)}`).join(' OR ')})`, limit: 100 });
-    for (const hit of result.hits) out.set(hit.objectID, relatedOffer(hit));
+    for (const hit of result.hits) out.set(hit.objectID, { ...relatedOffer(hit), brand: hit.brand ?? null });
   }
   return out;
 }
@@ -81,19 +83,83 @@ async function currentMlOffer(db: Db, objectId: string) {
 }
 
 const absolute = (url: string | null) => !url ? null : url.startsWith('http') ? url : `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+/** Mercado Livre pictures: never the thumbnail variant, always the full "-O" picture. */
+const fullMlPicture = (url: string) => /mlstatic\.com/.test(url) ? url.replace('/D_Q_NP_', '/D_NQ_NP_').replace(/-[A-Z](\.(?:jpg|jpeg|webp|png))$/i, '-O$1') : url;
 
-/** Create "Rascunho" posts from the three sources; duplicates and blocked stores are skipped. */
-export async function generateDrafts(db: Db) {
+/** First bytes of the photo are enough to read its size; null when it cannot be read. */
+export async function measureImage(url: string) {
+  try {
+    const response = await fetch(url, { headers: { Range: 'bytes=0-131071', Accept: 'image/*' }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
+    if (!response.ok || !response.body) return null;
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = []; let total = 0;
+    while (total < 131072) { const { done, value } = await reader.read(); if (done || !value) break; chunks.push(value); total += value.length; }
+    await reader.cancel().catch(() => undefined);
+    const bytes = new Uint8Array(total); let offset = 0;
+    for (const c of chunks) { bytes.set(c, offset); offset += c.length; }
+    return imageSize(bytes);
+  } catch { return null; }
+}
+
+/** Main photo at the product page's size (800 px gallery image); below 500 px the post goes without photo. */
+async function choosePhoto(candidates: string[]) {
+  const main = productGalleryImages(candidates.filter(Boolean).map(fullMlPicture))[0] ?? null;
+  if (!main) return { image: null, flags: ['sem_imagem'], size: null };
+  const size = await measureImage(main);
+  if (!size || size.width < MIN_IMAGE_SIDE || size.height < MIN_IMAGE_SIDE) return { image: null, flags: ['imagem_pequena'], size };
+  return { image: main, flags: [] as string[], size };
+}
+
+type Facts = { images: string[]; attributes: Array<{ name: string; value: string }>; description: string | null; history: Array<{ date: string; price: number }>; brand: string | null };
+async function productFacts(objectId: string, fallbackImage: string | null, brand: string | null): Promise<Facts> {
+  if (objectId.startsWith('awin-') || objectId.startsWith('lomadee-')) {
+    const { getAwinProductDetail } = await import('./awin-product.server');
+    const detail = await getAwinProductDetail(objectId).catch(() => null);
+    if (detail) return { images: [...detail.images, ...(detail.pageImages ?? [])], attributes: detail.attributes.map(a => ({ name: a.name, value: a.value })),
+      description: detail.description || null, history: detail.priceHistory, brand: brand ?? detail.attributes.find(a => /^marca$/i.test(a.name))?.value ?? null };
+  }
+  const { readRealPriceHistory } = await import('./price-history.server');
+  const history = (await readRealPriceHistory(objectId).catch(() => new Map())).get(objectId) ?? [];
+  return { images: fallbackImage ? [fallbackImage] : [], attributes: [], description: null, history: history.map((h: { date: string; price: number }) => ({ date: h.date, price: h.price })), brand };
+}
+
+/** Active coupon of the same store, linked by the store identifier (as on /loja/<slug>). */
+async function storeCoupons() {
+  try {
+    const [{ readVisibleCoupons }, { couponIsCurrent }] = await Promise.all([import('./coupons.server'), import('./store-promo')]);
+    const coupons = (await readVisibleCoupons()).filter(c => couponIsCurrent(c) && c.store_slug && c.code);
+    return (store: string) => coupons.find(c => c.store_slug === storeSlug(store))?.code ?? null;
+  } catch { return () => null; }
+}
+
+async function inBatches<T, R>(items: T[], size: number, run: (item: T) => Promise<R>) {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += size) out.push(...await Promise.all(items.slice(i, i + size).map(run)));
+  return out;
+}
+
+type Candidate = {
+  source: Exclude<TelegramSource, 'blog'>; dedupe: string; objectId: string; title: string; store: string; department: string | null; brand: string | null;
+  fallbackImage: string | null; pagePath: string; price: number; previous: number; percent: number; seenAt: Date; details: Record<string, unknown>;
+  seller?: string; mainStore?: string;
+};
+
+/** Create "Rascunho" posts from the four sources; duplicates and blocked stores are skipped. */
+export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: boolean } = {}) {
   const settings = await readSettings(db);
   const rules = rulesOf(settings);
   const now = new Date();
+  if (options.replaceOpenDrafts) {
+    const { data: old } = await db.from('telegram_posts').select('id,dedupe_key').eq('status', 'rascunho').limit(500);
+    for (const row of old ?? []) await db.from('telegram_posts').update({ status: 'cancelado', status_reason: 'Substituído por um rascunho no novo formato.', dedupe_key: `${row.dedupe_key}:substituido:${row.id}`, updated_at: now.toISOString() }).eq('id', row.id);
+  }
   const sent = await sentPosts(db, settings.repeat_days);
   const { data: open } = await db.from('telegram_posts').select('object_id,blog_post_id').in('status', ['rascunho', 'aprovado']).limit(2000);
   const openObjects = new Set((open ?? []).map(r => r.object_id).filter(Boolean));
-  const created: Record<TelegramSource, number> = { quedas: 0, mercadolivre: 0, blog: 0 };
-  const insert = async (row: Omit<Database['public']['Tables']['telegram_posts']['Insert'], 'caption' | 'id'>, caption: (id: string) => string, source: TelegramSource) => {
-    const id = crypto.randomUUID();
-    const { data, error } = await db.from('telegram_posts').upsert({ ...row, id, caption: caption(id) }, { onConflict: 'dedupe_key', ignoreDuplicates: true }).select('id');
+  const created: Record<TelegramSource, number> = { quedas: 0, mercadolivre: 0, desconto_loja: 0, blog: 0 };
+  const couponOf = await storeCoupons();
+  const insert = async (row: Omit<Database['public']['Tables']['telegram_posts']['Insert'], 'caption' | 'id' | 'short_code'>, caption: string, source: TelegramSource) => {
+    const { data, error } = await db.from('telegram_posts').upsert({ ...row, id: crypto.randomUUID(), short_code: newShortCode(), caption }, { onConflict: 'dedupe_key', ignoreDuplicates: true }).select('id');
     if (error) { await telegramLog(db, 'error', `Falha ao criar rascunho (${source}): ${error.message}`); return; }
     if (data?.length) { created[source]++; if (row.object_id) openObjects.add(row.object_id); }
   };
@@ -102,62 +168,102 @@ export async function generateDrafts(db: Db) {
     const check = checkSend({ post: { source: 'quedas', object_id: objectId, store: null, department: null, price }, rules: { ...rules, window_start_hour: 0, window_end_hour: 24, max_per_day: 1e6, min_interval_minutes: 0 }, now, sent, current: { available: true, price } });
     return !check.ok;
   };
+  const usable = (objectId: string, store: string, price: number) => !openObjects.has(objectId) && !storeBlocked(store, rules.blocked_stores) && !repeatBlocked(objectId, price);
+  const { suggestBullets, lastTelegramAiError } = await import('./telegram-ai.server');
+  let aiFailures = 0;
+
+  /** Photo, history facts, coupon and AI bullets, then the HTML caption. */
+  const draft = async (c: Candidate) => {
+    const facts = await productFacts(c.objectId, c.fallbackImage, c.brand);
+    const [photo, ai] = await Promise.all([choosePhoto(facts.images.length ? facts.images : c.fallbackImage ? [c.fallbackImage] : []), suggestBullets({ title: c.title, brand: facts.brand, attributes: facts.attributes, description: facts.description })]);
+    if (!ai) aiFailures++;
+    const history = historyFacts(facts.history, now, c.price, c.previous);
+    const coupon = c.source === 'mercadolivre' ? null : couponOf(c.store);
+    const captionInput = { source: c.source, title: c.title, store: c.store, price: c.price, previousPrice: c.previous, percent: c.percent, seenAt: c.seenAt,
+      coupon, bullets: ai?.benefits ?? [], weakness: ai?.weakness ?? null, lowestDays: history.lowestDays, previousInHistory: history.previousSeen,
+      ...(c.seller ? { seller: c.seller } : {}), ...(c.mainStore ? { mainStore: c.mainStore } : {}) } satisfies ProductCaption;
+    const flags = [...photo.flags, ...(ai && (ai.benefits.length || ai.weakness) ? ['sugerido_ia'] : [])];
+    await insert({ source: c.source, dedupe_key: c.dedupe, object_id: c.objectId, title: c.title, store: c.store, department: c.department, brand: facts.brand, image_url: photo.image, page_path: c.pagePath,
+      price: c.price, previous_price: c.previous, percent: c.percent, price_seen_at: c.seenAt.toISOString(), flags,
+      details: { ...c.details, caption: { coupon, bullets: captionInput.bullets, weakness: captionInput.weakness, lowestDays: history.lowestDays, previousInHistory: history.previousSeen, seller: c.seller ?? null, mainStore: c.mainStore ?? null }, imageSize: photo.size } },
+      buildCaption(captionInput), c.source);
+  };
 
   // 1. Price drops: the same rule as /quedas-de-preco, from the configured minimum.
   try {
     const { loadPriceDrops } = await import('./price-drops.server');
     const drops = (await loadPriceDrops()).filter(d => d.dropPercent >= Number(settings.min_drop_percent)).sort((a, b) => b.dropPercent - a.dropPercent);
-    const perStore = new Map<string, number>();
+    const perStore = new Map<string, number>(); const picked: Candidate[] = [];
     for (const drop of drops) {
-      if (created.quedas >= DRAFTS_PER_SOURCE) break;
+      if (picked.length >= DRAFTS_PER_SOURCE) break;
       const store = storeDisplayName(drop.store);
-      // At most three new drafts per store per run, so one big catalog cannot fill the queue.
-      if ((perStore.get(store) ?? 0) >= DRAFTS_PER_STORE) continue;
-      if (openObjects.has(drop.id) || storeBlocked(store, rules.blocked_stores) || repeatBlocked(drop.id, drop.currentPrice)) continue;
+      if ((perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(drop.id, store, drop.currentPrice)) continue;
       perStore.set(store, (perStore.get(store) ?? 0) + 1);
-      const path = `/produto/${drop.id}`;
-      await insert({ source: 'quedas', dedupe_key: `quedas:${drop.id}:${drop.currentPrice}`, object_id: drop.id, title: drop.title, store, department: drop.category ? departmentLabel(drop.category) : null, image_url: drop.imageUrl, page_path: path,
-        price: drop.currentPrice, previous_price: drop.previousPrice, percent: drop.dropPercent, price_seen_at: now.toISOString(), details: { changedAt: drop.changedAt } },
-        id => buildCaption({ source: 'quedas', title: drop.title, store, previousPrice: drop.previousPrice, price: drop.currentPrice, percent: drop.dropPercent, seenAt: now, link: postLink(path, 'quedas', id) }), 'quedas');
+      picked.push({ source: 'quedas', dedupe: `quedas:${drop.id}:${drop.currentPrice}`, objectId: drop.id, title: drop.title, store, department: drop.category ? departmentLabel(drop.category) : null, brand: null,
+        fallbackImage: drop.imageUrl, pagePath: `/produto/${drop.id}`, price: drop.currentPrice, previous: drop.previousPrice, percent: drop.dropPercent, seenAt: now, details: { changedAt: drop.changedAt } });
     }
+    const hits = await catalogHits(picked.map(p => p.objectId));
+    await inBatches(picked.map(p => ({ ...p, brand: hits.get(p.objectId)?.brand ?? null })), 5, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos de quedas de preço: ${error instanceof Error ? error.message : 'erro'}`); }
 
   // 2. Mercado Livre: a green-reputation offer at least X% below the page's main offer.
   try {
     const { data: candidates, error } = await db.rpc('telegram_ml_candidates', { _min_percent: Number(settings.ml_min_cheaper_percent), _limit: 60 });
     if (error) throw new Error(error.message);
-    const usable = (candidates ?? []).filter(c => Number(c.cheaper_percent) <= MAX_GAP_PERCENT);
-    const hits = await catalogHits(usable.map(c => c.object_id));
-    const { data: depts } = await db.from('ml_pilot_products').select('object_id,department').in('object_id', usable.map(c => c.object_id));
+    const list = (candidates ?? []).filter(c => Number(c.cheaper_percent) <= MAX_GAP_PERCENT);
+    const hits = await catalogHits(list.map(c => c.object_id));
+    const { data: depts } = await db.from('ml_pilot_products').select('object_id,department').in('object_id', list.map(c => c.object_id));
     const departmentOf = new Map((depts ?? []).map(d => [d.object_id, departmentLabel(d.department)]));
-    for (const c of usable) {
-      if (created.mercadolivre >= DRAFTS_PER_SOURCE) break;
+    const picked: Candidate[] = [];
+    for (const c of list) {
+      if (picked.length >= DRAFTS_PER_SOURCE) break;
       const offer = hits.get(c.object_id);
       if (!offer || Math.abs(offer.price - Number(c.our_price)) > 0.01) continue; // the main offer must still be the one on the page
-      const store = storeDisplayName(offer.store);
       const price = Number(c.ml_price);
-      if (openObjects.has(c.object_id) || storeBlocked('Mercado Livre', rules.blocked_stores) || repeatBlocked(c.object_id, price)) continue;
-      const path = `/produto/${c.object_id}`;
-      const seen = new Date(c.verified_at);
+      if (!usable(c.object_id, 'Mercado Livre', price)) continue;
+      const mainStore = storeDisplayName(offer.store);
       const seller = mlSellerLabel(c);
-      await insert({ source: 'mercadolivre', dedupe_key: `mercadolivre:${c.object_id}:${c.item_id}:${price}`, object_id: c.object_id, title: offer.title, store: 'Mercado Livre', department: departmentOf.get(c.object_id) ?? offer.category, image_url: offer.imageUrl, page_path: path,
-        price, previous_price: Number(c.our_price), percent: Number(c.cheaper_percent), price_seen_at: seen.toISOString(), details: { itemId: c.item_id, seller, mainStore: store, mainPrice: Number(c.our_price) } },
-        id => buildCaption({ source: 'mercadolivre', title: offer.title, store, mainPrice: Number(c.our_price), price, percent: Number(c.cheaper_percent), seller, seenAt: seen, link: postLink(path, 'mercadolivre', id) }), 'mercadolivre');
+      picked.push({ source: 'mercadolivre', dedupe: `mercadolivre:${c.object_id}:${c.item_id}:${price}`, objectId: c.object_id, title: offer.title, store: 'Mercado Livre', department: departmentOf.get(c.object_id) ?? offer.category, brand: offer.brand,
+        fallbackImage: offer.imageUrl, pagePath: `/produto/${c.object_id}`, price, previous: Number(c.our_price), percent: Number(c.cheaper_percent), seenAt: new Date(c.verified_at),
+        details: { itemId: c.item_id, seller, mainStore, mainPrice: Number(c.our_price) }, seller, mainStore });
     }
+    await inBatches(picked, 5, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos do Mercado Livre: ${error instanceof Error ? error.message : 'erro'}`); }
 
-  // 3. Blog: every article published after the Telegram queue was created.
+  // 3. Store discount: "de" price informed by the store, at least X% off, in stock; one brand per run (and per day at send).
+  try {
+    const min = Number(settings.store_discount_min_percent);
+    const result = await searchPublicProducts({ filters: `discountPercent >= ${min} AND discountPercent <= ${MAX_GAP_PERCENT}`, limit: 100 });
+    const brands = new Set<string>(); const perStore = new Map<string, number>(); const picked: Candidate[] = [];
+    for (const hit of result.hits) {
+      if (picked.length >= DRAFTS_PER_SOURCE) break;
+      const offer = relatedOffer(hit);
+      const original = Number(hit.originalPrice), price = Number(hit.price);
+      if (!(original > price && price > 0) || storeDiscountExcluded({ title: offer.title, audience: (hit.audience ?? []).join(' '), productType: hit.productType ?? null, category: offer.category })) continue;
+      const store = storeDisplayName(offer.store);
+      const brand = (hit.brand ?? '').trim();
+      const brandKey = brand.toLocaleLowerCase('pt-BR');
+      if (!brand || brands.has(brandKey) || (perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(hit.objectID, store, price)) continue;
+      brands.add(brandKey); perStore.set(store, (perStore.get(store) ?? 0) + 1);
+      picked.push({ source: 'desconto_loja', dedupe: `desconto_loja:${hit.objectID}:${price}`, objectId: hit.objectID, title: offer.title, store, department: offer.category ? departmentLabel(offer.category) : null, brand,
+        fallbackImage: offer.imageUrl, pagePath: `/produto/${hit.objectID}`, price, previous: original, percent: Number(hit.discountPercent ?? ((original - price) / original) * 100), seenAt: now, details: { storeDiscount: true } });
+    }
+    await inBatches(picked, 5, draft);
+  } catch (error) { await telegramLog(db, 'error', `Rascunhos de desconto da loja: ${error instanceof Error ? error.message : 'erro'}`); }
+
+  // 4. Blog: every article published after the Telegram queue was created.
   try {
     const { data: posts, error } = await db.from('posts').select('id,slug,titulo,resumo,imagem_url,publicado_em').eq('status', 'publicado')
       .lte('publicado_em', now.toISOString()).gte('publicado_em', settings.blog_since).order('publicado_em', { ascending: true }).limit(20);
     if (error) throw new Error(error.message);
     for (const p of posts ?? []) {
-      const path = `/blog/${p.slug}`;
-      await insert({ source: 'blog', dedupe_key: `blog:${p.id}`, blog_post_id: p.id, title: p.titulo, store: null, department: 'Blog', image_url: absolute(p.imagem_url), page_path: path, price_seen_at: now.toISOString() },
-        id => buildCaption({ source: 'blog', title: p.titulo, summary: p.resumo, link: postLink(path, 'blog', id) }), 'blog');
+      const photo = await choosePhoto(p.imagem_url ? [absolute(p.imagem_url)!] : []);
+      await insert({ source: 'blog', dedupe_key: `blog:${p.id}`, blog_post_id: p.id, title: p.titulo, store: null, department: 'Blog', image_url: photo.image, page_path: `/blog/${p.slug}`, price_seen_at: now.toISOString(), flags: photo.flags },
+        buildCaption({ source: 'blog', title: p.titulo, summary: p.resumo }), 'blog');
     }
   } catch (error) { await telegramLog(db, 'error', `Rascunhos do blog: ${error instanceof Error ? error.message : 'erro'}`); }
 
+  if (aiFailures) await telegramLog(db, 'warning', `Destaques por IA indisponíveis em ${aiFailures} rascunho(s); foram criados sem destaques. ${lastTelegramAiError()}`.trim());
   await db.from('telegram_settings').update({ drafts_generated_at: now.toISOString() }).eq('singleton', true);
   return created;
 }
@@ -186,9 +292,12 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
     let fresh: { price: number; previous: number | null; percent: number | null; store?: string } | null = null;
     if (post.source !== 'blog' && post.object_id) {
       const offer = (await catalogHits([post.object_id])).get(post.object_id);
-      if (post.source === 'quedas') {
+      if (post.source === 'quedas' || post.source === 'desconto_loja') {
         current = offer ? { available: true, price: offer.price } : { available: false, price: null };
-        if (offer && post.previous_price) fresh = { price: offer.price, previous: Number(post.previous_price), percent: (Number(post.previous_price) - offer.price) / Number(post.previous_price) * 100 };
+        const previous = post.source === 'desconto_loja' ? (offer?.originalPrice ?? null) : (post.previous_price === null ? null : Number(post.previous_price));
+        if (offer && previous && previous > offer.price) fresh = { price: offer.price, previous, percent: (previous - offer.price) / previous * 100 };
+        // A store discount that disappeared is no longer the offer that was approved.
+        if (post.source === 'desconto_loja' && offer && !fresh) current = { available: false, price: null };
       } else {
         const ml = await currentMlOffer(db, post.object_id);
         current = offer && ml ? { available: true, price: ml.price } : { available: false, price: null };
@@ -196,7 +305,7 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
         if (fresh && (fresh.percent ?? 0) > MAX_GAP_PERCENT) current = { available: false, price: null };
       }
     }
-    const check = checkSend({ post: { source: post.source as TelegramSource, object_id: post.object_id, store: post.store, department: post.department, price: post.price === null ? null : Number(post.price) }, rules: rulesOf(settings), now, sent: await sentPosts(db, settings.repeat_days), current });
+    const check = checkSend({ post: { source: post.source as TelegramSource, object_id: post.object_id, store: post.store, department: post.department, brand: post.brand, price: post.price === null ? null : Number(post.price) }, rules: rulesOf(settings), now, sent: await sentPosts(db, settings.repeat_days), current });
     if (!check.ok) {
       if (check.action === 'cancel') {
         await db.from('telegram_posts').update({ status: 'cancelado', status_reason: check.reason, updated_at: now.toISOString() }).eq('id', post.id);
@@ -205,23 +314,36 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
       }
       return { status: 'aguardando', reason: check.reason };
     }
-    // Unedited captions are refreshed with the price just checked and its time.
+    // Unedited captions are rebuilt with the price just checked and its time; edited ones go exactly as written.
     let caption = post.caption;
     if (!post.caption_edited && fresh && post.source !== 'blog') {
-      const link = postLink(post.page_path, post.source as TelegramSource, post.id);
-      const details = post.details as { seller?: string; mainStore?: string };
-      caption = post.source === 'quedas'
-        ? buildCaption({ source: 'quedas', title: post.title, store: post.store ?? '', previousPrice: fresh.previous!, price: fresh.price, percent: fresh.percent!, seenAt: now, link })
-        : buildCaption({ source: 'mercadolivre', title: post.title, store: fresh.store ?? details.mainStore ?? '', mainPrice: fresh.previous!, price: fresh.price, percent: fresh.percent!, seller: details.seller ?? 'vendedor do Mercado Livre com reputação verde', seenAt: now, link });
+      const saved = ((post.details as { caption?: Partial<ProductCaption> & { seller?: string | null; mainStore?: string | null } }).caption) ?? {};
+      caption = buildCaption({ source: post.source as ProductCaption['source'], title: post.title, store: post.store ?? '', price: fresh.price, previousPrice: fresh.previous!, percent: fresh.percent!, seenAt: now,
+        coupon: saved.coupon ?? null, bullets: saved.bullets ?? [], weakness: saved.weakness ?? null, previousInHistory: saved.previousInHistory ?? false,
+        // "Menor preço dos últimos N dias" stays only if the price did not go up since the draft.
+        lowestDays: post.price !== null && fresh.price <= Number(post.price) + 0.005 ? saved.lowestDays ?? null : null,
+        ...(saved.seller ? { seller: saved.seller } : {}), ...(fresh.store ?? saved.mainStore ? { mainStore: (fresh.store ?? saved.mainStore)! } : {}) });
     }
+    const shortCode = post.short_code ?? newShortCode();
+    if (!post.short_code) await db.from('telegram_posts').update({ short_code: shortCode }).eq('id', post.id);
+    const link = shortLink(shortCode);
+    const button = { inline_keyboard: [[{ text: BUTTON_TEXT[post.source as TelegramSource], url: link }]] };
     await db.from('telegram_posts').update({ attempts: post.attempts + 1 }).eq('id', post.id);
-    let result = post.image_url
-      ? await telegramApi<{ message_id: number }>(db, 'sendPhoto', { chat_id: TELEGRAM_CHANNEL, photo: post.image_url, caption })
-      : await telegramApi<{ message_id: number }>(db, 'sendMessage', { chat_id: TELEGRAM_CHANNEL, text: caption });
-    if (!result.ok && post.image_url && result.status === 400 && /photo|image|file|url|wrong type/i.test(result.description)) {
-      await telegramLog(db, 'warning', `Telegram recusou a foto (${result.description}); enviando só o texto.`, post.id);
+    // HTML with a button; fallbacks: photo refused → text only; button refused → the same short link as a clickable line; markup refused → the text as written.
+    let usePhoto = !!post.image_url, useButton = true, useHtml = true;
+    let result: Awaited<ReturnType<typeof telegramApi<{ message_id: number }>>>;
+    for (let attempt = 0; ; attempt++) {
+      const text = useButton ? caption : `${caption}\n\n${useHtml ? `<a href="${link}">${BUTTON_TEXT[post.source as TelegramSource]}</a>` : `${BUTTON_TEXT[post.source as TelegramSource]}: ${link}`}`;
+      const common = { chat_id: TELEGRAM_CHANNEL, ...(useHtml ? { parse_mode: 'HTML' } : {}), ...(useButton ? { reply_markup: button } : {}) };
+      result = usePhoto
+        ? await telegramApi<{ message_id: number }>(db, 'sendPhoto', { ...common, photo: post.image_url, caption: text })
+        : await telegramApi<{ message_id: number }>(db, 'sendMessage', { ...common, text, link_preview_options: { is_disabled: true } });
+      if (result.ok || result.status !== 400 || attempt >= 3) break;
+      if (useHtml && /parse entities|can't find end|unsupported start tag|unexpected end tag/i.test(result.description)) { useHtml = false; await telegramLog(db, 'warning', `Telegram não aceitou a formatação (${result.description}); enviando o texto como foi escrito.`, post.id); }
+      else if (useButton && /button|reply markup|inline keyboard|BUTTON_URL/i.test(result.description)) { useButton = false; await telegramLog(db, 'warning', `Telegram recusou o botão (${result.description}); enviando o link curto no texto.`, post.id); }
+      else if (usePhoto && /photo|image|file|wrong type|IMAGE_PROCESS|webpage/i.test(result.description)) { usePhoto = false; await telegramLog(db, 'warning', `Telegram recusou a foto (${result.description}); enviando só o texto.`, post.id); }
+      else break;
       await sleep(1100);
-      result = await telegramApi<{ message_id: number }>(db, 'sendMessage', { chat_id: TELEGRAM_CHANNEL, text: caption });
     }
     if (!result.ok) {
       const finalFail = result.status !== 429 && result.status !== 0 || post.attempts + 1 >= 3;

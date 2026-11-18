@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { CalendarClock, Check, ExternalLink, Pencil, RefreshCw, Send, Trash2, X } from 'lucide-react';
@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { AdminAction, useAdminConfirmation } from './AdminAction';
-import { CAPTION_LIMIT, SOURCE_LABEL, STATUS_LABEL, TELEGRAM_CHANNEL, TELEGRAM_STATUSES, money, percentText, type TelegramSource, type TelegramStatus } from '@/lib/telegram-posts';
+import { BUTTON_TEXT, CAPTION_LIMIT, FLAG_LABEL, SOURCE_LABEL, STATUS_LABEL, TELEGRAM_CHANNEL, TELEGRAM_STATUSES, money, percentText, shortLink, visibleLength, type TelegramSource, type TelegramStatus } from '@/lib/telegram-posts';
 import { approveAndSchedule, approveAndSendNow, deleteTelegramMessage, editTelegramCaption, generateTelegramDrafts, getTelegramQueue, refreshTelegramSubscribers, saveTelegramSettings, sendTelegramTest, setTelegramPostStatus, setTelegramSwitch } from '@/lib/telegram.functions';
 
 const when = (iso: string | null | undefined) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '—';
@@ -30,7 +30,7 @@ export function TelegramQueue() {
   if (isPending) return <p className="py-6 text-muted-foreground">Carregando a fila…</p>;
   if (isError || !data) return <p role="alert" className="py-6 text-destructive">Não foi possível carregar a fila do Telegram. {errorText(error)}</p>;
   return <div className="space-y-8">
-    <p className="max-w-3xl text-sm text-muted-foreground">Posts para o canal {TELEGRAM_CHANNEL}. Rascunhos são criados a cada 30 minutos a partir das quedas de preço, das ofertas mais baratas do Mercado Livre e dos artigos novos do blog. Nada vai ao canal sem a sua aprovação, a não ser que o envio automático esteja ligado. Todas as regras são checadas de novo no instante do envio.</p>
+    <p className="max-w-3xl text-sm text-muted-foreground">Posts para o canal {TELEGRAM_CHANNEL}. Rascunhos são criados a cada 30 minutos a partir das quedas de preço, das ofertas mais baratas do Mercado Livre, dos descontos informados pelas lojas e dos artigos novos do blog. Cada post leva a foto principal do produto, o texto em formato fixo e o botão “👉 Ver oferta” com um link curto do site; os destaques ✨ são sugeridos por IA só com os dados do produto. Nada vai ao canal sem a sua aprovação, a não ser que o envio automático esteja ligado. Todas as regras são checadas de novo no instante do envio.</p>
     <Connection data={data} refresh={refresh} />
     <Rules data={data} refresh={refresh} />
     <section aria-labelledby="queue-heading">
@@ -76,7 +76,8 @@ function Connection({ data, refresh }: { data: Queue; refresh: () => Promise<voi
       <h2 className="font-semibold">Envios</h2>
       <label className="mt-3 flex items-center justify-between gap-3 text-sm"><span><strong>Pausar todos os envios</strong><br /><span className="text-xs text-muted-foreground">Inclui agendados e envio automático.</span></span><Switch checked={s.paused} onCheckedChange={v => void flip('paused', v)} aria-label="Pausar todos os envios" /></label>
       <label className="mt-3 flex items-center justify-between gap-3 text-sm"><span><strong>Envio automático</strong><br /><span className="text-xs text-muted-foreground">Desligado: só vai o que você aprovar.</span></span><Switch checked={s.auto_send} onCheckedChange={v => void flip('auto_send', v)} aria-label="Envio automático" /></label>
-      <div className="mt-3"><AdminAction writes variant="outline" description="Procura agora novos rascunhos nas três fontes (o mesmo que acontece a cada 30 minutos). Não envia nada." onClick={async () => { const r = await generate(); toast.success(`Novos rascunhos: ${r.quedas} de quedas, ${r.mercadolivre} do Mercado Livre, ${r.blog} do blog.`); await refresh(); }}><RefreshCw className="size-4" />Gerar rascunhos agora</AdminAction></div>
+      <div className="mt-3"><AdminAction writes variant="outline" description="Procura agora novos rascunhos nas quatro fontes (o mesmo que acontece a cada 30 minutos). Não envia nada." onClick={async () => { const r = await generate({ data: {} }); toast.success(draftsToast(r)); await refresh(); }}><RefreshCw className="size-4" />Gerar rascunhos agora</AdminAction></div>
+      <div className="mt-3"><AdminAction writes variant="outline" description="Cancela os rascunhos abertos (nada é apagado) e cria de novo, no formato atual. Não envia nada." onClick={async () => { if (!await confirm('Refazer os rascunhos? Os rascunhos abertos são cancelados e recriados no formato atual. Nada vai ao canal.')) return; const r = await generate({ data: { replaceOpenDrafts: true } }); toast.success(draftsToast(r)); await refresh(); }}><RefreshCw className="size-4" />Refazer rascunhos abertos</AdminAction></div>
       <p className="mt-2 text-xs text-muted-foreground">Última geração: {when(s.drafts_generated_at)}</p>
     </div>
   </section>;
@@ -85,7 +86,7 @@ function Connection({ data, refresh }: { data: Queue; refresh: () => Promise<voi
 function Rules({ data, refresh }: { data: Queue; refresh: () => Promise<void> }) {
   const save = useServerFn(saveTelegramSettings);
   const s = data.settings;
-  const initial = { min_drop_percent: Number(s.min_drop_percent), ml_min_cheaper_percent: Number(s.ml_min_cheaper_percent), max_per_day: s.max_per_day, min_interval_minutes: s.min_interval_minutes, window_start_hour: s.window_start_hour, window_end_hour: s.window_end_hour, max_per_store: s.max_per_store, max_per_department: s.max_per_department, repeat_days: s.repeat_days, repeat_min_drop_percent: Number(s.repeat_min_drop_percent) };
+  const initial = { min_drop_percent: Number(s.min_drop_percent), ml_min_cheaper_percent: Number(s.ml_min_cheaper_percent), store_discount_min_percent: Number(s.store_discount_min_percent), max_per_day: s.max_per_day, min_interval_minutes: s.min_interval_minutes, window_start_hour: s.window_start_hour, window_end_hour: s.window_end_hour, max_per_store: s.max_per_store, max_per_department: s.max_per_department, repeat_days: s.repeat_days, repeat_min_drop_percent: Number(s.repeat_min_drop_percent) };
   const [form, setForm] = useState(initial);
   const [cancelOnPrice, setCancelOnPrice] = useState(s.cancel_on_price_change);
   const [blocked, setBlocked] = useState(s.blocked_stores.join('\n'));
@@ -95,6 +96,7 @@ function Rules({ data, refresh }: { data: Queue; refresh: () => Promise<void> })
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {field('min_drop_percent', 'Queda mínima para rascunho', '%')}
       {field('ml_min_cheaper_percent', 'Mercado Livre mais barato que a oferta principal', '%')}
+      {field('store_discount_min_percent', 'Desconto informado pela loja, mínimo', '%')}
       {field('max_per_day', 'Máximo de posts por dia', 'posts')}
       {field('min_interval_minutes', 'Intervalo mínimo', 'min')}
       {field('window_start_hour', 'Enviar a partir de (São Paulo)', 'h')}
@@ -128,13 +130,13 @@ function PostRow({ post, refresh }: { post: Post; refresh: () => Promise<void> }
     try { await action(); await refresh(); } catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
   };
   const open = post.status === 'rascunho' || post.status === 'aprovado';
-  return <li className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-[96px_minmax(0,1fr)_220px]">
-    <div className="flex size-24 items-center justify-center overflow-hidden rounded-md border border-border bg-card">{post.image_url ? <img src={post.image_url} alt="" className="size-full object-contain" loading="lazy" /> : <span className="text-xs text-muted-foreground">Sem foto</span>}</div>
-    <div className="min-w-0">
+  return <li className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_220px]">
+    <div className="min-w-0 md:col-span-2">
       <p className="text-xs font-semibold uppercase text-primary">{SOURCE_LABEL[post.source as TelegramSource]}{post.caption_edited ? ' · texto editado' : ''}</p>
-      {editing !== null ? <div className="mt-1"><Textarea rows={8} maxLength={CAPTION_LIMIT} value={editing} onChange={e => setEditing(e.target.value)} aria-label="Texto do post" /><p className="mt-1 text-xs text-muted-foreground">{editing.length}/{CAPTION_LIMIT} caracteres</p>
+      {post.flags.length > 0 && <div className="mt-1 flex flex-wrap gap-1.5">{post.flags.map(f => <span key={f} className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs">{FLAG_LABEL[f] ?? f}</span>)}</div>}
+      {editing !== null ? <div className="mt-1"><Textarea rows={12} value={editing} onChange={e => setEditing(e.target.value)} aria-label="Texto do post" className="font-mono text-xs" /><p className="mt-1 text-xs text-muted-foreground">{visibleLength(editing)}/{CAPTION_LIMIT} caracteres visíveis · formato HTML do Telegram: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;, &lt;code&gt;. Vai exatamente como você escrever.</p>
         <div className="mt-2 flex gap-2"><Button size="sm" disabled={busy} onClick={() => run(null, async () => { await edit({ data: { id: post.id, caption: editing } }); setEditing(null); toast.success('Texto salvo.'); })}>Salvar texto</Button><Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Desfazer</Button></div></div>
-        : <p className="mt-1 whitespace-pre-wrap break-words text-sm">{post.caption}</p>}
+        : <TelegramPreview post={post} />}
     </div>
     <div className="space-y-1 text-sm">
       <p><span className="text-muted-foreground">Loja:</span> {post.store ?? '—'}</p>
@@ -145,7 +147,8 @@ function PostRow({ post, refresh }: { post: Post; refresh: () => Promise<void> }
       <a href={post.page_path} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Ver página <ExternalLink className="size-3" /></a>
       {post.status === 'enviado' && <div className="mt-2 space-y-1 border-t border-border pt-2 text-xs">
         <p>Enviado {when(post.sent_at)} · mensagem {post.message_id}{post.deleted_at ? ` · apagado ${when(post.deleted_at)}` : ''}</p>
-        <p>Visitas pelo link: <strong>{post.visits}</strong> · cliques de saída: <strong>{post.clicks}</strong></p>
+        <p>Cliques no botão: <strong>{post.linkClicks}</strong> · visitas pela página: <strong>{post.visits}</strong> · cliques de saída para a loja: <strong>{post.clicks}</strong></p>
+        {post.short_code && <p className="break-all text-muted-foreground">Link curto: {shortLink(post.short_code)}</p>}
         {!post.deleted_at && post.message_id && <a href={`https://t.me/${TELEGRAM_CHANNEL.slice(1)}/${post.message_id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">Abrir no canal <ExternalLink className="size-3" /></a>}
       </div>}
       <div className="flex flex-wrap gap-2 pt-2">
@@ -163,4 +166,43 @@ function PostRow({ post, refresh }: { post: Post; refresh: () => Promise<void> }
       </div>
     </div>
   </li>;
+}
+
+function draftsToast(r: Record<TelegramSource, number>) {
+  return `Novos rascunhos: ${r.quedas} de quedas, ${r.mercadolivre} do Mercado Livre, ${r.desconto_loja} de desconto da loja, ${r.blog} do blog.`;
+}
+
+const ENTITIES: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"' };
+const decode = (text: string) => text.replace(/&(lt|gt|amp|quot);/g, m => ENTITIES[m] ?? m);
+/** Renders only the Telegram HTML tags our captions use; everything else stays plain text. */
+function TelegramHtml({ html }: { html: string }) {
+  const root: { tag: string; children: ReactNode[] } = { tag: 'root', children: [] };
+  const stack = [root];
+  const re = /<(\/?)(b|i|s|u|code|a)(?:\s+href="([^"]*)")?\s*>/g;
+  let last = 0, key = 0, m: RegExpExecArray | null;
+  const push = (node: ReactNode) => stack[stack.length - 1]!.children.push(node);
+  while ((m = re.exec(html))) {
+    if (m.index > last) push(<Fragment key={key++}>{decode(html.slice(last, m.index))}</Fragment>);
+    last = re.lastIndex;
+    if (!m[1]) { stack.push({ tag: m[3] ? `a:${m[3]}` : m[2]!, children: [] }); continue; }
+    if (stack.length < 2 || !stack[stack.length - 1]!.tag.startsWith(m[2]!)) { push(<Fragment key={key++}>{m[0]}</Fragment>); continue; }
+    const node = stack.pop()!;
+    const k = key++;
+    push(node.tag === 'b' ? <strong key={k}>{node.children}</strong> : node.tag === 'i' ? <em key={k}>{node.children}</em> : node.tag === 's' ? <s key={k}>{node.children}</s> : node.tag === 'u' ? <u key={k}>{node.children}</u>
+      : node.tag === 'code' ? <code key={k} className="rounded bg-muted px-1 font-mono">{node.children}</code> : <a key={k} href={node.tag.slice(2)} className="text-primary underline" target="_blank" rel="noreferrer">{node.children}</a>);
+  }
+  if (last < html.length) push(<Fragment key={key++}>{decode(html.slice(last))}</Fragment>);
+  while (stack.length > 1) { const node = stack.pop()!; push(<Fragment key={key++}>{node.children}</Fragment>); }
+  return <>{root.children}</>;
+}
+
+/** How the post looks in the channel: photo, caption and the inline button. */
+function TelegramPreview({ post }: { post: Post }) {
+  const button = BUTTON_TEXT[post.source as TelegramSource];
+  return <div className="mt-2 max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="Prévia do post no Telegram">
+    {post.image_url ? <img src={post.image_url} alt="" className="aspect-square w-full bg-card object-contain" loading="lazy" /> : null}
+    <div className="whitespace-pre-wrap break-words px-3 py-2 text-sm leading-relaxed"><TelegramHtml html={post.caption} /></div>
+    <div className="border-t border-border px-3 py-2 text-center text-sm font-semibold text-primary">{button}</div>
+    <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">Botão abre {post.short_code ? shortLink(post.short_code) : 'o link curto do post'} · prévia de link desativada</p>
+  </div>;
 }
