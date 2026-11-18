@@ -75,4 +75,11 @@
 - [x] Pós-envio: message_id, apagar post; métricas (visitas, cliques, inscritos a cada 6h)
 - [x] Pausar todos, log de erros, 1 msg/s e repetição em 429
 - [x] Teste: rascunhos reais na fila, nada enviado sem aprovação
-- [ ] Após o primeiro envio aprovado: informar id da mensagem e conferir visita pelo link com UTM (aguarda aprovação do usuário)
+- [x] Após o primeiro envio aprovado: informar id da mensagem e conferir visita pelo link com UTM
+
+## Telegram: novo formato dos posts
+- [x] Foto principal 800 px da página (sem miniatura do ML); abaixo de 500 px vai sem foto e marca "imagem pequena"
+- [x] Sem URL no texto: botão "👉 Ver oferta" com link curto /o/<código> (302 com UTMs), cliques por post; se o botão falhar, link curto no texto
+- [x] Novo tipo "Desconto da loja" (≥30% editável, fora de infantil/licenças/gift cards/assinaturas, 1 por marca/dia, "caiu" só se o "de" está no histórico de 90 dias)
+- [x] Texto HTML no formato pedido; destaques ✨ sugeridos por IA só com dados do produto; proibições de urgência/maiúsculas/superlativos
+- [x] Rascunhos refeitos e 4 prévias, nada enviado
