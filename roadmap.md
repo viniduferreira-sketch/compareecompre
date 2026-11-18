@@ -65,3 +65,13 @@
 - [x] Fundo da página branco puro (admin intacto), cards brancos com borda um pouco mais forte
 - [x] Creme atual só em seções de apoio (Atalhos para economizar, faixa de confiança)
 - [x] Conferir contraste em home, departamentos, tipos, loja, produto, ofertas, quedas, cupons e blog
+
+## Marketing: fila de posts do Telegram (@compareecompre_ofertas)
+- [ ] Segredo TELEGRAM_BOT_TOKEN (pedido ao usuário) + botão "Enviar mensagem de teste"
+- [ ] Rascunhos a cada 30 min: quedas ≥15%, ML verde ≥5% mais barato, artigos novos do blog
+- [ ] Legenda por modelo fixo (≤900), link do produto com UTM por post; visitas por post
+- [ ] Fila no admin: aprovar e enviar / agendar / editar / rejeitar; status
+- [ ] Regras no envio (preço/estoque, 7 dias, 10/dia, 30 min, 8h–22h, loja/departamento, lojas bloqueadas), envio automático opcional
+- [ ] Pós-envio: message_id, apagar post; métricas (visitas, cliques, inscritos a cada 6h)
+- [ ] Pausar todos, log de erros, 1 msg/s e repetição em 429
+- [ ] Teste: 5 rascunhos reais, nada enviado sem aprovação
