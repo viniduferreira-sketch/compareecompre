@@ -3,4 +3,5 @@ import { adminHead } from "@/components/admin/admin-shared";
 import { AdminOperations } from "@/components/admin/AdminOperations";
 import { ImportHistory } from "@/components/admin/ImportHistory";
 import { AttributeLossSummary } from "@/components/admin/AttributeLossSummary";
-export const Route = createFileRoute("/_authenticated/admin/sincronizacao")({ staticData: { sitemap: false }, head: () => adminHead("Sincronização", "Atualizações de parceiros e histórico com motivos de descarte."), component: () => <><AdminOperations section="sync" /><AttributeLossSummary /><ImportHistory /></> });
+import { MlPilotControl } from "@/components/admin/MlPilotControl";
+export const Route = createFileRoute("/_authenticated/admin/sincronizacao")({ staticData: { sitemap: false }, head: () => adminHead("Sincronização", "Atualizações de parceiros e histórico com motivos de descarte."), component: () => <><AdminOperations section="sync" /><MlPilotControl /><AttributeLossSummary /><ImportHistory /></> });

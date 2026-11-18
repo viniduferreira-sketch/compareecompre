@@ -45,3 +45,12 @@
 ## Cabeçalho e home
 - [x] Remover "Categorias" do cabeçalho (computador e celular), manter Ofertas, Quedas, Cupons, Blog
 - [x] "O que você está procurando?": mesmos 12 cards em carrossel de uma fila (setas, bolinhas, deslize), ~6-7 no computador, ~2 + parcial no celular; testar desktop e 360/375/390 sem rolagem lateral
+
+## Piloto de ofertas do Mercado Livre por EAN
+- [x] Tabelas próprias (produtos do piloto, ofertas, vendedores, execuções, interruptor)
+- [x] Rotina: casar EAN no catálogo, filtrar (novo, reputação verde, ativo, ≥60% da mediana), 3 mais baratas, 20/s, espera em 429
+- [ ] Agendamento a cada minuto (lote curto) com ciclo de 6 h; ocultar >24 h
+- [x] Interruptor e resumo no admin (Sincronização)
+- [x] Bloco "Compare as ofertas" na página de produto + aviso de afiliado
+- [x] Cliques com fonte e vendedor em Cliques de saída
+- [ ] Carga inicial, relatório e teste ao vivo em 5 Celulares + 5 Eletrônicos

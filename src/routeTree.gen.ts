@@ -57,6 +57,7 @@ import { Route as AuthenticatedAdminBlogNovoRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminBlogTagsRouteImport } from './routes/_authenticated/admin.blog.tags'
 import { Route as ApiPublicAwinImportRouteImport } from './routes/api/public/awin/import'
 import { Route as ApiPublicBlogImageFileRouteImport } from './routes/api/public/blog-image.$file'
+import { Route as ApiPublicHooksMlPilotRouteImport } from './routes/api/public/hooks/ml-pilot'
 import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/public/hooks/price-alerts'
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
 import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
@@ -315,6 +316,11 @@ const ApiPublicBlogImageFileRoute = ApiPublicBlogImageFileRouteImport.update({
   path: '/api/public/blog-image/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksMlPilotRoute = ApiPublicHooksMlPilotRouteImport.update({
+  id: '/api/public/hooks/ml-pilot',
+  path: '/api/public/hooks/ml-pilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksPriceAlertsRoute =
   ApiPublicHooksPriceAlertsRouteImport.update({
     id: '/api/public/hooks/price-alerts',
@@ -387,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
@@ -437,6 +444,7 @@ export interface FileRoutesByTo {
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
@@ -492,6 +500,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
@@ -547,6 +556,7 @@ export interface FileRouteTypes {
     | '/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
@@ -597,6 +607,7 @@ export interface FileRouteTypes {
     | '/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
@@ -651,6 +662,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog/tags'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
@@ -685,6 +697,7 @@ export interface RootRouteChildren {
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
   ApiPublicBlogImageFileRoute: typeof ApiPublicBlogImageFileRoute
+  ApiPublicHooksMlPilotRoute: typeof ApiPublicHooksMlPilotRoute
   ApiPublicHooksPriceAlertsRoute: typeof ApiPublicHooksPriceAlertsRoute
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
   ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
@@ -1029,6 +1042,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBlogImageFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/ml-pilot': {
+      id: '/api/public/hooks/ml-pilot'
+      path: '/api/public/hooks/ml-pilot'
+      fullPath: '/api/public/hooks/ml-pilot'
+      preLoaderRoute: typeof ApiPublicHooksMlPilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/price-alerts': {
       id: '/api/public/hooks/price-alerts'
       path: '/api/public/hooks/price-alerts'
@@ -1170,6 +1190,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
   ApiPublicBlogImageFileRoute: ApiPublicBlogImageFileRoute,
+  ApiPublicHooksMlPilotRoute: ApiPublicHooksMlPilotRoute,
   ApiPublicHooksPriceAlertsRoute: ApiPublicHooksPriceAlertsRoute,
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
   ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,

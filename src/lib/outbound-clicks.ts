@@ -8,11 +8,12 @@ export const outboundClickSchema = z.object({
   store_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u),
   category: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u).nullable(),
   page_type: z.enum(["produto", "home", "cupom", "busca", "blog"]),
-  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card"]),
+  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers"]),
   article_slug: z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable().optional(),
   referrer_host: z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/).nullable(),
   utm_source: campaignToken, utm_medium: campaignToken, utm_campaign: campaignToken,
   device: z.enum(["mobile", "desktop"]),
+  seller_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_+-]+$/u).nullable().optional(),
 }).strict();
 
 export type OutboundClick = z.infer<typeof outboundClickSchema>;
@@ -29,12 +30,12 @@ export function clickContext(url: string, referrer: string, mobile: boolean) {
 }
 
 /** No navigation interception, cookies, storage, IP or user-agent collection. */
-export function recordOutboundClick(item: { id: string; source?: string | undefined; store: string; category?: string | null | undefined; title?: string | undefined; price?: number | null | undefined }, placement: OutboundClick["placement"], editorial?: { articleSlug?: string }) {
+export function recordOutboundClick(item: { id: string; source?: string | undefined; store: string; seller?: string | null | undefined; category?: string | null | undefined; title?: string | undefined; price?: number | null | undefined }, placement: OutboundClick["placement"], editorial?: { articleSlug?: string }) {
   try { trackOutbound(item, placement, editorial); } catch { /* Analytics must never block the anonymous record or navigation. */ }
   try {
     const path = window.location.pathname;
     const page_type = path.startsWith("/produto/") ? "produto" : path === "/cupons" ? "cupom" : path.startsWith("/blog/") || path.startsWith("/blog-preview/") ? "blog" : new URLSearchParams(window.location.search).has("q") ? "busca" : "home";
-    const parsed = outboundClickSchema.safeParse({ offer_id: item.id, source: item.source, store_name: item.store, category: item.category || null, placement, page_type, article_slug: editorial?.articleSlug ?? null,
+    const parsed = outboundClickSchema.safeParse({ offer_id: item.id, source: item.source, store_name: item.store, category: item.category || null, placement, page_type, article_slug: editorial?.articleSlug ?? null, seller_name: item.seller ? item.seller.replace(/[^\p{L}\p{N} &.'()_+-]/gu, '').trim().slice(0, 100) || null : null,
       ...clickContext(window.location.href, document.referrer, window.matchMedia("(max-width: 767px)").matches),
     });
     if (!parsed.success) return;
@@ -45,6 +46,6 @@ export function recordOutboundClick(item: { id: string; source?: string | undefi
 }
 
 const bucket = z.array(z.object({ label: z.string(), count: z.number() }));
-export const outboundReportSchema = z.object({ today: z.number(), days7: z.number(), days30: z.number(), sources: bucket, stores: bucket, categories: bucket, placements: bucket,
+export const outboundReportSchema = z.object({ today: z.number(), days7: z.number(), days30: z.number(), sources: bucket, stores: bucket, sellers: bucket.default([]), categories: bucket, placements: bucket,
   items: z.array(z.object({ offer_id: z.string(), source: z.string(), store_name: z.string(), kind: z.enum(["produto", "cupom"]), count: z.number() })),
 });

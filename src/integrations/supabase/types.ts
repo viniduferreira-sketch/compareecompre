@@ -404,6 +404,224 @@ export type Database = {
         }
         Relationships: []
       }
+      ml_pilot_offers: {
+        Row: {
+          affiliate_url: string
+          catalog_product_id: string
+          free_shipping: boolean
+          id: string
+          item_id: string
+          mercado_lider: string | null
+          object_id: string
+          official_store: boolean
+          price: number
+          reputation_level: string
+          seller_id: number
+          seller_nickname: string
+          source: string
+          verified_at: string
+        }
+        Insert: {
+          affiliate_url: string
+          catalog_product_id: string
+          free_shipping?: boolean
+          id?: string
+          item_id: string
+          mercado_lider?: string | null
+          object_id: string
+          official_store?: boolean
+          price: number
+          reputation_level: string
+          seller_id: number
+          seller_nickname: string
+          source?: string
+          verified_at?: string
+        }
+        Update: {
+          affiliate_url?: string
+          catalog_product_id?: string
+          free_shipping?: boolean
+          id?: string
+          item_id?: string
+          mercado_lider?: string | null
+          object_id?: string
+          official_store?: boolean
+          price?: number
+          reputation_level?: string
+          seller_id?: number
+          seller_nickname?: string
+          source?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ml_pilot_offers_object_id_fkey"
+            columns: ["object_id"]
+            isOneToOne: false
+            referencedRelation: "ml_pilot_products"
+            referencedColumns: ["object_id"]
+          },
+        ]
+      }
+      ml_pilot_products: {
+        Row: {
+          active: boolean
+          catalog_product_id: string | null
+          created_at: string
+          department: string
+          gtin: string
+          last_checked_at: string | null
+          last_error: string | null
+          match_status: string
+          next_check_at: string
+          object_id: string
+          our_item_id: string | null
+          roster_seen_at: string | null
+          source: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          catalog_product_id?: string | null
+          created_at?: string
+          department: string
+          gtin: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          match_status?: string
+          next_check_at?: string
+          object_id: string
+          our_item_id?: string | null
+          roster_seen_at?: string | null
+          source: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          catalog_product_id?: string | null
+          created_at?: string
+          department?: string
+          gtin?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          match_status?: string
+          next_check_at?: string
+          object_id?: string
+          our_item_id?: string | null
+          roster_seen_at?: string | null
+          source?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ml_pilot_runs: {
+        Row: {
+          finished_at: string | null
+          id: number
+          items_calls: number
+          kind: string
+          matched: number
+          note: string | null
+          offers: number
+          products: number
+          rate_limited: number
+          search_calls: number
+          started_at: string
+          user_calls: number
+        }
+        Insert: {
+          finished_at?: string | null
+          id?: never
+          items_calls?: number
+          kind: string
+          matched?: number
+          note?: string | null
+          offers?: number
+          products?: number
+          rate_limited?: number
+          search_calls?: number
+          started_at?: string
+          user_calls?: number
+        }
+        Update: {
+          finished_at?: string | null
+          id?: never
+          items_calls?: number
+          kind?: string
+          matched?: number
+          note?: string | null
+          offers?: number
+          products?: number
+          rate_limited?: number
+          search_calls?: number
+          started_at?: string
+          user_calls?: number
+        }
+        Relationships: []
+      }
+      ml_pilot_sellers: {
+        Row: {
+          checked_at: string
+          level_id: string | null
+          nickname: string
+          power_seller_status: string | null
+          seller_id: number
+        }
+        Insert: {
+          checked_at?: string
+          level_id?: string | null
+          nickname: string
+          power_seller_status?: string | null
+          seller_id: number
+        }
+        Update: {
+          checked_at?: string
+          level_id?: string | null
+          nickname?: string
+          power_seller_status?: string | null
+          seller_id?: number
+        }
+        Relationships: []
+      }
+      ml_pilot_settings: {
+        Row: {
+          backoff_level: number
+          backoff_until: string | null
+          enabled: boolean
+          roster_cursor: string | null
+          roster_refreshed_at: string | null
+          roster_started_at: string | null
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          backoff_level?: number
+          backoff_until?: string | null
+          enabled?: boolean
+          roster_cursor?: string | null
+          roster_refreshed_at?: string | null
+          roster_started_at?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          backoff_level?: number
+          backoff_until?: string | null
+          enabled?: boolean
+          roster_cursor?: string | null
+          roster_refreshed_at?: string | null
+          roster_started_at?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       offer_sync_category_leases: {
         Row: {
           category: string
@@ -501,6 +719,7 @@ export type Database = {
           page_type: string
           placement: string
           referrer_host: string | null
+          seller_name: string | null
           source: string
           store_name: string
           utm_campaign: string | null
@@ -517,6 +736,7 @@ export type Database = {
           page_type: string
           placement: string
           referrer_host?: string | null
+          seller_name?: string | null
           source: string
           store_name: string
           utm_campaign?: string | null
@@ -533,6 +753,7 @@ export type Database = {
           page_type?: string
           placement?: string
           referrer_host?: string | null
+          seller_name?: string | null
           source?: string
           store_name?: string
           utm_campaign?: string | null
@@ -1122,6 +1343,17 @@ export type Database = {
         }
         Returns: number
       }
+      claim_ml_pilot_products: {
+        Args: { _limit: number }
+        Returns: {
+          catalog_product_id: string
+          gtin: string
+          last_checked_at: string
+          match_status: string
+          object_id: string
+          our_item_id: string
+        }[]
+      }
       claim_offer_sync_category: {
         Args: { _category: string; _execution_id: string }
         Returns: boolean
@@ -1132,6 +1364,32 @@ export type Database = {
       }
       count_blog_view: { Args: { _id: string }; Returns: undefined }
       expire_idle_awin_jobs: { Args: never; Returns: number }
+      finish_ml_pilot_product: {
+        Args: {
+          _catalog_product_id: string
+          _error: string
+          _match_status: string
+          _next_check_at: string
+          _object_id: string
+          _offers: Json
+          _replace: boolean
+        }
+        Returns: undefined
+      }
+      ml_pilot_public_offers: {
+        Args: { _object_id: string }
+        Returns: {
+          affiliate_url: string
+          free_shipping: boolean
+          item_id: string
+          mercado_lider: string
+          official_store: boolean
+          price: number
+          reputation_level: string
+          seller_nickname: string
+          verified_at: string
+        }[]
+      }
       outbound_click_report: { Args: never; Returns: Json }
       patch_catalog_grouped_titles: {
         Args: { _updates: Json }

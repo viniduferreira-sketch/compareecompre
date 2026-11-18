@@ -47,6 +47,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CompareOffers, RatingStars, SpecsTable, StoreDescription } from "@/components/marketplace/ProductDetailSections";
 import { getProductDetail } from "@/lib/product-detail.functions";
+import { PilotOffers } from "@/components/marketplace/PilotOffers";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
 import { partnerAttributes } from '@/lib/product-content';
@@ -415,6 +416,7 @@ function ProductPage() {
               </div>
             </section>
 
+            <PilotOffers product={data} />
             <CompareOffers product={data} />
 
             {data.last_synced_at && <p className="mt-3 text-xs text-muted-foreground">Preço atualizado em {new Date(data.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p>}

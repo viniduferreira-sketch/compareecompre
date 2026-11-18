@@ -295,6 +295,20 @@
       "when": 1794974921529,
       "tag": "0041_import_attribute_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794979363477,
+      "tag": "0042_ml_ean_offer_pilot",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794979429473,
+      "tag": "0043_ml_pilot_batches",
+      "breakpoints": true
     }
   ]
 }
