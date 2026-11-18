@@ -22,10 +22,11 @@ export function PilotOffers({ product }: { product: OurOffer }) {
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   });
-  if (!offers.length || !product.price) return null;
+  if (!offers.length) return null;
+  // Our row only when this page has a current price; the Mercado Livre rows still help when it does not.
   const rows: Row[] = [
-    { key: 'ours', ours: true, store: product.store, logoUrl: product.storeLogoUrl, seller: product.sellerName ?? null, green: false, official: false, lider: null,
-      price: product.price, freeShipping: Boolean(product.freeShipping), verifiedAt: product.last_synced_at, url: product.affiliateUrl, clickId: product.id, source: product.source ?? 'awin' },
+    ...(product.price ? [{ key: 'ours', ours: true, store: product.store, logoUrl: product.storeLogoUrl, seller: product.sellerName ?? null, green: false, official: false, lider: null,
+      price: product.price, freeShipping: Boolean(product.freeShipping), verifiedAt: product.last_synced_at, url: product.affiliateUrl, clickId: product.id, source: product.source ?? 'awin' }] : []),
     ...offers.map(offer => ({ key: offer.itemId, ours: false, store: 'Mercado Livre', seller: offer.sellerNickname, green: offer.reputationLevel === '5_green', official: offer.officialStore,
       lider: mercadoLiderLabel(offer.mercadoLider), price: offer.price, freeShipping: offer.freeShipping, verifiedAt: offer.verifiedAt, url: offer.affiliateUrl, clickId: offer.itemId, source: 'mercadolivre' })),
   ].sort((a, b) => a.price - b.price || Number(b.ours) - Number(a.ours));
