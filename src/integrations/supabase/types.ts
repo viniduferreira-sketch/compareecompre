@@ -404,6 +404,108 @@ export type Database = {
         }
         Relationships: []
       }
+      ml_pilot_daily: {
+        Row: {
+          created_at: string
+          daily_limit: number | null
+          day: string
+          included_new: number
+          with_block: Json
+        }
+        Insert: {
+          created_at?: string
+          daily_limit?: number | null
+          day: string
+          included_new?: number
+          with_block?: Json
+        }
+        Update: {
+          created_at?: string
+          daily_limit?: number | null
+          day?: string
+          included_new?: number
+          with_block?: Json
+        }
+        Relationships: []
+      }
+      ml_pilot_departments: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          department: string
+          enabled: boolean
+          gate_green: number | null
+          gate_matched: number | null
+          gate_measured_at: string | null
+          gate_sample: number | null
+          gate_started_at: string | null
+          position: number
+          state: string
+          state_note: string | null
+          trial_started_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          department: string
+          enabled?: boolean
+          gate_green?: number | null
+          gate_matched?: number | null
+          gate_measured_at?: string | null
+          gate_sample?: number | null
+          gate_started_at?: string | null
+          position: number
+          state?: string
+          state_note?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          department?: string
+          enabled?: boolean
+          gate_green?: number | null
+          gate_matched?: number | null
+          gate_measured_at?: string | null
+          gate_sample?: number | null
+          gate_started_at?: string | null
+          position?: number
+          state?: string
+          state_note?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ml_pilot_events: {
+        Row: {
+          at: string
+          department: string | null
+          id: number
+          kind: string
+          note: string
+        }
+        Insert: {
+          at?: string
+          department?: string | null
+          id?: never
+          kind: string
+          note: string
+        }
+        Update: {
+          at?: string
+          department?: string | null
+          id?: never
+          kind?: string
+          note?: string
+        }
+        Relationships: []
+      }
       ml_pilot_offers: {
         Row: {
           affiliate_url: string
@@ -472,15 +574,23 @@ export type Database = {
           catalog_product_id: string | null
           created_at: string
           department: string
+          gate_sample: boolean
+          green_offers: number | null
           gtin: string
+          included_at: string | null
           last_checked_at: string | null
           last_error: string | null
           match_status: string
+          measured_at: string | null
           next_check_at: string
           object_id: string
           our_item_id: string | null
+          our_price: number | null
+          popularity: number
+          price_spread: number | null
           roster_seen_at: string | null
           source: string
+          stage: string
           title: string
           updated_at: string
         }
@@ -489,15 +599,23 @@ export type Database = {
           catalog_product_id?: string | null
           created_at?: string
           department: string
+          gate_sample?: boolean
+          green_offers?: number | null
           gtin: string
+          included_at?: string | null
           last_checked_at?: string | null
           last_error?: string | null
           match_status?: string
+          measured_at?: string | null
           next_check_at?: string
           object_id: string
           our_item_id?: string | null
+          our_price?: number | null
+          popularity?: number
+          price_spread?: number | null
           roster_seen_at?: string | null
           source: string
+          stage?: string
           title?: string
           updated_at?: string
         }
@@ -506,15 +624,23 @@ export type Database = {
           catalog_product_id?: string | null
           created_at?: string
           department?: string
+          gate_sample?: boolean
+          green_offers?: number | null
           gtin?: string
+          included_at?: string | null
           last_checked_at?: string | null
           last_error?: string | null
           match_status?: string
+          measured_at?: string | null
           next_check_at?: string
           object_id?: string
           our_item_id?: string | null
+          our_price?: number | null
+          popularity?: number
+          price_spread?: number | null
           roster_seen_at?: string | null
           source?: string
+          stage?: string
           title?: string
           updated_at?: string
         }
@@ -596,7 +722,14 @@ export type Database = {
         Row: {
           backoff_level: number
           backoff_until: string | null
+          cycle_overrun_at: string | null
+          daily_limit: number
+          daily_limit_effective: number
           enabled: boolean
+          expansion_day: string | null
+          expansion_pause_reason: string | null
+          expansion_paused: boolean
+          expansion_paused_at: string | null
           roster_cursor: string | null
           roster_refreshed_at: string | null
           roster_started_at: string | null
@@ -607,7 +740,14 @@ export type Database = {
         Insert: {
           backoff_level?: number
           backoff_until?: string | null
+          cycle_overrun_at?: string | null
+          daily_limit?: number
+          daily_limit_effective?: number
           enabled?: boolean
+          expansion_day?: string | null
+          expansion_pause_reason?: string | null
+          expansion_paused?: boolean
+          expansion_paused_at?: string | null
           roster_cursor?: string | null
           roster_refreshed_at?: string | null
           roster_started_at?: string | null
@@ -618,7 +758,14 @@ export type Database = {
         Update: {
           backoff_level?: number
           backoff_until?: string | null
+          cycle_overrun_at?: string | null
+          daily_limit?: number
+          daily_limit_effective?: number
           enabled?: boolean
+          expansion_day?: string | null
+          expansion_pause_reason?: string | null
+          expansion_paused?: boolean
+          expansion_paused_at?: string | null
           roster_cursor?: string | null
           roster_refreshed_at?: string | null
           roster_started_at?: string | null
@@ -1382,6 +1529,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      ml_pilot_department_stats: {
+        Args: never
+        Returns: {
+          department: string
+          eligible: number
+          gate_green: number
+          gate_matched: number
+          gate_pending: number
+          gate_total: number
+          included: number
+          measured_matched: number
+          measuring: number
+          new_today: number
+          prospects: number
+          with_block: number
+        }[]
+      }
+      ml_pilot_health: { Args: never; Returns: Json }
+      ml_pilot_include: {
+        Args: { _department: string; _limit: number }
+        Returns: number
+      }
       ml_pilot_public_offers: {
         Args: { _object_id: string }
         Returns: {
@@ -1396,6 +1565,10 @@ export type Database = {
           seller_sales: number
           verified_at: string
         }[]
+      }
+      ml_pilot_queue_measure: {
+        Args: { _department: string; _gate: boolean; _limit: number }
+        Returns: number
       }
       outbound_click_report: { Args: never; Returns: Json }
       patch_catalog_grouped_titles: {

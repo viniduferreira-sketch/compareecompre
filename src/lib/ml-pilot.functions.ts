@@ -39,7 +39,7 @@ export const getPilotStatus = createServerFn({ method: 'POST' }).middleware([req
   const db = context.supabase;
   const since6h = new Date(Date.now() - 6 * 3_600_000).toISOString();
   const fresh = new Date(Date.now() - 24 * 3_600_000).toISOString();
-  const count = async (build: (q: any) => any) => { const { count: n } = await build(db.from('ml_pilot_products').select('object_id', { count: 'exact', head: true }).eq('active', true)); return n ?? 0; };
+  const count = async (build: (q: any) => any) => { const { count: n } = await build(db.from('ml_pilot_products').select('object_id', { count: 'exact', head: true }).eq('active', true).eq('stage', 'included')); return n ?? 0; };
   const [settings, active, matched, noMatch, pending, offers, runs] = await Promise.all([
     db.from('ml_pilot_settings').select('enabled,backoff_until,roster_refreshed_at,updated_at').eq('singleton', true).maybeSingle(),
     count(q => q), count(q => q.eq('match_status', 'matched')), count(q => q.eq('match_status', 'no_match')), count(q => q.in('match_status', ['pending', 'error'])),

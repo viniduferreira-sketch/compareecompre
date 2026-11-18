@@ -1,29 +1,33 @@
 /**
  * Mercado Livre EAN offer pilot sync. Runs in bounded slices (scheduled every 5 minutes; every product is
- * written as soon as it is done and claims expire after 10 minutes, so a cut-short run loses nothing): first a resumable roster step reads visible Celulares/Eletrônicos products
- * with a valid EAN from the search index, then refresh steps claim due products, match the EAN in the ML
- * catalog, read the catalog's listings and seller reputation, and store the three cheapest qualifying offers.
- * Own pacing of 20 calls/second, growing waits on HTTP 429 (inside a run and across runs), admin switch.
+ * written as soon as it is done and claims expire after 10 minutes, so a cut-short run loses nothing): first a resumable roster step reads visible products
+ * with a valid EAN of the switched-on departments from the search index (new ones enter as expansion prospects), then the
+ * expansion planner (ml-pilot-expansion.server.ts) queues measurements and inclusions, then refresh steps claim due products
+ * (included first, then measurements), match the EAN in the ML catalog, read the catalog's listings and seller reputation,
+ * and store the three cheapest qualifying offers.
+ * Own pacing at 60% of the 20 calls/second limit, growing waits on HTTP 429 (inside a run and across runs), admin switch.
  */
 import { getMeliToken } from './search-offers.functions';
 import { getAlgoliaIndexingConfig } from './algolia-indexing.server';
-import { ML_PILOT_CONFIG, ML_PILOT_DEPARTMENTS, gtinCandidates, newOffers, selectPilotOffers, validGtin, type MlCatalogItem, type MlSeller } from './ml-pilot';
+import { pacedCallsPerSecond } from './ml-pilot-expansion';
+import { planExpansion } from './ml-pilot-expansion.server';
+import { ML_PILOT_CONFIG, gtinCandidates, newOffers, selectPilotOffers, validGtin, type MlCatalogItem, type MlSeller } from './ml-pilot';
 
 const API = 'https://api.mercadolibre.com';
 const VISIBLE_FILTER = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending" AND NOT image_missing:true AND NOT medicine:true';
-const ROSTER_FILTER = `(${ML_PILOT_DEPARTMENTS.map(d => `department:"${d}"`).join(' OR ')}) AND ${VISIBLE_FILTER}`;
+const rosterFilter = (departments: string[]) => `(${departments.map(d => `department:"${d.replace(/"/g, '')}"`).join(' OR ')}) AND ${VISIBLE_FILTER}`;
 const HOUR = 3_600_000;
 
 type Counters = { search_calls: number; items_calls: number; user_calls: number; rate_limited: number; products: number; matched: number; offers: number };
 class RateLimited extends Error {}
 
-// Own pacing: at most one request start every 50 ms (20/s) per worker process.
+// Own pacing: 60% of the 20/s limit (one request start every 84 ms) per worker process.
 let nextSlot = 0;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 async function takeSlot() {
   const now = Date.now();
   const at = Math.max(now, nextSlot);
-  nextSlot = at + Math.ceil(1000 / ML_PILOT_CONFIG.callsPerSecond);
+  nextSlot = at + Math.ceil(1000 / pacedCallsPerSecond(ML_PILOT_CONFIG.callsPerSecond));
   if (at > now) await sleep(at - now);
 }
 
@@ -54,29 +58,36 @@ async function recordRun(kind: 'roster' | 'refresh' | 'skipped', started: number
 }
 
 /** One roster page: upsert visible pilot products; at the end, deactivate products that left the scope. */
-async function rosterStep(settings: Settings) {
+async function rosterStep(settings: Settings, departments: string[]) {
   const db = await admin();
   const { client, indexName } = getAlgoliaIndexingConfig();
   const startedAt = settings.roster_started_at ?? new Date().toISOString();
   const page = await client.browse<Record<string, unknown>>({ indexName, browseParams: {
-    ...(settings.roster_cursor ? { cursor: settings.roster_cursor } : { query: '', filters: ROSTER_FILTER, hitsPerPage: 1000,
-      attributesToRetrieve: ['objectID', 'gtin', 'department', 'source', 'title', 'itemId'] }),
+    ...(settings.roster_cursor ? { cursor: settings.roster_cursor } : { query: '', filters: rosterFilter(departments), hitsPerPage: 1000,
+      attributesToRetrieve: ['objectID', 'gtin', 'department', 'source', 'title', 'itemId', 'popularity_score', 'price'] }),
   } });
   const rows = page.hits.flatMap(hit => {
     const gtin = validGtin(hit['gtin']);
     const department = String(hit['department'] ?? '');
-    if (!gtin || !(ML_PILOT_DEPARTMENTS as readonly string[]).includes(department)) return [];
+    if (!gtin || !departments.includes(department)) return [];
+    const popularity = Number(hit['popularity_score']), price = Number(hit['price']);
     return [{ object_id: hit.objectID, gtin, department, source: String(hit['source'] ?? 'desconhecida'), title: String(hit['title'] ?? '').slice(0, 300),
-      our_item_id: hit['source'] === 'mercadolivre' && typeof hit['itemId'] === 'string' ? hit['itemId'] : null, roster_seen_at: startedAt, active: true }];
+      our_item_id: hit['source'] === 'mercadolivre' && typeof hit['itemId'] === 'string' ? hit['itemId'] : null, roster_seen_at: startedAt, active: true,
+      popularity: Number.isFinite(popularity) ? popularity : 0, our_price: Number.isFinite(price) && price > 0 ? price : null }];
   });
   if (rows.length) {
     // A changed EAN restarts matching; untouched rows keep their match and schedule.
-    const { data: existing } = await db.from('ml_pilot_products').select('object_id,gtin').in('object_id', rows.map(row => row.object_id));
-    const known = new Map((existing ?? []).map(row => [row.object_id, row.gtin]));
-    for (let i = 0; i < rows.length; i += 500) {
-      const chunk = rows.slice(i, i + 500).map(row => known.has(row.object_id) && known.get(row.object_id) === row.gtin ? row
-        : { ...row, match_status: 'pending', catalog_product_id: null, next_check_at: new Date().toISOString() });
-      const { error } = await db.from('ml_pilot_products').upsert(chunk, { onConflict: 'object_id' });
+    const known = new Map<string, string>();
+    for (let i = 0; i < rows.length; i += 200) {
+      const { data: existing, error } = await db.from('ml_pilot_products').select('object_id,gtin').in('object_id', rows.slice(i, i + 200).map(row => row.object_id));
+      if (error) throw new Error(`roster read: ${error.message}`);
+      for (const row of existing ?? []) known.set(row.object_id, row.gtin);
+    }
+    // Two uniform batches (a mixed batch would null the columns missing from some rows).
+    const unchanged = rows.filter(row => known.get(row.object_id) === row.gtin);
+    const reset = rows.filter(row => known.get(row.object_id) !== row.gtin).map(row => ({ ...row, match_status: 'pending', catalog_product_id: null, next_check_at: new Date().toISOString() }));
+    for (const batch of [unchanged, reset]) for (let i = 0; i < batch.length; i += 500) {
+      const { error } = await db.from('ml_pilot_products').upsert(batch.slice(i, i + 500), { onConflict: 'object_id' });
       if (error) throw new Error(`roster upsert: ${error.message}`);
     }
   }
@@ -155,18 +166,25 @@ export async function runMlPilot(options: { budgetMs?: number; concurrency?: num
   if (settings.backoff_until && Date.parse(settings.backoff_until) > Date.now()) return { kind: 'skipped' as const, note: 'aguardando após 429', ...counters };
 
   if (!settings.roster_refreshed_at || Date.now() - Date.parse(settings.roster_refreshed_at) > ML_PILOT_CONFIG.refreshHours * HOUR || settings.roster_cursor) {
-    // Resumable roster: one index page per step, continuing from the saved cursor until done or out of time.
-    let current: Settings = settings, rows = 0, done = false;
-    while (!done && Date.now() < deadline - 1500) {
-      const step = await rosterStep(current);
+    // Resumable roster: one index page per step, continuing from the saved cursor; it uses at most half of the slice
+    // so refreshing switched-on offers keeps going while the (larger, multi-department) list is read.
+    const { data: depts } = await db.from('ml_pilot_departments').select('department').eq('enabled', true);
+    const departments = (depts ?? []).map(row => row.department);
+    const rosterDeadline = started + Math.min(20_000, (deadline - started) / 2);
+    let current: Settings = settings, rows = 0, done = !departments.length;
+    while (!done && Date.now() < rosterDeadline) {
+      const step = await rosterStep(current, departments);
       rows += step.rows; done = step.done;
       const { data: next } = await db.from('ml_pilot_settings').select('*').eq('singleton', true).single();
       if (next) current = next;
     }
     const note = `lista: ${rows} produtos${done ? ' (concluída)' : ''}`;
     await recordRun('roster', started, counters, note);
-    if (!done || Date.now() > deadline - 1500) return { kind: 'roster' as const, note, ...counters };
+    if (Date.now() > deadline - 3000) return { kind: 'roster' as const, note, ...counters };
   }
+
+  // Expansion planner (database only); a failure never blocks refreshing the offers already switched on.
+  try { await planExpansion(db); } catch (e) { console.error('ML pilot expansion planner failed', e instanceof Error ? e.message : e); }
 
   const token = await getMeliToken();
   if (!token) throw new Error('Credenciais do Mercado Livre ausentes.');

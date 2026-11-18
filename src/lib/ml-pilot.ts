@@ -4,7 +4,6 @@
  */
 import { AFFILIATE_PARAMS } from './search-offers.functions';
 
-export const ML_PILOT_DEPARTMENTS = ['Celulares', 'Eletrônicos'] as const;
 export const ML_PILOT_CONFIG = {
   maxOffers: 3,
   minMedianRatio: 0.6,
