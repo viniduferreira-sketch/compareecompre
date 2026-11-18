@@ -15,7 +15,7 @@ export async function loadPriceDrops(): Promise<PriceDrop[]> {
   for (let i = 0; i < rows.length; i += 100) {
     const ids = rows.slice(i, i + 100).map(r => `objectID:${JSON.stringify(r.object_id)}`);
     if (!ids.length) continue;
-    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount', 'colour'] });
+    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount', 'colour', 'site_type'] });
     for (const hit of result.hits) hits.set(hit.objectID, hit);
   }
   const out: PriceDrop[] = [];
@@ -27,7 +27,7 @@ export async function loadPriceDrops(): Promise<PriceDrop[]> {
     const key = (hit as { group_key?: string }).group_key || hit.objectID;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ merchant: hit.store ?? hit.merchant_name ?? offer.store, productKey: priceDropProductKey(offer.store, hit.title, (hit as { colour?: string | null }).colour), id: offer.id, title: offer.title, imageUrl: offer.imageUrl, store: offer.store, category: offer.category,
+    out.push({ merchant: hit.store ?? hit.merchant_name ?? offer.store, productType: (hit as { site_type?: string | null }).site_type ?? hit.productType ?? null, productKey: priceDropProductKey(offer.store, hit.title, (hit as { colour?: string | null }).colour), id: offer.id, title: offer.title, imageUrl: offer.imageUrl, store: offer.store, category: offer.category,
       categorySlug: offer.category ? categoryByName(offer.category)?.slug ?? null : null,
       previousPrice: Number(row.previous_price), currentPrice: Number(row.current_price), dropPercent: Number(row.drop_percent), changedAt: row.changed_at });
   }

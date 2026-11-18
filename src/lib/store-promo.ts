@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** Coupon shown in the store-page block; linked to the store by network + merchant identifier, never by name. */
 export type StorePromoCoupon = { id: string; source: string; store: string; title: string; description: string | null; code: string; affiliate_url: string; expires_at: string | null; last_synced_at: string };
-export type StorePromoDrop = { id: string; title: string; imageUrl: string | null; previousPrice: number; currentPrice: number; dropPercent: number };
+export type StorePromoDrop = { id: string; title: string; imageUrl: string | null; previousPrice: number; currentPrice: number; dropPercent: number; productType?: string | null };
 export type StorePromo =
   | { kind: 'coupons'; coupons: StorePromoCoupon[]; total: number }
   | { kind: 'drops'; count: number; examples: StorePromoDrop[] }
@@ -15,9 +15,34 @@ export const STORE_PROMO_MIN_DROPS = 3;
 /** Version 1 (store coupons) wins over version 2 (at least 3 price drops), which wins over version 3 (coupons elsewhere). */
 export function chooseStorePromo(storeCoupons: StorePromoCoupon[], drops: StorePromoDrop[], otherCoupons: number): StorePromo {
   if (storeCoupons.length) return { kind: 'coupons', coupons: storeCoupons.slice(0, STORE_PROMO_COUPONS), total: storeCoupons.length };
-  if (drops.length >= STORE_PROMO_MIN_DROPS) return { kind: 'drops', count: drops.length, examples: drops.slice(0, 3) };
+  if (drops.length >= STORE_PROMO_MIN_DROPS) return { kind: 'drops', count: drops.length, examples: diverseExamples(drops, 3) };
   if (otherCoupons > 0) return { kind: 'generic', otherCoupons };
   return { kind: 'none' };
+}
+
+/** Up to `n` examples in input order (largest drop first), preferring different product types; repeats a type only to fill. */
+export function diverseExamples<T extends { productType?: string | null }>(items: T[], n: number): T[] {
+  const picked: T[] = [], types = new Set<string>();
+  for (const item of items) {
+    if (picked.length >= n) break;
+    const type = item.productType?.trim().toLocaleLowerCase('pt-BR');
+    if (type && types.has(type)) continue;
+    if (type) types.add(type);
+    picked.push(item);
+  }
+  for (const item of items) { if (picked.length >= n) break; if (!picked.includes(item)) picked.push(item); }
+  return picked;
+}
+
+/** Chip label: percentage or reais from the coupon text, "Frete grátis" when it is the benefit, otherwise "Cupom". */
+export function couponBadge(title: string, description?: string | null) {
+  const text = `${title} ${description ?? ''}`;
+  const pct = text.match(/(\d{1,3}(?:[.,]\d+)?)\s*%/);
+  if (pct?.[1]) return `${pct[1].replace('.', ',')}%`;
+  const brl = text.match(/R\$\s*(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{2}))?/i);
+  if (brl?.[1]) return `R$ ${brl[1]}${brl[2] && brl[2] !== '00' ? `,${brl[2]}` : ''}`;
+  if (/frete\s+gr[aá]tis/i.test(text)) return 'Frete grátis';
+  return 'Cupom';
 }
 
 /** Same rule as public coupon reads: started, not expired (dates the store did not inform are open). */

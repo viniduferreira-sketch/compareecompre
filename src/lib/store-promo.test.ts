@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseStorePromo, couponIsCurrent, couponValidity, couponVerified, type StorePromoCoupon, type StorePromoDrop } from './store-promo';
+import { chooseStorePromo, couponBadge, diverseExamples, couponIsCurrent, couponValidity, couponVerified, type StorePromoCoupon, type StorePromoDrop } from './store-promo';
 
 const coupon = (id: string): StorePromoCoupon => ({ id, source: 'lomadee', store: 'Brinox', title: '10% OFF', description: null, code: 'X', affiliate_url: 'https://x', expires_at: null, last_synced_at: '2026-11-18T12:05:00Z' });
 const drop = (id: string): StorePromoDrop => ({ id, title: id, imageUrl: null, previousPrice: 100, currentPrice: 90, dropPercent: 10 });
@@ -29,5 +29,20 @@ describe('coupon details', () => {
   it('labels missing validity and verification time in São Paulo', () => {
     expect(couponValidity(null)).toBe('Validade não informada');
     expect(couponVerified('2026-11-18T12:05:00Z')).toBe('Verificado em 18/11 09:05');
+  });
+});
+
+describe('compact block details', () => {
+  it('labels chips with percent, reais, free shipping or Cupom', () => {
+    expect(couponBadge('Cupom de 10% off em todo o site')).toBe('10%');
+    expect(couponBadge('Cupom de R$ 50,00 de desconto na Panela')).toBe('R$ 50');
+    expect(couponBadge('R$ 1.200,50 de desconto')).toBe('R$ 1.200,50');
+    expect(couponBadge('Frete grátis para o Sul')).toBe('Frete grátis');
+    expect(couponBadge('Cupom exclusivo', null)).toBe('Cupom');
+  });
+  it('prefers examples of different product types, in drop order', () => {
+    const d = (id: string, productType: string | null) => ({ id, productType });
+    expect(diverseExamples([d('a', 'Tênis'), d('b', 'Tênis'), d('c', 'Camisetas'), d('d', 'Bonés')], 3).map(x => x.id)).toEqual(['a', 'c', 'd']);
+    expect(diverseExamples([d('a', 'Tênis'), d('b', 'Tênis'), d('c', 'Tênis')], 3).map(x => x.id)).toEqual(['a', 'b', 'c']);
   });
 });

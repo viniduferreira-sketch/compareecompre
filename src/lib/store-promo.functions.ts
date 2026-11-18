@@ -30,7 +30,7 @@ export const getStorePromo = createServerFn({ method: 'GET' })
       if (stores.error) throw new Error('stores');
       const names = new Set((stores.data ?? []).filter((s) => storeSlug(s.name) === data.slug).map((s) => s.merchant_name));
       const drops = names.size ? (await cachedDrops()).filter((d) => names.has(d.merchant)) : [];
-      return chooseStorePromo([], drops.map(({ id, title, imageUrl, previousPrice, currentPrice, dropPercent }) => ({ id, title, imageUrl, previousPrice, currentPrice, dropPercent })), coupons.length);
+      return chooseStorePromo([], drops.map(({ id, title, imageUrl, previousPrice, currentPrice, dropPercent, productType }) => ({ id, title, imageUrl, previousPrice, currentPrice, dropPercent, productType })), coupons.length);
     } catch (error) {
       console.error('Store promo failed', error instanceof Error ? error.message : error);
       return { kind: 'none' };
