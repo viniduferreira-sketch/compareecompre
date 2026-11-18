@@ -309,6 +309,13 @@
       "when": 1794979429473,
       "tag": "0043_ml_pilot_batches",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794981516834,
+      "tag": "0044_ml_pilot_seller_sales",
+      "breakpoints": true
     }
   ]
 }
