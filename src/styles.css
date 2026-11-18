@@ -375,13 +375,6 @@
   transform: translateY(-4px);
 }
 
-.category-shortcut-item { width: calc((100vw - 50px) / 2.5); }
-@media (min-width: 768px) and (max-width: 1023px) {
-  .category-shortcut-item { width: 156px; }
-}
-@media (min-width: 1024px) {
-  .category-shortcut-item { width: auto; }
-}
 
 .category-icon-stage {
   display: flex;

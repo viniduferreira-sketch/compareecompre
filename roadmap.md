@@ -34,4 +34,14 @@
 - [x] Auditoria 2: bebedouro pet fora de Geladeiras, decidir cortinas de ar, amostra 30 por tipo com filtro
 - [x] Tênis: tamanhos numéricos, texto no fim em "Outros"; nota em Gênero sobre variantes
 - [x] Proteção: contagem de produtos sem atributos por importação, resumo no admin, aviso >5%, teste por fonte
-- [ ] Teste ao vivo: Celulares, Roteadores, Geladeiras, Televisores, Tênis
+- [x] Teste ao vivo: Celulares, Roteadores, Geladeiras, Televisores, Tênis
+
+## Filtros rodada 4
+- [x] Celulares: "Somente 5G" como caixa única (sem opção "Não")
+- [x] Geladeiras: "Somente frost free" como caixa única
+- [x] Separar "Roteadores e redes" em "Roteadores Wi-Fi" e "Cabos, switches e adaptadores"; filtro Wi-Fi no primeiro
+- [ ] Teste ao vivo em compareecompre.com e cobertura nova
+
+## Cabeçalho e home
+- [x] Remover "Categorias" do cabeçalho (computador e celular), manter Ofertas, Quedas, Cupons, Blog
+- [x] "O que você está procurando?": mesmos 12 cards em carrossel de uma fila (setas, bolinhas, deslize), ~6-7 no computador, ~2 + parcial no celular; testar desktop e 360/375/390 sem rolagem lateral

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { CATEGORY_ITEMS } from "@/components/category-icons/categories";
 import { CategoryBlob } from "@/components/category-icons/CategoryBlob";
-import { Component, Suspense, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { departmentTaxonomyQuery } from "@/lib/listing-search.queries";
 import { typeLinkHref, type DepartmentTaxonomy } from "@/lib/listing-search";
@@ -44,24 +45,40 @@ function CategoryCardsWithTypes() {
 
 function CategoryCards({ taxonomy }: { taxonomy: DepartmentTaxonomy | undefined }) {
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const [api, setApi] = useState<CarouselApi>();
+  const [snaps, setSnaps] = useState<number[]>([]);
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    if (!api) return;
+    const update = () => { setSnaps(api.scrollSnapList()); setSelected(api.selectedScrollSnap()); };
+    update();
+    api.on("select", update).on("reInit", update);
+    return () => { api.off("select", update).off("reInit", update); };
+  }, [api]);
+  const items = CATEGORY_ITEMS.filter(({ slug }) => {
+    const department = taxonomy?.find((d) => d.slug === slug);
+    return !(taxonomy && department && department.total === 0);
+  });
+  // One row with the same behaviour as "Lojas monitoradas": side arrows, dots and swipe; ~7 cards on
+  // desktop, ~2 plus a partial one on phones.
   return (
-      <ul className="category-shortcuts -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {CATEGORY_ITEMS.map(({ name: department_name, slug, imageSrc, imageAlt, blobColor, blobVariant }) => {
+    <Carousel setApi={setApi} opts={{ align: "start", dragFree: true, containScroll: "trimSnaps" }} aria-label="Departamentos" className="category-shortcuts px-9">
+      <CarouselContent className="-ml-3 cursor-grab touch-pan-y pb-3 pt-2 active:cursor-grabbing lg:-ml-4">
+        {items.map(({ name: department_name, slug, imageSrc, imageAlt, blobColor, blobVariant }, index) => {
           const department = taxonomy?.find((d) => d.slug === slug);
           const name = departmentLabel(department_name);
-          if (taxonomy && department && department.total === 0) return null;
           return (
-          <li key={slug} className="category-shortcut-item min-w-0 shrink-0 snap-start lg:w-auto">
+          <CarouselItem key={slug} aria-label={`${index + 1} de ${items.length}: ${name}`} className="basis-[42%] pl-3 sm:basis-[30%] md:basis-1/4 lg:basis-1/6 lg:pl-4 xl:basis-[calc(100%/7)]">
             <Button
               asChild
               variant="ghost"
               className="category-card h-auto w-full flex-col gap-0 p-0 text-center text-foreground [&_svg]:size-auto"
             >
-              <a href={`/categoria/${slug}`} aria-label={`Ver ofertas de ${name}`}>
+              <a href={`/categoria/${slug}`} aria-label={`Ver ofertas de ${name}`} draggable={false}>
                 <span className="category-icon-stage">
                   <CategoryBlob color={blobColor} variant={blobVariant} />
                   {imageSrc && !failedImages.has(imageSrc) ? (
-                    <img src={imageSrc} alt={imageAlt} loading="lazy" decoding="async" width={320} height={256} className="category-icon-art" onError={() => setFailedImages((previous) => new Set([...previous, imageSrc]))} />
+                    <img src={imageSrc} alt={imageAlt} loading="lazy" decoding="async" draggable={false} width={320} height={256} className="category-icon-art" onError={() => setFailedImages((previous) => new Set([...previous, imageSrc]))} />
                   ) : (
                     <span className="category-icon-placeholder" aria-hidden="true" />
                   )}
@@ -74,13 +91,25 @@ function CategoryCards({ taxonomy }: { taxonomy: DepartmentTaxonomy | undefined 
             {department && department.types.length > 0 && (
               <ul aria-label={`Tipos em ${name}`} className="-mt-1 flex flex-col items-center text-center text-xs">
                 {department.types.slice(0, 3).map((type) => (
-                  <li key={type.type}><a href={typeLinkHref(slug, department.department, type)} className="inline-flex min-h-7 items-center text-muted-foreground hover:text-primary">{type.type}</a></li>
+                  <li key={type.type}><a href={typeLinkHref(slug, department.department, type)} draggable={false} className="inline-flex min-h-7 items-center text-muted-foreground hover:text-primary">{type.type}</a></li>
                 ))}
               </ul>
             )}
-          </li>
+          </CarouselItem>
           );
         })}
-      </ul>
+      </CarouselContent>
+      <CarouselPrevious aria-label="Departamentos anteriores" title="Departamentos anteriores" className="left-0 top-[32%] size-8 bg-card shadow-sm" />
+      <CarouselNext aria-label="Próximos departamentos" title="Próximos departamentos" className="right-0 top-[32%] size-8 bg-card shadow-sm" />
+      {snaps.length > 1 && (
+        <div className="mt-1 flex justify-center">
+          {snaps.map((_, i) => (
+            <button key={i} type="button" onClick={() => api?.scrollTo(i)} aria-label={`Ir para a posição ${i + 1} de ${snaps.length}`} aria-current={i === selected ? "true" : undefined} className="group flex size-6 items-center justify-center">
+              <span className={`block size-2 rounded-full transition-colors ${i === selected ? "bg-primary" : "bg-border group-hover:bg-muted-foreground"}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </Carousel>
   );
 }
