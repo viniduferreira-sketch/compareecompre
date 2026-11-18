@@ -60,3 +60,8 @@
 - [x] Filtros /cupons?loja= e /quedas-de-preco?loja=
 - [x] Cliques por posição e loja no admin (Cliques)
 - [x] Relatório das lojas e testes ao vivo (Brinox, Nike, versão 3; 360/375/390)
+
+## Fundo branco nas páginas públicas
+- [ ] Fundo da página branco puro (admin intacto), cards brancos com borda um pouco mais forte
+- [ ] Creme atual só em seções de apoio (Atalhos para economizar, faixa de confiança)
+- [ ] Conferir contraste em home, departamentos, tipos, loja, produto, ofertas, quedas, cupons e blog
