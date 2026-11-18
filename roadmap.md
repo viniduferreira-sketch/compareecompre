@@ -75,7 +75,7 @@
 - [x] Pós-envio: message_id, apagar post; métricas (visitas, cliques, inscritos a cada 6h)
 - [x] Pausar todos, log de erros, 1 msg/s e repetição em 429
 - [x] Teste: rascunhos reais na fila, nada enviado sem aprovação
-- [x] Após o primeiro envio aprovado: informar id da mensagem e conferir visita pelo link com UTM
+- [ ] Primeiro post no formato novo: conferir clique no botão e visita contados (aguarda você aprovar um envio)
 
 ## Telegram: novo formato dos posts
 - [x] Foto principal 800 px da página (sem miniatura do ML); abaixo de 500 px vai sem foto e marca "imagem pequena"
