@@ -13,10 +13,9 @@ async function adminDb(context: unknown) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   return { db: supabaseAdmin, userId: ctx.userId };
 }
-const admin = () => createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]);
 const idInput = z.object({ id: z.string().uuid() });
 
-export const getTelegramQueue = admin()
+export const getTelegramQueue = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((input: { status: string; offset: number }) => z.object({ status: z.enum(TELEGRAM_STATUSES), offset: z.number().int().min(0).max(10_000) }).parse(input))
   .handler(async ({ data, context }) => {
     setResponseHeader('Cache-Control', 'no-store');
@@ -60,14 +59,14 @@ const settingsInput = z.object({
   cancel_on_price_change: z.boolean(), blocked_stores: z.array(z.string().trim().min(1).max(100)).max(200),
 }).refine(s => s.window_end_hour > s.window_start_hour, { message: 'O fim do horário precisa ser depois do início.' });
 
-export const saveTelegramSettings = admin().inputValidator((input: z.input<typeof settingsInput>) => settingsInput.parse(input)).handler(async ({ data, context }) => {
+export const saveTelegramSettings = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: z.input<typeof settingsInput>) => settingsInput.parse(input)).handler(async ({ data, context }) => {
   const { db, userId } = await adminDb(context);
   const { error } = await db.from('telegram_settings').update({ ...data, updated_at: new Date().toISOString(), updated_by: userId }).eq('singleton', true);
   if (error) throw new Error('Não foi possível salvar as regras.');
   return { ok: true };
 });
 
-export const setTelegramSwitch = admin().inputValidator((input: { key: 'paused' | 'auto_send'; value: boolean }) => z.object({ key: z.enum(['paused', 'auto_send']), value: z.boolean() }).parse(input)).handler(async ({ data, context }) => {
+export const setTelegramSwitch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { key: 'paused' | 'auto_send'; value: boolean }) => z.object({ key: z.enum(['paused', 'auto_send']), value: z.boolean() }).parse(input)).handler(async ({ data, context }) => {
   const { db, userId } = await adminDb(context);
   const { error } = await db.from('telegram_settings').update({ ...(data.key === 'paused' ? { paused: data.value } : { auto_send: data.value }), updated_at: new Date().toISOString(), updated_by: userId }).eq('singleton', true);
   if (error) throw new Error('Não foi possível alterar.');
@@ -76,7 +75,7 @@ export const setTelegramSwitch = admin().inputValidator((input: { key: 'paused' 
   return { ok: true };
 });
 
-export const approveAndSendNow = admin().inputValidator((input: { id: string }) => idInput.parse(input)).handler(async ({ data, context }) => {
+export const approveAndSendNow = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string }) => idInput.parse(input)).handler(async ({ data, context }) => {
   const { db, userId } = await adminDb(context);
   const now = new Date().toISOString();
   const { data: rows, error } = await db.from('telegram_posts').update({ status: 'aprovado', approved_at: now, approved_by: userId, scheduled_for: null, status_reason: null, updated_at: now })
@@ -88,7 +87,7 @@ export const approveAndSendNow = admin().inputValidator((input: { id: string }) 
   return outcome;
 });
 
-export const approveAndSchedule = admin().inputValidator((input: { id: string; at: string }) => z.object({ id: z.string().uuid(), at: z.string().datetime({ offset: true }) }).parse(input)).handler(async ({ data, context }) => {
+export const approveAndSchedule = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string; at: string }) => z.object({ id: z.string().uuid(), at: z.string().datetime({ offset: true }) }).parse(input)).handler(async ({ data, context }) => {
   const { db, userId } = await adminDb(context);
   if (Date.parse(data.at) < Date.now() - 60_000) throw new Error('Escolha um horário no futuro.');
   const now = new Date().toISOString();
@@ -98,14 +97,14 @@ export const approveAndSchedule = admin().inputValidator((input: { id: string; a
   return { ok: true };
 });
 
-export const editTelegramCaption = admin().inputValidator((input: { id: string; caption: string }) => z.object({ id: z.string().uuid(), caption: z.string().trim().min(1).max(CAPTION_LIMIT) }).parse(input)).handler(async ({ data, context }) => {
+export const editTelegramCaption = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string; caption: string }) => z.object({ id: z.string().uuid(), caption: z.string().trim().min(1).max(CAPTION_LIMIT) }).parse(input)).handler(async ({ data, context }) => {
   const { db } = await adminDb(context);
   const { data: rows, error } = await db.from('telegram_posts').update({ caption: data.caption, caption_edited: true, updated_at: new Date().toISOString() }).eq('id', data.id).in('status', ['rascunho', 'aprovado']).select('id');
   if (error || !rows?.length) throw new Error('Só dá para editar rascunhos e posts aprovados ainda não enviados.');
   return { ok: true };
 });
 
-export const setTelegramPostStatus = admin().inputValidator((input: { id: string; status: 'rejeitado' | 'cancelado' }) => z.object({ id: z.string().uuid(), status: z.enum(['rejeitado', 'cancelado']) }).parse(input)).handler(async ({ data, context }) => {
+export const setTelegramPostStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string; status: 'rejeitado' | 'cancelado' }) => z.object({ id: z.string().uuid(), status: z.enum(['rejeitado', 'cancelado']) }).parse(input)).handler(async ({ data, context }) => {
   const { db } = await adminDb(context);
   const from = data.status === 'rejeitado' ? ['rascunho'] : ['aprovado'];
   const { data: rows, error } = await db.from('telegram_posts').update({ status: data.status, status_reason: data.status === 'rejeitado' ? 'Rejeitado no admin.' : 'Cancelado no admin.', updated_at: new Date().toISOString() }).eq('id', data.id).in('status', from).select('id');
@@ -113,7 +112,7 @@ export const setTelegramPostStatus = admin().inputValidator((input: { id: string
   return { ok: true };
 });
 
-export const deleteTelegramMessage = admin().inputValidator((input: { id: string }) => idInput.parse(input)).handler(async ({ data, context }) => {
+export const deleteTelegramMessage = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: { id: string }) => idInput.parse(input)).handler(async ({ data, context }) => {
   const { db } = await adminDb(context);
   const { data: post } = await db.from('telegram_posts').select('id,message_id,deleted_at').eq('id', data.id).maybeSingle();
   if (!post?.message_id || post.deleted_at) throw new Error('Este post não está publicado no canal.');
@@ -126,7 +125,7 @@ export const deleteTelegramMessage = admin().inputValidator((input: { id: string
   return { ok: true };
 });
 
-export const sendTelegramTest = admin().handler(async ({ context }) => {
+export const sendTelegramTest = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { db } = await adminDb(context);
   const { telegramApi, telegramLog } = await import('./telegram.server');
   const { TELEGRAM_CHANNEL } = await import('./telegram-posts');
@@ -136,13 +135,13 @@ export const sendTelegramTest = admin().handler(async ({ context }) => {
   return { messageId: result.result.message_id };
 });
 
-export const generateTelegramDrafts = admin().handler(async ({ context }) => {
+export const generateTelegramDrafts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { db } = await adminDb(context);
   const { generateDrafts } = await import('./telegram.server');
   return generateDrafts(db);
 });
 
-export const refreshTelegramSubscribers = admin().handler(async ({ context }) => {
+export const refreshTelegramSubscribers = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { db } = await adminDb(context);
   const { refreshSubscribers } = await import('./telegram.server');
   const n = await refreshSubscribers(db);
