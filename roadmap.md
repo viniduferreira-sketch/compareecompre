@@ -1,5 +1,11 @@
 # Roadmap
 
+## Marketing: Página do Facebook
+- [x] Aba, editor manual com imagem/link e agendamento, edição/cancelamento e histórico
+- [x] Armazenamento privado, envio autenticado agendado e uma nova tentativa
+- [x] Testes e verificação autenticada: upload, agendar, editar, recarregar, cancelar; desktop e 360/375/390
+- [ ] Envio real: aguarda FACEBOOK_PAGE_ID e FACEBOOK_PAGE_ACCESS_TOKEN do proprietário e publicação da nova versão; nenhum post enviado
+
 ## Navegação e filtros por tipo de produto (concluído)
 - [x] Regras de tipo para todos os departamentos ("Outros" < 5%)
 - [x] Gravar departamento/tipo em todos os produtos (importadores + correção automática + carga inicial)

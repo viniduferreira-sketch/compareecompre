@@ -358,6 +358,13 @@
       "when": 1795470848636,
       "tag": "0050_recent_price_drops_window",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795474518838,
+      "tag": "0051_facebook_manual_posts",
+      "breakpoints": true
     }
   ]
 }

@@ -320,6 +320,51 @@ export type Database = {
         }
         Relationships: []
       }
+      facebook_posts: {
+        Row: {
+          attempted_at: string | null
+          created_at: string
+          error_message: string | null
+          facebook_post_id: string | null
+          id: string
+          image_url: string | null
+          link_url: string | null
+          published_at: string | null
+          scheduled_at: string
+          status: string
+          text: string
+          updated_at: string
+        }
+        Insert: {
+          attempted_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          facebook_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          link_url?: string | null
+          published_at?: string | null
+          scheduled_at?: string
+          status?: string
+          text: string
+          updated_at?: string
+        }
+        Update: {
+          attempted_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          facebook_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          link_url?: string | null
+          published_at?: string | null
+          scheduled_at?: string
+          status?: string
+          text?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       home_showcases: {
         Row: {
           active: boolean
@@ -1834,6 +1879,29 @@ export type Database = {
           _requested: number
         }
         Returns: number
+      }
+      claim_facebook_post: {
+        Args: { _id: string }
+        Returns: {
+          attempted_at: string | null
+          created_at: string
+          error_message: string | null
+          facebook_post_id: string | null
+          id: string
+          image_url: string | null
+          link_url: string | null
+          published_at: string | null
+          scheduled_at: string
+          status: string
+          text: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "facebook_posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       claim_ml_pilot_products: {
         Args: { _limit: number }
