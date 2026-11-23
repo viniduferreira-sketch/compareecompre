@@ -221,6 +221,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     }
   };
 
+  let searchFailures = 0;
   for (const category of MENU_CATEGORIES) {
     const categoryRecords: AlgoliaOffer[] = [];
     const seenInCategory = new Set<string>();
@@ -238,6 +239,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
         const response = await fetchWithRetry(`https://api.mercadolibre.com/products/search?${params}`, { headers });
         if (!response.ok) {
           console.error("Mercado Livre sync search failed", category.name, query, page, response.status, await response.text());
+          searchFailures += 1;
           break;
         }
 
@@ -312,7 +314,32 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     }),
   ]);
 
+  // Products not returned (or returned without sellable stock) this round become unavailable,
+  // never deleted; skipped when any search failed or when more than 30% would be marked.
+  let absentMarked = 0;
+  if (searchFailures === 0) {
+    try {
+      const { planAbsentUnavailable } = await import("./ml-absence");
+      const existing: Array<{ objectID: string; source?: string; status?: string }> = [];
+      await client.browseObjects<{ objectID: string; source?: string; status?: string }>({
+        indexName,
+        browseParams: { query: "", attributesToRetrieve: ["objectID", "source", "status"], hitsPerPage: 1000 },
+        aggregator: (batch) => { existing.push(...batch.hits); },
+      });
+      const plan = planAbsentUnavailable(existing, new Set(enriched.map((r) => String(r.objectID))));
+      if (plan.blocked) console.error("Mercado Livre absence brake: over 30% would be unavailable; nothing marked", plan.active);
+      else if (plan.ids.length) {
+        const now = new Date().toISOString();
+        await client.partialUpdateObjects({ indexName, objects: plan.ids.map((objectID) => ({ objectID, status: "unavailable", unavailable_at: now })), createIfNotExists: false, waitForTasks: true });
+        absentMarked = plan.ids.length;
+      }
+    } catch (error) {
+      console.error("Mercado Livre absence marking failed", error instanceof Error ? error.message : error);
+    }
+  } else console.error("Mercado Livre absence marking skipped: search failures", searchFailures);
+
   const result = {
+    absentMarked,
     indexed: records.length,
     skipped,
     discovered,
