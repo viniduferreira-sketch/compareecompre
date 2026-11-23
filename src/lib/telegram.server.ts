@@ -4,7 +4,7 @@ import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
 import { storeDisplayName, storeSlug } from './store-pages';
 import { departmentLabel } from './departments';
-import { BUTTON_TEXT, buildCaption, checkSend, historyFacts, MIN_IMAGE_SIDE, mlSellerLabel, newShortCode, saoPauloParts, shortLink, SITE_URL, storeBlocked, storeDiscountExcluded, TELEGRAM_CHANNEL, type ProductCaption, type SentPost, type TelegramRules, type TelegramSource } from './telegram-posts';
+import { BUTTON_TEXT, buildCaption, checkSend, historyFacts, MIN_IMAGE_SIDE, mlSellerLabel, newShortCode, saoPauloParts, shortLink, SITE_URL, storeBlocked, storeDiscountExcluded, TELEGRAM_CHANNEL, withTelegramCategory, type ProductCaption, type SentPost, type TelegramRules, type TelegramSource } from './telegram-posts';
 import { imageSize } from './image-size';
 import { productGalleryImages } from './product-gallery';
 
@@ -185,8 +185,8 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
     const flags = [...photo.flags, ...(ai && (ai.benefits.length || ai.weakness) ? ['sugerido_ia'] : [])];
     await insert({ source: c.source, dedupe_key: c.dedupe, object_id: c.objectId, title: c.title, store: c.store, department: c.department, brand: facts.brand, image_url: photo.image, page_path: c.pagePath,
       price: c.price, previous_price: c.previous, percent: c.percent, price_seen_at: c.seenAt.toISOString(), flags,
-      details: { ...c.details, caption: { coupon, bullets: captionInput.bullets, weakness: captionInput.weakness, lowestDays: history.lowestDays, previousInHistory: history.previousSeen, seller: c.seller ?? null, mainStore: c.mainStore ?? null }, imageSize: photo.size } },
-      buildCaption(captionInput), c.source);
+      details: { ...c.details, caption: { category: c.department, coupon, bullets: captionInput.bullets, weakness: captionInput.weakness, lowestDays: history.lowestDays, previousInHistory: history.previousSeen, seller: c.seller ?? null, mainStore: c.mainStore ?? null }, imageSize: photo.size } },
+      withTelegramCategory(buildCaption(captionInput), c.department), c.source);
   };
 
   // 1. Price drops: the same rule as /quedas-de-preco, from the configured minimum.
@@ -253,13 +253,13 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
 
   // 4. Blog: every article published after the Telegram queue was created.
   try {
-    const { data: posts, error } = await db.from('posts').select('id,slug,titulo,resumo,imagem_url,publicado_em').eq('status', 'publicado')
+    const { data: posts, error } = await db.from('posts').select('id,slug,titulo,resumo,imagem_url,publicado_em,categorias(nome)').eq('status', 'publicado')
       .lte('publicado_em', now.toISOString()).gte('publicado_em', settings.blog_since).order('publicado_em', { ascending: true }).limit(20);
     if (error) throw new Error(error.message);
     for (const p of posts ?? []) {
       const photo = await choosePhoto(p.imagem_url ? [absolute(p.imagem_url)!] : []);
       await insert({ source: 'blog', dedupe_key: `blog:${p.id}`, blog_post_id: p.id, title: p.titulo, store: null, department: 'Blog', image_url: photo.image, page_path: `/blog/${p.slug}`, price_seen_at: now.toISOString(), flags: photo.flags },
-        buildCaption({ source: 'blog', title: p.titulo, summary: p.resumo }), 'blog');
+        withTelegramCategory(buildCaption({ source: 'blog', title: p.titulo, summary: p.resumo }), p.categorias?.nome), 'blog');
     }
   } catch (error) { await telegramLog(db, 'error', `Rascunhos do blog: ${error instanceof Error ? error.message : 'erro'}`); }
 
@@ -317,12 +317,13 @@ export async function sendPost(db: Db, postId: string): Promise<SendOutcome> {
     // Unedited captions are rebuilt with the price just checked and its time; edited ones go exactly as written.
     let caption = post.caption;
     if (!post.caption_edited && fresh && post.source !== 'blog') {
-      const saved = ((post.details as { caption?: Partial<ProductCaption> & { seller?: string | null; mainStore?: string | null } }).caption) ?? {};
+      const saved = ((post.details as { caption?: Partial<ProductCaption> & { category?: string | null; seller?: string | null; mainStore?: string | null } }).caption) ?? {};
       caption = buildCaption({ source: post.source as ProductCaption['source'], title: post.title, store: post.store ?? '', price: fresh.price, previousPrice: fresh.previous!, percent: fresh.percent!, seenAt: now,
         coupon: saved.coupon ?? null, bullets: saved.bullets ?? [], weakness: saved.weakness ?? null, previousInHistory: saved.previousInHistory ?? false,
         // "Menor preço dos últimos N dias" stays only if the price did not go up since the draft.
         lowestDays: post.price !== null && fresh.price <= Number(post.price) + 0.005 ? saved.lowestDays ?? null : null,
         ...(saved.seller ? { seller: saved.seller } : {}), ...(fresh.store ?? saved.mainStore ? { mainStore: (fresh.store ?? saved.mainStore)! } : {}) });
+      caption = withTelegramCategory(caption, saved.category);
     }
     const shortCode = post.short_code ?? newShortCode();
     if (!post.short_code) await db.from('telegram_posts').update({ short_code: shortCode }).eq('id', post.id);

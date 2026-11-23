@@ -17,6 +17,18 @@ export const FLAG_LABEL: Record<string, string> = { imagem_pequena: 'imagem pequ
 export const AFFILIATE_NOTE = 'Link de afiliado: podemos receber comissão, sem custo para você.';
 export const BUTTON_TEXT: Record<TelegramSource, string> = { quedas: '👉 Ver oferta', mercadolivre: '👉 Ver oferta', desconto_loja: '👉 Ver oferta', blog: '👉 Ler artigo' };
 
+const CATEGORY_TAGS: Readonly<Record<string, string>> = {
+  'Eletrônicos': '#Eletronicos', Moda: '#Moda', Casa: '#Casa', Celulares: '#Celulares', Games: '#Games',
+  'Beleza e Saúde': '#BelezaSaude', Beleza: '#BelezaSaude', Esportes: '#Esportes', Brinquedos: '#Brinquedos',
+  Automotivo: '#Automotivo', 'Ferramentas e Construção': '#FerramentasConstrucao',
+  'Livros e Papelaria': '#LivrosPapelaria', 'Alimentos e Bebidas': '#AlimentosBebidas',
+};
+/** Only new drafts persist this category; old drafts must never acquire a tag during price refresh. */
+export function withTelegramCategory(caption: string, category?: string | null): string {
+  const tag = category ? CATEGORY_TAGS[category] : undefined;
+  return tag ? `${tag}\n\n${caption}` : caption;
+}
+
 export type TelegramRules = {
   max_per_day: number; min_interval_minutes: number; window_start_hour: number; window_end_hour: number;
   max_per_store: number; max_per_department: number; repeat_days: number; repeat_min_drop_percent: number;

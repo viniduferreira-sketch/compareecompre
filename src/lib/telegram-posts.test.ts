@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCaption, checkSend, historyFacts, postLink, shortName, storeDiscountExcluded, visibleLength, allowedSentence, CAPTION_LIMIT, type TelegramRules } from './telegram-posts';
+import { buildCaption, checkSend, historyFacts, postLink, shortName, storeDiscountExcluded, visibleLength, allowedSentence, CAPTION_LIMIT, withTelegramCategory, TELEGRAM_SOURCES, type TelegramRules } from './telegram-posts';
 
 const rules: TelegramRules = { max_per_day: 10, min_interval_minutes: 30, window_start_hour: 8, window_end_hour: 22, max_per_store: 2, max_per_department: 3, repeat_days: 7, repeat_min_drop_percent: 10, cancel_on_price_change: true, blocked_stores: [] };
 // 15:00 UTC = 12:00 in São Paulo.
@@ -8,6 +8,29 @@ const post = { source: 'quedas' as const, object_id: 'p1', store: 'KaBuM', depar
 const ok = { available: true, price: 100 };
 const sentAt = (minutesAgo: number, extra: Partial<{ object_id: string; store: string; department: string; sent_price: number }> = {}) =>
   ({ object_id: 'other', store: 'Loja X', department: 'Casa', sent_price: 50, ...extra, sent_at: new Date(noon.getTime() - minutesAgo * 60_000).toISOString() });
+
+describe('Telegram category tags for new drafts', () => {
+  it.each([
+    ['Eletrônicos', '#Eletronicos'], ['Moda', '#Moda'], ['Casa', '#Casa'], ['Celulares', '#Celulares'],
+    ['Games', '#Games'], ['Beleza e Saúde', '#BelezaSaude'], ['Esportes', '#Esportes'],
+    ['Brinquedos', '#Brinquedos'], ['Automotivo', '#Automotivo'],
+    ['Ferramentas e Construção', '#FerramentasConstrucao'], ['Livros e Papelaria', '#LivrosPapelaria'],
+    ['Alimentos e Bebidas', '#AlimentosBebidas'], ['Beleza', '#BelezaSaude'],
+  ])('maps the registered department %s to %s', (category, tag) => {
+    expect(withTelegramCategory('', category)).toBe(`${tag}\n\n`);
+  });
+  it('leaves missing and unmapped categories untouched, including old saved captions', () => {
+    for (const category of [undefined, null, '', 'Blog', 'Desconhecida']) {
+      expect(withTelegramCategory('existing caption', category)).toBe('existing caption');
+    }
+  });
+  it.each(TELEGRAM_SOURCES)('prefixes %s without changing the generated content', source => {
+    const caption = source === 'blog'
+      ? buildCaption({ source, title: 'Artigo', summary: 'Resumo' })
+      : buildCaption({ source, title: 'Produto', store: 'Loja', price: 100, previousPrice: 200, percent: 50, seenAt: noon });
+    expect(withTelegramCategory(caption, 'Casa')).toBe(`#Casa\n\n${caption}`);
+  });
+});
 
 describe('Telegram captions and links', () => {
   it('product link carries the four UTM fields with the post id', () => {
