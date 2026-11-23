@@ -8,6 +8,13 @@ export const BLOG_PAGE_SIZE=12;
 export const BLOG_ORIGIN='https://compareecompre.com';
 export function readingMinutes(html:string){return Math.max(1,Math.ceil(html.replace(/<[^>]*>/g,' ').replace(/&[^;]+;/g,' ').trim().split(/\s+/).filter(Boolean).length/200));}
 export function blogDate(value:string|null){return value?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'';}
+export function blogDatesLabel(publicado_em:string|null,atualizado_em:string|null){
+ if(!publicado_em)return `Rascunho · atualizado em ${blogDate(atualizado_em)}`;
+ const published=new Date(publicado_em).getTime();
+ const updated=atualizado_em?new Date(atualizado_em).getTime():NaN;
+ const wasUpdated=Number.isFinite(updated)&&updated>published;
+ return `Publicado em ${blogDate(publicado_em)}${wasUpdated?` e atualizado em ${blogDate(atualizado_em)}`:''}`;
+}
 export function articleImage(url:string){return url.startsWith('/')?`${BLOG_ORIGIN}${url}`:/^https:\/\//.test(url)?url:undefined;}
 export function articleHead(post:BlogArticle|undefined,preview=false){
  const url=post?`${BLOG_ORIGIN}/blog/${post.slug}`:BLOG_ORIGIN+'/blog';
