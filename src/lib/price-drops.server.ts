@@ -8,8 +8,13 @@ import type { PriceDrop } from './price-drops.functions';
 export async function loadPriceDrops(): Promise<PriceDrop[]> {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
-  const { data, error } = await db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 });
-  if (error) throw new Error('Não foi possível ler o histórico de preços.');
+  const call = () => db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 });
+  let { data, error } = await call();
+  if (error) {
+    await new Promise(r => setTimeout(r, 1000));
+    ({ data, error } = await call());
+  }
+  if (error) throw new Error(`Não foi possível ler o histórico de preços: ${error.message}`);
   const rows = (data ?? []).slice(0, 500);
   const hits = new Map<string, Awaited<ReturnType<typeof searchPublicProducts>>['hits'][number]>();
   for (let i = 0; i < rows.length; i += 100) {

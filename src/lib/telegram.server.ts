@@ -203,7 +203,7 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
         fallbackImage: drop.imageUrl, pagePath: `/produto/${drop.id}`, price: drop.currentPrice, previous: drop.previousPrice, percent: drop.dropPercent, seenAt: now, details: { changedAt: drop.changedAt } });
     }
     const hits = await catalogHits(picked.map(p => p.objectId));
-    await inBatches(picked.map(p => ({ ...p, brand: hits.get(p.objectId)?.brand ?? null })), 5, draft);
+    await inBatches(picked.map(p => ({ ...p, brand: hits.get(p.objectId)?.brand ?? null })), 2, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos de quedas de preço: ${error instanceof Error ? error.message : 'erro'}`); }
 
   // 2. Mercado Livre: a green-reputation offer at least X% below the page's main offer.
@@ -227,7 +227,7 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
         fallbackImage: offer.imageUrl, pagePath: `/produto/${c.object_id}`, price, previous: Number(c.our_price), percent: Number(c.cheaper_percent), seenAt: new Date(c.verified_at),
         details: { itemId: c.item_id, seller, mainStore, mainPrice: Number(c.our_price) }, seller, mainStore });
     }
-    await inBatches(picked, 5, draft);
+    await inBatches(picked, 2, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos do Mercado Livre: ${error instanceof Error ? error.message : 'erro'}`); }
 
   // 3. Store discount: "de" price informed by the store, at least X% off, in stock; one brand per run (and per day at send).
@@ -248,7 +248,7 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
       picked.push({ source: 'desconto_loja', dedupe: `desconto_loja:${hit.objectID}:${price}`, objectId: hit.objectID, title: offer.title, store, department: offer.category ? departmentLabel(offer.category) : null, brand,
         fallbackImage: offer.imageUrl, pagePath: `/produto/${hit.objectID}`, price, previous: original, percent: Number(hit.discountPercent ?? ((original - price) / original) * 100), seenAt: now, details: { storeDiscount: true } });
     }
-    await inBatches(picked, 5, draft);
+    await inBatches(picked, 2, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos de desconto da loja: ${error instanceof Error ? error.message : 'erro'}`); }
 
   // 4. Blog: every article published after the Telegram queue was created.

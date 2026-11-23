@@ -1,5 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai';
-import { NoObjectGeneratedError, Output, streamText } from 'ai';
+import { generateText, NoObjectGeneratedError, Output } from 'ai';
 import { z } from 'zod';
 
 const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1';
@@ -29,7 +29,7 @@ export async function suggestBullets(product: { title: string; brand?: string | 
   ].filter(Boolean).join('\n\n');
   const provider = createOpenAI({ baseURL: GATEWAY_URL, apiKey, headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' } });
   try {
-    const result = streamText({
+    const result = await generateText({
       model: provider.responses(MODEL),
       instructions: INSTRUCTIONS,
       prompt: facts,
@@ -37,13 +37,14 @@ export async function suggestBullets(product: { title: string; brand?: string | 
       maxRetries: 1,
       providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
     });
-    const output = await result.output;
+    const output = result.output;
     return { benefits: output.benefits.slice(0, 3), weakness: output.weakness?.trim() || null };
   } catch (error) {
     if (NoObjectGeneratedError.isInstance(error) && error.text) {
       try { const parsed = schema.parse(JSON.parse(error.text)); return { benefits: parsed.benefits.slice(0, 3), weakness: parsed.weakness }; } catch { /* fall through */ }
     }
-    lastAiError = error instanceof Error ? error.message.slice(0, 300) : 'erro';
+    console.error('[telegram-ai] destaques falharam', error);
+    lastAiError = 'A IA não respondeu a tempo; tentaremos de novo na próxima geração.';
     return null;
   }
 }

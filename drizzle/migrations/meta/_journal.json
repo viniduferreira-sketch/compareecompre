@@ -351,6 +351,13 @@
       "when": 1795021097570,
       "tag": "0049_telegram_post_formats",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795470848636,
+      "tag": "0050_recent_price_drops_window",
+      "breakpoints": true
     }
   ]
 }
