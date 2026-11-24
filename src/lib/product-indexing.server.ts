@@ -6,13 +6,12 @@ export async function readProductIndexingPermission(id: string): Promise<boolean
   const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
   if (!url || !key) return false;
   try {
-    const result = await blogPublicClient(url, key).from('product_indexing_settings')
-      .select('permitir_index').eq('object_id', id).maybeSingle();
+    const result = await blogPublicClient(url, key).rpc('product_indexing_permission', { _object_id: id });
     if (result.error) {
       console.warn('Product indexing authorization unavailable; keeping noindex.', result.error.message);
       return false;
     }
-    return result.data?.permitir_index === true;
+    return result.data === true;
   } catch {
     console.warn('Product indexing authorization read failed; keeping noindex.');
     return false;

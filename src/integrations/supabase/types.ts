@@ -2268,6 +2268,10 @@ export type Database = {
           offer_id: string
         }[]
       }
+      product_indexing_permission: {
+        Args: { _object_id: string }
+        Returns: boolean
+      }
       public_partner_stores: {
         Args: never
         Returns: {

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Indexação permanente de produtos
+- [x] Segurança: lista de autorizações restrita a administradores; leitura pública apenas da decisão de um produto
 - [x] Noindex padrão com autorização manual persistente, sem alterar importações ou acesso interno
 - [x] Remover todas as URLs de produto do sitemap preservando demais páginas
 - [x] 16 testes aprovados; produto acessível com noindex no HTML inicial; sitemap da prévia com 170 URLs e zero produtos
