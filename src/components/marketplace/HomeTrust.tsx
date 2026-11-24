@@ -69,7 +69,7 @@ export function HomePriceDrops() {
                 <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium">{item.title}</h3>
                 <div className="mt-auto pt-2">
                   <p className="text-xs text-muted-foreground">Antes: <span className="line-through">{formatBRL(item.previousPrice)}</span></p>
-                  <p className="font-display text-xl font-bold">{formatBRL(item.currentPrice)} <span className="text-sm font-bold text-savings">−{Math.round(item.dropPercent)}%</span></p>
+                  <p className="font-display text-xl font-bold">{formatBRL(item.currentPrice)}</p>
                   <p className="mt-1 truncate text-xs text-muted-foreground">{item.store}</p>
                 </div>
               </Link>
