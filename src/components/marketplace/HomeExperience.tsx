@@ -13,7 +13,7 @@ import {storeSlug} from '@/lib/store-pages';
 
 export function TrustBanner() {
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="border-y border-border bg-card">
       <div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center lg:px-8 lg:py-12">
         <img
           src="/trust/verified.webp"
@@ -24,13 +24,13 @@ export function TrustBanner() {
           className="size-16 shrink-0 object-contain sm:size-20"
         />
         <div>
-          <p className="text-xs font-bold uppercase text-footer-accent">Compra mais tranquila</p>
-          <h2 className="mt-1 max-w-3xl font-display text-2xl font-extrabold leading-tight md:text-3xl">
+          <p className="text-xs font-bold uppercase text-primary">Compra mais tranquila</p>
+          <h2 className="mt-1 max-w-3xl font-display text-2xl font-extrabold leading-tight text-foreground md:text-3xl">
             Redirecionamos você apenas para lojas oficiais e verificadas.
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-foreground/75">
-          <BadgeCheck className="size-5 text-footer-accent" /> Verificação contínua
+        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <BadgeCheck className="size-5 text-primary" /> Verificação contínua
         </div>
       </div>
     </section>
