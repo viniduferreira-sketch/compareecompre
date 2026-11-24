@@ -171,7 +171,7 @@ export function HeroCarousel({
               <CarouselItem key={banner.id} data-banner-id={banner.id}>
                 <div
                   className={cn(
-                    "relative rounded-xl px-6 py-10 md:px-14 md:py-16",
+                    "relative h-full rounded-xl px-6 py-10 md:px-14 md:py-16",
                     banner.image
                       ? "banner-image-box overflow-clip"
                       : cn("overflow-hidden md:min-h-[440px]", banner.primary ? "min-h-[390px] py-11" : banner.partner ? "min-h-[680px]" : "min-h-[570px]"),
