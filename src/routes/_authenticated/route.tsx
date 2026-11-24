@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuthConfirmationError } from "@/lib/auth-confirmation";
 
 const AUTH_CHECK_TIMEOUT_MS = 10000;
 
@@ -10,9 +11,10 @@ async function getCurrentUser() {
   });
   try {
     const { data, error } = await Promise.race([supabase.auth.getUser(), timeout]);
-    if (error) return null;
+    if (error) { logAuthConfirmationError(error); return null; }
     return data.user;
-  } catch {
+  } catch (error) {
+    logAuthConfirmationError(error);
     return null;
   } finally {
     if (timer) clearTimeout(timer);

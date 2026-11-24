@@ -1,8 +1,32 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AUTH_CONFIRM_TIMEOUT_MS, AuthConfirmationTimeout, confirmAuthUser, logAuthConfirmationError } from "./auth-confirmation";
+import { AUTH_CONFIRM_TIMEOUT_MS, AuthConfirmationTimeout, confirmAuthUser, deferAuthWork, logAuthConfirmationError } from "./auth-confirmation";
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 describe("authentication callback", () => {
+  it("does not reenter session reads inside auth notification", async () => {
+    vi.useFakeTimers();
+    let sessionLocked = true;
+    const reads: boolean[] = [];
+    deferAuthWork(async () => { reads.push(sessionLocked); });
+    expect(reads).toEqual([]);
+    sessionLocked = false;
+    await vi.runAllTimersAsync();
+    expect(reads).toEqual([false]);
+  });
+  it("cancels deferred auth work on unmount", async () => {
+    vi.useFakeTimers();
+    const work = vi.fn().mockResolvedValue(undefined);
+    deferAuthWork(work)();
+    await vi.runAllTimersAsync();
+    expect(work).not.toHaveBeenCalled();
+  });
+  it("handles failures of deferred auth work", async () => {
+    vi.useFakeTimers();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    deferAuthWork(async () => { throw new Error("Failed to fetch"); });
+    await vi.runAllTimersAsync();
+    expect(log).toHaveBeenCalledWith("[auth-confirmation] Falha ao verificar usuário", expect.objectContaining({ message: "Failed to fetch" }));
+  });
   for (const provider of ["google", "lovable"]) {
     it(`confirms the ${provider} session`, async () => {
       const user = { id: provider };

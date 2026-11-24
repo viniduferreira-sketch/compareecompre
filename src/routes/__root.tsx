@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CookieConsent } from "@/components/marketplace/CookieConsent";
 import { CompareBar } from "@/components/marketplace/CompareControls";
 import consentDefaults from '@/lib/consent-defaults.js?raw';
+import { deferAuthWork } from '@/lib/auth-confirmation';
 
 function NotFoundComponent() {
   return (
@@ -152,12 +153,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
+    const pending = new Set<() => void>();
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      const cancel = deferAuthWork(async () => {
+        pending.delete(cancel);
+        await Promise.all([router.invalidate(), ...(event !== "SIGNED_OUT" ? [queryClient.invalidateQueries()] : [])]);
+      });
+      pending.add(cancel);
     });
-    return () => data.subscription.unsubscribe();
+    return () => { data.subscription.unsubscribe(); pending.forEach((cancel) => cancel()); };
   }, [router, queryClient]);
   // Landing from a Telegram post: one anonymous visit per page load.
   useEffect(() => { recordTelegramVisit(); }, []);

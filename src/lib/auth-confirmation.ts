@@ -1,5 +1,11 @@
 export const AUTH_CONFIRM_TIMEOUT_MS = 10_000;
 
+// Auth listeners run while the session lock is held: defer any work that reads it.
+export function deferAuthWork(work: () => Promise<unknown>) {
+  const timer = setTimeout(() => { void Promise.resolve().then(work).catch(logAuthConfirmationError); }, 0);
+  return () => clearTimeout(timer);
+}
+
 export class AuthConfirmationTimeout extends Error {
   constructor() {
     super("A verificação do acesso excedeu o prazo de 10 segundos.");
