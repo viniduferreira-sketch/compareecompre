@@ -3,7 +3,6 @@ import { BrandLogo } from "@/components/marketplace/BrandLogo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
-import { supabase } from "@/integrations/supabase/client";
 import "@lovable.dev/cloud-auth-js/styles.css";
 
 export const Route = createFileRoute("/auth")({
@@ -26,8 +25,7 @@ function AuthPage() {
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth-callback` });
       if (result.error) throw result.error;
       if (result.redirected) return;
-      const { data } = await supabase.auth.getUser();
-      if (data.user) await navigate({ to: "/admin" });
+      await navigate({ to: "/auth-callback" });
     } catch { setError("Não foi possível entrar. Tente novamente."); }
     finally { setPending(false); }
   }

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { AuthConfirmationTimeout, confirmAuthUser, logAuthConfirmationError } from "@/lib/auth-confirmation";
 
 export const Route = createFileRoute("/auth-callback")({
   staticData: { sitemap: false },
@@ -13,20 +15,31 @@ export const Route = createFileRoute("/auth-callback")({
 });
 function Callback() {
   const navigate = Route.useNavigate();
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    let disposed = false;
+    const controller = new AbortController();
     async function confirm() {
-      for (let i = 0; i < 10; i++) {
-        const { data } = await supabase.auth.getUser();
-        if (disposed) return;
-        if (data.user) { await navigate({ to: "/admin", replace: true }); return; }
-        await new Promise((resolve) => setTimeout(resolve, 500));
+      try {
+        await confirmAuthUser(() => supabase.auth.getUser(), controller.signal);
+        if (!controller.signal.aborted) await navigate({ to: "/admin", replace: true });
+      } catch (cause) {
+        if (controller.signal.aborted) return;
+        logAuthConfirmationError(cause);
+        setError(cause instanceof AuthConfirmationTimeout
+          ? "A confirmação demorou mais que o esperado. Tente novamente ou volte ao login."
+          : "Não foi possível verificar sua sessão. Tente novamente ou volte ao login para entrar de novo.");
       }
-      if (!disposed) setFailed(true);
     }
     void confirm();
-    return () => { disposed = true; };
-  }, [navigate]);
-  return <main className="mx-auto max-w-md px-6 py-20 text-foreground"><h1 className="text-xl font-semibold">{failed ? "Não foi possível confirmar o acesso" : "Confirmando acesso…"}</h1>{failed && <Link to="/auth" className="mt-5 block text-primary underline">Tentar novamente</Link>}</main>;
+    return () => controller.abort();
+  }, [navigate, attempt]);
+  return <main className="mx-auto max-w-md px-6 py-20 text-foreground">
+    <h1 className="text-xl font-semibold">{error ? "Não foi possível confirmar o acesso" : "Confirmando acesso…"}</h1>
+    {error && <><p role="alert" className="mt-4 text-sm text-destructive">{error}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Button onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Tentar novamente</Button>
+        <Button asChild variant="outline"><Link to="/auth">Voltar ao login</Link></Button>
+      </div></>}
+  </main>;
 }
