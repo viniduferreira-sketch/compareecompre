@@ -1,5 +1,10 @@
 # Roadmap
 
+## Indexação permanente de produtos
+- [x] Noindex padrão com autorização manual persistente, sem alterar importações ou acesso interno
+- [x] Remover todas as URLs de produto do sitemap preservando demais páginas
+- [x] 16 testes aprovados; produto acessível com noindex no HTML inicial; sitemap da prévia com 170 URLs e zero produtos
+
 ## Correção urgente do login e publicação Facebook
 - [x] Conferência transversal: releitura da sessão adiada para fora do aviso de login; falhas do acesso direto ao admin registradas; 11 testes e acesso real a callback/admin/Marketing, recuperação para login confirmada
 - [x] Limitar confirmação a 10 segundos, tratar falhas e oferecer tentar novamente / voltar ao login

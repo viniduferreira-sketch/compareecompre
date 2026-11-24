@@ -132,7 +132,8 @@ export const getProductDetail = createServerFn({ method: "POST" })
     const { readRealPriceHistory } = await import('./price-history.server');
     const history = await readRealPriceHistory(data.id);
     const record: Record<string, unknown> = { ...indexed.record, price_history: history.get(data.id) ?? [] };
-    const policy = productIndexability(record);
+    const { readProductIndexingPermission } = await import('./product-indexing.server');
+    const policy = productIndexability(record, Date.now(), await readProductIndexingPermission(data.id));
     const fallback: ProductDetail | null = typeof record["title"] === "string" ? {
       id: data.id, title: record["title"], source: "mercadolivre", store: "Mercado Livre",
       seoIndexable: policy.indexable, stale: policy.stale, priceHistory: policy.history,

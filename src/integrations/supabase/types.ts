@@ -1534,6 +1534,21 @@ export type Database = {
         }
         Relationships: []
       }
+      product_indexing_settings: {
+        Row: {
+          object_id: string
+          permitir_index: boolean
+        }
+        Insert: {
+          object_id: string
+          permitir_index?: boolean
+        }
+        Update: {
+          object_id?: string
+          permitir_index?: boolean
+        }
+        Relationships: []
+      }
       product_page_images: {
         Row: {
           checked_at: string

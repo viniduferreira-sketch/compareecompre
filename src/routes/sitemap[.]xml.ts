@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import {
-  isSitemapRouteIncluded,
-  sitemapPathForLocation,
   sitemapStaticPaths,
   sitemapXML,
   type SitemapEntry,
@@ -11,9 +9,6 @@ import {
 import { fetchDepartmentTaxonomy } from '@/lib/listing-search.queries';
 import { monitoredStores } from '@/lib/monitored-stores';
 import { searchPublicProducts } from '@/lib/public-product-search';
-import { productIndexability } from '@/lib/product-indexability';
-
-const PRODUCT_ROUTE_ID = "/produto/$id";
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
 type SitemapResult = { status: 200 | 404; body: string };
@@ -37,36 +32,7 @@ async function buildSitemap(): Promise<SitemapResult> {
   ]);
   for(const store of monitoredStores(storeIdentities,storeCounts.facets?.['store']??{}))entries.push({path:store.href});
 
-  // Same persisted evidence and availability policy as product SSR metadata.
-  const productRoute = router.routesById[PRODUCT_ROUTE_ID];
-  if (isSitemapRouteIncluded(productRoute)) {
-    const { readSitemapPriceHistories, browseSitemapProducts } = await import('@/lib/sitemap-products.server');
-    const indexingNow = Date.now();
-    const productPaths: string[] = [];
-    let priceHistory: Map<string, Array<{ date: string; price: number; store: string }>> | undefined;
-    // Hits that arrive before the small history read finishes wait here; afterwards each is decided immediately.
-    let waiting: Array<Record<string, unknown> & { objectID: string }> = [];
-    const decide = (hit: Record<string, unknown> & { objectID: string }) => {
-      if (!productIndexability({ ...hit, price_history: priceHistory?.get(hit.objectID) ?? [] }, indexingNow).indexable) return;
-      const location = router.buildLocation({
-        to: "/produto/$id",
-        params: { id: hit.objectID },
-        search: () => ({}),
-        hash: "",
-      });
-      const path = sitemapPathForLocation(router, location, PRODUCT_ROUTE_ID);
-      if (path) productPaths.push(path);
-    };
-    await Promise.all([
-      readSitemapPriceHistories().then((history) => {
-        priceHistory = history;
-        waiting.forEach(decide);
-        waiting = [];
-      }),
-      browseSitemapProducts((hit) => { if (priceHistory) decide(hit); else waiting.push(hit); }),
-    ]);
-    for (const path of productPaths.sort()) entries.push({ path });
-  }
+  // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
 
   const {blogPublicClient}=await import('@/lib/blog-public.server');
   const db=blogPublicClient(process.env['SUPABASE_URL']!,process.env['SUPABASE_PUBLISHABLE_KEY']!);

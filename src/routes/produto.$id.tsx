@@ -57,7 +57,7 @@ import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 
 export const Route = createFileRoute("/produto/$id")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
     // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.

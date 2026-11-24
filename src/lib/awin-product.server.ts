@@ -11,6 +11,7 @@ import { comparisonKey } from './product-comparison';
 import { sortedVariantSizes } from './popularity';
 import { productGalleryImages } from './product-gallery';
 import { isMedicine, type MedicineInput } from './medicine-policy';
+import { readProductIndexingPermission } from './product-indexing.server';
 
 export async function getAwinProductDetail(id: string): Promise<ProductDetail | null> {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -36,7 +37,7 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
     const page = await db.from("product_page_images").select("images").eq("object_id", id).eq("status", "ok").maybeSingle();
     if (!page.error && Array.isArray(page.data?.images)) pageImages = page.data.images.filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
   }
-  const policy = productIndexability({ ...p, price_history: history.get(id) ?? [], last_synced_at: p.last_synced_at ?? data.last_synced_at });
+  const policy = productIndexability({ ...p, price_history: history.get(id) ?? [], last_synced_at: p.last_synced_at ?? data.last_synced_at }, Date.now(), await readProductIndexingPermission(id));
   if (p["price_review_status"] === "pending") return null;
   if (isMedicine(p as MedicineInput)) return null;
   const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(",", ".")) : NaN);
