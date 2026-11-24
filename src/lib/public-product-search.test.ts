@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { searchPublicProducts } from './public-product-search';
 import { searchPageQuery } from './search-page.queries';
+import { fetchListing } from './listing-search.queries';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 function setup(results: unknown[]) {
@@ -36,4 +37,25 @@ it('uses the existing price replica without changing ranking settings', async ()
   const fetch = setup([{ hits: [], nbHits: 0 }]);
   await searchPublicProducts({ query: 'camera', priceOrder: true });
   expect(JSON.parse(fetch.mock.calls[0]?.[1].body).requests[0].indexName).toBe('produtos_mercado_livre_price_asc');
+});
+it('excludes unavailable products from automatic public selections', async () => {
+  const fetch = setup([{ hits: [{ objectID: 'unavailable', status: 'unavailable' }, { objectID: 'active', status: 'active' }], nbHits: 2 }]);
+  const result = await searchPublicProducts({ limit: 8 });
+  expect(JSON.parse(fetch.mock.calls[0]?.[1].body).requests[0].filters).toContain('NOT status:"unavailable"');
+  expect(result.hits.map(hit => hit.objectID)).toEqual(['active']);
+});
+it('keeps unavailable products in deliberate internal search but not its automatic fallback', async () => {
+  const fetch = setup([{ hits: [{ objectID: 'MLB15807987', title: 'Smartphone teste', price: 100, status: 'unavailable' }], nbHits: 1, facets: {} }]);
+  const result = await searchPageQuery({ q: 'Smartphone teste' }).queryFn?.({} as never);
+  expect(result?.hits.map(hit => hit.objectID)).toEqual(['MLB15807987']);
+  expect(JSON.parse(fetch.mock.calls[0]?.[1].body).requests[0].filters).not.toContain('NOT status:"unavailable"');
+});
+it('keeps unavailable products excluded from category grids and empty-search highlights', async () => {
+  const fetch = setup([{ hits: [], nbHits: 0, facets: {} }]);
+  await fetchListing({ scope: { department: 'Eletrônicos', type: 'Televisores' }, search: {}, pageSize: 24 });
+  await searchPageQuery({}).queryFn?.({} as never);
+  for (const call of fetch.mock.calls) {
+    const requests = JSON.parse(call[1].body).requests as Array<{ filters: string }>;
+    expect(requests.every(request => request.filters.includes('NOT status:"unavailable"'))).toBe(true);
+  }
 });

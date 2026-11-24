@@ -33,6 +33,7 @@ const MENU_CATEGORIES = [
 type SyncOptions = {
   recordsPerQuery?: number;
   targetPerCategory?: number;
+  revalidationRound?: number;
 };
 
 export type SyncOffersResult = {
@@ -353,7 +354,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   // the items API (never by absence from the search). Failures here must not fail the sync.
   try {
     const { revalidateMercadoLivreOffers } = await import("@/lib/ml-revalidate.server");
-    const revalidation = await revalidateMercadoLivreOffers();
+    const revalidation = await revalidateMercadoLivreOffers(options.revalidationRound === undefined ? {} : { round: options.revalidationRound });
     console.info("Mercado Livre revalidation finished", revalidation);
   } catch (error) {
     console.error("Mercado Livre revalidation failed", error);

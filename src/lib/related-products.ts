@@ -13,7 +13,8 @@ export type RelatedHit = StorefrontRecord & {
   site_hidden?: boolean; price_review_status?: string; last_synced_at?: string;
 };
 export const RELATED_CONFIG = { alternativeCount: 4, categoryCount: 8, maxPerBrand: 2, alternativePriceRange: [0.6, 1.5], categoryPriceRange: [0.5, 2], categoryMinimum: 4 } as const;
-export const RELATED_VISIBILITY = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
+export const SEARCH_VISIBILITY = 'price > 0 AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
+export const RELATED_VISIBILITY = `${SEARCH_VISIBILITY} AND NOT status:"unavailable"`;
 const normalize = (text: string) => text.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export function alternativeProductType(hit: RelatedHit, options: { singularPlurals?: boolean } = {}) {

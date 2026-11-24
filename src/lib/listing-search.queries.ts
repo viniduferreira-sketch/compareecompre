@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { publicSearchClient } from './algolia-public';
-import { RELATED_VISIBILITY, relatedOffer, type RelatedHit } from './related-products';
+import { RELATED_VISIBILITY, SEARCH_VISIBILITY, relatedOffer, type RelatedHit } from './related-products';
 import { listedFilter } from './listing-fields';
 import { PUBLIC_PRODUCT_ATTRIBUTES, PUBLIC_PRODUCT_INDEX } from './public-product-search';
 import { categorySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
@@ -13,7 +13,7 @@ import {
   type DepartmentTaxonomy, type ListingFacets, type ListingSelection,
 } from './listing-search';
 
-export type ListingScope = { query?: string | undefined; department?: string | null | undefined; type?: string | null | undefined; baseFilters?: string | undefined; deals?: boolean | undefined };
+export type ListingScope = { query?: string | undefined; department?: string | null | undefined; type?: string | null | undefined; baseFilters?: string | undefined; deals?: boolean | undefined; includeUnavailable?: boolean };
 export type ListingSort = 'relevance' | 'price_asc' | 'price_desc';
 export type ListingResult = { offers: Offer[]; hits: RelatedHit[]; total: number; facets: ListingFacets; selection: ListingSelection; page: number; pageSize: number };
 
@@ -36,7 +36,7 @@ const join = (parts: Array<string | undefined>) => parts.filter(Boolean).join(' 
 const indexFor = (sort: ListingSort = 'relevance') => PUBLIC_PRODUCT_INDEX + (sort === 'price_asc' ? '_price_asc' : sort === 'price_desc' ? '_price_desc' : '');
 
 /** Visibility plus the listing rules (valid photo, 48-hour freshness), so counts equal what the list shows. */
-const baseFilter = (scope: ListingScope, fresh: boolean) => join([RELATED_VISIBILITY, listedFilter(fresh), scope.baseFilters, scopeFilter(scope.department, scope.type)]);
+const baseFilter = (scope: ListingScope, fresh: boolean) => join([scope.includeUnavailable ? SEARCH_VISIBILITY : RELATED_VISIBILITY, listedFilter(fresh && !scope.includeUnavailable), scope.baseFilters, scopeFilter(scope.department, scope.type)]);
 
 /**
  * One multi-query: the page of products plus, for every chosen filter, the counts without that filter

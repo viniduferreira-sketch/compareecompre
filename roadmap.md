@@ -1,5 +1,12 @@
 # Roadmap
 
+## Disponibilidade e cobertura Mercado Livre
+- [x] Preservar busca e acesso direto aos indisponíveis; excluí-los de recomendações e grades
+- [x] Distribuir revalidação do catálogo em três grupos diários, preservando trava de 30% e erros como desconhecidos
+- [x] Agendamento existente ajustado para 00h/08h/16h Brasília; 1.390 candidatos em grupos 464/463/463; MLB79379848 ausente da home e TVs, presente na busca e acesso direto
+- [ ] Revalidação efetiva: Mercado Livre devolveu 403 em 1.382/1.390 consultas de simulação; trava preservou todos os dados, requer recuperação de acesso à API
+- [ ] Aplicar a nova distribuição no site publicado (aguarda publicação pelo proprietário)
+
 ## Indexação permanente de produtos
 - [x] Segurança: lista de autorizações restrita a administradores; leitura pública apenas da decisão de um produto
 - [x] Noindex padrão com autorização manual persistente, sem alterar importações ou acesso interno

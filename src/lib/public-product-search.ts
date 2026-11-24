@@ -26,5 +26,7 @@ export async function searchPublicProducts(options: {
   }] });
   const result = results[0];
   if (!result) throw new Error('Não foi possível carregar os produtos.');
-  return result;
+  // Defense in depth for all automatic blocks, including blog and price-drop selections.
+  // Deliberate internal search uses fetchListing with its separate availability decision.
+  return { ...result, hits: result.hits.filter(hit => hit.status !== 'unavailable') };
 }

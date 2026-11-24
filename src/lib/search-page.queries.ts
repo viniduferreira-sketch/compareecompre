@@ -13,9 +13,9 @@ export const popularSearchProductsQuery = () => queryOptions({
 export const searchPageQuery = (search: CatalogSearch) => queryOptions({
   queryKey: ['paged-public-search', search], staleTime: 300000,
   queryFn: async () => {
-    const run = (query: string) => fetchListing({ scope: { query }, search, pageSize: DEALS_PAGE_SIZE, sort: search.ordem === 'menor-preco' ? 'price_asc' : 'relevance' });
+    const run = (query: string, includeUnavailable = false) => fetchListing({ scope: { query, includeUnavailable }, search, pageSize: DEALS_PAGE_SIZE, sort: search.ordem === 'menor-preco' ? 'price_asc' : 'relevance' });
     const original = search.q ?? '';
-    let result = await run(original);
+    let result = await run(original, Boolean(original.trim()));
     let relaxedQuery: string | null = null;
     // Nothing found: retry without low-value words, then without the last words, until something appears.
     if (!result.total && original.trim()) {
