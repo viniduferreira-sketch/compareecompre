@@ -3,7 +3,7 @@
 ## Correção urgente do login e publicação Facebook
 - [x] Limitar confirmação a 10 segundos, tratar falhas e oferecer tentar novamente / voltar ao login
 - [x] Testar retorno autenticado, falha e timeout; conferir início Google e Lovable (autorização externa completa aguarda proprietário)
-- [ ] Publicar correção e webhook após testes e verificação de segurança
+- [x] Publicação da correção e webhook solicitada após 49 testes e verificação de segurança; conclusão da implantação ainda não confirmada
 - [ ] Substituir credenciais pendentes da Página em formulário seguro (proprietário cancelou o formulário)
 - [ ] Conectar e ativar Página real em produção (aguarda autorização OAuth do proprietário)
 
