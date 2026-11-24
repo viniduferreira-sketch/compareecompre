@@ -1,3 +1,4 @@
+import { FooterTrustSummary } from "@/components/marketplace/HomeTrust";
 import { Link } from "@tanstack/react-router";
 import { LockKeyhole } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
@@ -20,6 +21,7 @@ export function SiteFooter() {
               <LockKeyhole className="size-4 text-savings" /> Conexão protegida
             </span>
           </div>
+          <FooterTrustSummary />
         </div>
 
         <div>

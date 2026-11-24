@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/marketplace/SiteFooter";
 import { BlogPromotions } from "@/components/marketplace/BlogPromotions";
 import { HomeShowcases } from "@/components/marketplace/HomeShowcases";
 import { homeShowcasesQuery } from "@/lib/home-showcases.queries";
+import { HomeTrustSignals, HomePriceDrops } from "@/components/marketplace/HomeTrust";
 import { MonitoredStores, TrustBanner } from "@/components/marketplace/HomeExperience";
 import { homeBlogPromotionsQuery } from "@/lib/blog-promotions.queries";
 import { SITE_CATEGORIES } from "@/lib/storefront-mix";
@@ -138,10 +139,12 @@ function Home() {
         ) : (
           <>
             <HeroCarousel onSearch={startSearch} onSelectStore={selectStore} />
+            <HomeTrustSignals />
             <MonitoredStores
               stores={homeOffers.data?.stores ?? []}
               onSelect={selectStore}
             />
+            <HomePriceDrops />
             <HomeShowcases categorySlug="casa" />
             <PopularCategories
               onSearch={startSearch}
