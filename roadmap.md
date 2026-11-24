@@ -103,3 +103,4 @@
 - [x] Novo tipo "Desconto da loja" (≥30% editável, fora de infantil/licenças/gift cards/assinaturas, 1 por marca/dia, "caiu" só se o "de" está no histórico de 90 dias)
 - [x] Texto HTML no formato pedido; destaques ✨ sugeridos por IA só com dados do produto; proibições de urgência/maiúsculas/superlativos
 - [x] Rascunhos refeitos e 4 prévias, nada enviado
+- [x] Admin: login e-mail/senha, lista de administradores (owner fixo), /auth/criar-conta, aba Administradores

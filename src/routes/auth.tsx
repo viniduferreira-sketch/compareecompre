@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/marketplace/BrandLogo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import "@lovable.dev/cloud-auth-js/styles.css";
 
@@ -29,6 +32,17 @@ function AuthPage() {
     } catch { setError("Não foi possível entrar. Tente novamente."); }
     finally { setPending(false); }
   }
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  async function loginWithPassword(event: React.FormEvent) {
+    event.preventDefault(); setError(""); setPending(true);
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (signInError) { setError(signInError.message.includes("not confirmed") ? "Confirme seu e-mail pelo link que enviamos antes de entrar." : "E-mail ou senha incorretos."); return; }
+      await navigate({ to: "/auth-callback" });
+    } catch { setError("Não foi possível entrar. Tente novamente."); }
+    finally { setPending(false); }
+  }
   return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 text-foreground">
     <BrandLogo />
     <h1 className="mt-6 text-2xl font-semibold">Acesso administrativo</h1>
@@ -38,6 +52,13 @@ function AuthPage() {
       </Button>
       <Button disabled={pending} className="lovable-auth-button h-11" onClick={() => login("lovable")}>Sign in with Lovable</Button>
     </div>
+    <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou com e-mail e senha<span className="h-px flex-1 bg-border" /></div>
+    <form className="flex flex-col gap-3" onSubmit={loginWithPassword}>
+      <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" aria-label="E-mail" className="h-11" />
+      <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Senha" aria-label="Senha" className="h-11" />
+      <Button type="submit" disabled={pending} className="h-11">Entrar com e-mail</Button>
+    </form>
+    <p className="mt-4 text-sm text-muted-foreground"><Link to="/auth/criar-conta" className="text-primary underline-offset-4 hover:underline">Criar ou redefinir senha</Link> (só para e-mails autorizados)</p>
     {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
   </main>;
 }

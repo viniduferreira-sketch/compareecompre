@@ -22,11 +22,13 @@ import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as QuedasDePrecoRouteImport } from './routes/quedas-de-preco'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AlertaConfirmarRouteImport } from './routes/alerta.confirmar'
+import { Route as AuthCriarContaRouteImport } from './routes/auth_.criar-conta'
 import { Route as AutorEduardoFerreiraRouteImport } from './routes/autor.eduardo-ferreira'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -35,6 +37,7 @@ import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as OCodeRouteImport } from './routes/o.$code'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAdministradoresRouteImport } from './routes/_authenticated/admin.administradores'
 import { Route as AuthenticatedAdminAlertasRouteImport } from './routes/_authenticated/admin.alertas'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
@@ -136,6 +139,11 @@ const QuedasDePrecoRoute = QuedasDePrecoRouteImport.update({
   path: '/quedas-de-preco',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -159,6 +167,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AlertaConfirmarRoute = AlertaConfirmarRouteImport.update({
   id: '/alerta/confirmar',
   path: '/alerta/confirmar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCriarContaRoute = AuthCriarContaRouteImport.update({
+  id: '/auth_/criar-conta',
+  path: '/auth/criar-conta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AutorEduardoFerreiraRoute = AutorEduardoFerreiraRouteImport.update({
@@ -201,6 +214,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAdministradoresRoute =
+  AuthenticatedAdminAdministradoresRouteImport.update({
+    id: '/administradores',
+    path: '/administradores',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminAlertasRoute =
   AuthenticatedAdminAlertasRouteImport.update({
     id: '/alertas',
@@ -417,11 +436,13 @@ export interface FileRoutesByFullPath {
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/alerta/confirmar': typeof AlertaConfirmarRoute
+  '/auth/criar-conta': typeof AuthCriarContaRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -429,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
@@ -479,10 +501,12 @@ export interface FileRoutesByTo {
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/alerta/confirmar': typeof AlertaConfirmarRoute
+  '/auth/criar-conta': typeof AuthCriarContaRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -490,6 +514,7 @@ export interface FileRoutesByTo {
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog': typeof BlogIndexRoute
+  '/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
@@ -542,11 +567,13 @@ export interface FileRoutesById {
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/alerta/confirmar': typeof AlertaConfirmarRoute
+  '/auth_/criar-conta': typeof AuthCriarContaRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -554,6 +581,7 @@ export interface FileRoutesById {
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/_authenticated/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
   '/_authenticated/admin/alertas': typeof AuthenticatedAdminAlertasRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
@@ -607,11 +635,13 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/admin'
     | '/alerta/confirmar'
+    | '/auth/criar-conta'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -619,6 +649,7 @@ export interface FileRouteTypes {
     | '/o/$code'
     | '/produto/$id'
     | '/blog/'
+    | '/admin/administradores'
     | '/admin/alertas'
     | '/admin/blog'
     | '/admin/busca'
@@ -669,10 +700,12 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/alerta/confirmar'
+    | '/auth/criar-conta'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -680,6 +713,7 @@ export interface FileRouteTypes {
     | '/o/$code'
     | '/produto/$id'
     | '/blog'
+    | '/admin/administradores'
     | '/admin/alertas'
     | '/admin/busca'
     | '/admin/cliques'
@@ -731,11 +765,13 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/_authenticated/admin'
     | '/alerta/confirmar'
+    | '/auth_/criar-conta'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
@@ -743,6 +779,7 @@ export interface FileRouteTypes {
     | '/o/$code'
     | '/produto/$id'
     | '/blog/'
+    | '/_authenticated/admin/administradores'
     | '/_authenticated/admin/alertas'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/busca'
@@ -796,10 +833,12 @@ export interface RootRouteChildren {
   OfertasRoute: typeof OfertasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   QuedasDePrecoRoute: typeof QuedasDePrecoRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreNosRoute: typeof SobreNosRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
   AlertaConfirmarRoute: typeof AlertaConfirmarRoute
+  AuthCriarContaRoute: typeof AuthCriarContaRoute
   AutorEduardoFerreiraRoute: typeof AutorEduardoFerreiraRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   LojaSlugRoute: typeof LojaSlugRoute
@@ -917,6 +956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuedasDePrecoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -950,6 +996,13 @@ declare module '@tanstack/react-router' {
       path: '/alerta/confirmar'
       fullPath: '/alerta/confirmar'
       preLoaderRoute: typeof AlertaConfirmarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/criar-conta': {
+      id: '/auth_/criar-conta'
+      path: '/auth/criar-conta'
+      fullPath: '/auth/criar-conta'
+      preLoaderRoute: typeof AuthCriarContaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/autor/eduardo-ferreira': {
@@ -1006,6 +1059,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/administradores': {
+      id: '/_authenticated/admin/administradores'
+      path: '/administradores'
+      fullPath: '/admin/administradores'
+      preLoaderRoute: typeof AuthenticatedAdminAdministradoresRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/alertas': {
@@ -1289,6 +1349,7 @@ const AuthenticatedAdminBlogRouteWithChildren =
   )
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAdministradoresRoute: typeof AuthenticatedAdminAdministradoresRoute
   AuthenticatedAdminAlertasRoute: typeof AuthenticatedAdminAlertasRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
@@ -1303,6 +1364,8 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAdministradoresRoute:
+    AuthenticatedAdminAdministradoresRoute,
   AuthenticatedAdminAlertasRoute: AuthenticatedAdminAlertasRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,
@@ -1362,10 +1425,12 @@ const rootRouteChildren: RootRouteChildren = {
   OfertasRoute: OfertasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   QuedasDePrecoRoute: QuedasDePrecoRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreNosRoute: SobreNosRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
   AlertaConfirmarRoute: AlertaConfirmarRoute,
+  AuthCriarContaRoute: AuthCriarContaRoute,
   AutorEduardoFerreiraRoute: AutorEduardoFerreiraRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   LojaSlugRoute: LojaSlugRoute,

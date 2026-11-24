@@ -16,13 +16,22 @@ export type Database = {
     Tables: {
       admin_access_emails: {
         Row: {
+          added_by: string | null
+          created_at: string
           email: string
+          is_owner: boolean
         }
         Insert: {
+          added_by?: string | null
+          created_at?: string
           email: string
+          is_owner?: boolean
         }
         Update: {
+          added_by?: string | null
+          created_at?: string
           email?: string
+          is_owner?: boolean
         }
         Relationships: []
       }
@@ -2055,7 +2064,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_admin: { Args: { _email: string }; Returns: undefined }
       admin_dashboard_metrics: { Args: never; Returns: Json }
+      admin_list_admins: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          has_account: boolean
+          is_owner: boolean
+        }[]
+      }
       admin_product_price_alerts: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
@@ -2074,6 +2093,9 @@ export type Database = {
           total: number
         }[]
       }
+      admin_remove_admin: { Args: { _email: string }; Returns: undefined }
+      admin_signup_status: { Args: { _email: string }; Returns: string }
+      caller_is_admin: { Args: never; Returns: boolean }
       capture_comparison_offer: {
         Args: { _id: string; _record: Json; _source: string }
         Returns: undefined
