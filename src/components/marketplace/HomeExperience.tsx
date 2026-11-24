@@ -13,8 +13,8 @@ import {storeSlug} from '@/lib/store-pages';
 
 export function TrustBanner() {
   return (
-    <section className="border-y border-border bg-card">
-      <div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center lg:px-8 lg:py-12">
+    <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-10">
+      <div className="grid gap-5 rounded-lg border border-border bg-card p-6 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-8 lg:p-10">
         <img
           src="/trust/verified.webp"
           alt=""
