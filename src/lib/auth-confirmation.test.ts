@@ -76,3 +76,15 @@ describe("authentication callback", () => {
     expect(logged).not.toContain("private-secret");
   });
 });
+import { authErrorCode } from "./auth-confirmation";
+describe("sessão ausente durante o retorno", () => {
+  it("espera a sessão chegar em vez de falhar na primeira resposta", async () => {
+    vi.useRealTimers();
+    const missing = Object.assign(new Error("Auth session missing!"), { name: "AuthSessionMissingError", status: 400 });
+    let calls = 0;
+    const user = await confirmAuthUser(async () => (++calls < 3 ? { data: { user: null }, error: missing } : { data: { user: { id: "u" } }, error: null }), new AbortController().signal);
+    expect(user).toEqual({ id: "u" });
+    expect(calls).toBe(3);
+    expect(authErrorCode(missing)).toBe("SESSAO_AUSENTE");
+  });
+});

@@ -31,8 +31,9 @@ export async function confirmAuthUser<T>(
     while (!stopped) {
       const { data, error } = await getUser();
       if (stopped) throw new DOMException("Verification cancelled", "AbortError");
-      if (error) throw error;
-      if (data.user) return data.user;
+      if (error && !isSessionMissing(error)) throw error;
+      if (!error && data.user) return data.user;
+      // A missing session can still be landing from the sign-in return: keep waiting until the deadline.
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
     throw new DOMException("Verification cancelled", "AbortError");
@@ -60,4 +61,19 @@ export function logAuthConfirmationError(error: unknown) {
     message: safeMessage,
     status: "status" in record && typeof record.status === "number" ? record.status : null,
   });
+}
+
+export function isSessionMissing(error: unknown) {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "AuthSessionMissingError";
+}
+
+/** Short, credential-free code shown on screen so the cause can be reported without the console. */
+export function authErrorCode(error: unknown) {
+  if (error instanceof AuthConfirmationTimeout) return "TEMPO_ESGOTADO";
+  if (isSessionMissing(error)) return "SESSAO_AUSENTE";
+  const record = typeof error === "object" && error !== null ? error : {};
+  if ("status" in record && typeof record.status === "number" && record.status > 0) return `HTTP_${record.status}`;
+  if ("message" in record && typeof record.message === "string" && /fetch|network/i.test(record.message)) return "REDE";
+  const name = "name" in record && typeof record.name === "string" ? record.name.replace(/[^A-Za-z]/g, "").slice(0, 40) : "";
+  return name || "DESCONHECIDO";
 }
