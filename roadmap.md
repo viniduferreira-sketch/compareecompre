@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Correção urgente do login e publicação Facebook
-- [ ] Limitar confirmação a 10 segundos, tratar falhas e oferecer tentar novamente / voltar ao login
-- [ ] Testar retorno autenticado, falha e timeout; conferir início Google e Lovable
+- [x] Limitar confirmação a 10 segundos, tratar falhas e oferecer tentar novamente / voltar ao login
+- [x] Testar retorno autenticado, falha e timeout; conferir início Google e Lovable (autorização externa completa aguarda proprietário)
 - [ ] Publicar correção e webhook após testes e verificação de segurança
-- [ ] Substituir credenciais pendentes da Página em formulário seguro (aguarda proprietário)
+- [ ] Substituir credenciais pendentes da Página em formulário seguro (proprietário cancelou o formulário)
 - [ ] Conectar e ativar Página real em produção (aguarda autorização OAuth do proprietário)
 
 ## Marketing: Chatbot & Leads
