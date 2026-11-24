@@ -49,6 +49,7 @@ import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authen
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
 import { Route as ApiPublicStorePromoClickRouteImport } from './routes/api/public/store-promo-click'
 import { Route as ApiPublicTelegramVisitRouteImport } from './routes/api/public/telegram-visit'
+import { Route as ApiWebhooksFacebookRouteImport } from './routes/api/webhooks/facebook'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
 import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
@@ -59,6 +60,7 @@ import { Route as AuthenticatedAdminBlogAutoresRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminBlogCategoriasRouteImport } from './routes/_authenticated/admin.blog.categorias'
 import { Route as AuthenticatedAdminBlogNovoRouteImport } from './routes/_authenticated/admin.blog.novo'
 import { Route as AuthenticatedAdminBlogTagsRouteImport } from './routes/_authenticated/admin.blog.tags'
+import { Route as AdminIntegracoesFacebookCallbackRouteImport } from './routes/admin.integracoes.facebook.callback'
 import { Route as ApiPublicAwinImportRouteImport } from './routes/api/public/awin/import'
 import { Route as ApiPublicBlogImageFileRouteImport } from './routes/api/public/blog-image.$file'
 import { Route as ApiPublicHooksFacebookRouteImport } from './routes/api/public/hooks/facebook'
@@ -67,6 +69,7 @@ import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/publ
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
 import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
 import { Route as ApiPublicHooksTelegramRouteImport } from './routes/api/public/hooks/telegram'
+import { Route as ApiPublicWebhooksFacebookRouteImport } from './routes/api/public/webhooks/facebook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -278,6 +281,11 @@ const ApiPublicTelegramVisitRoute = ApiPublicTelegramVisitRouteImport.update({
   path: '/api/public/telegram-visit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksFacebookRoute = ApiWebhooksFacebookRouteImport.update({
+  id: '/api/webhooks/facebook',
+  path: '/api/webhooks/facebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogCategoriaSlugRoute = BlogCategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -334,6 +342,12 @@ const AuthenticatedAdminBlogTagsRoute =
     path: '/tags',
     getParentRoute: () => AuthenticatedAdminBlogRoute,
   } as any)
+const AdminIntegracoesFacebookCallbackRoute =
+  AdminIntegracoesFacebookCallbackRouteImport.update({
+    id: '/admin/integracoes/facebook/callback',
+    path: '/admin/integracoes/facebook/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAwinImportRoute = ApiPublicAwinImportRouteImport.update({
   id: '/api/public/awin/import',
   path: '/api/public/awin/import',
@@ -377,6 +391,12 @@ const ApiPublicHooksTelegramRoute = ApiPublicHooksTelegramRouteImport.update({
   path: '/api/public/hooks/telegram',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksFacebookRoute =
+  ApiPublicWebhooksFacebookRouteImport.update({
+    id: '/api/public/webhooks/facebook',
+    path: '/api/public/webhooks/facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -423,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -433,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
   '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
@@ -441,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -480,6 +503,7 @@ export interface FileRoutesByTo {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
@@ -490,6 +514,7 @@ export interface FileRoutesByTo {
   '/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
   '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
@@ -498,6 +523,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -542,6 +568,7 @@ export interface FileRoutesById {
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
   '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
   '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
@@ -552,6 +579,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/_authenticated/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/_authenticated/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
   '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
@@ -560,6 +588,7 @@ export interface FileRoutesById {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
@@ -604,6 +633,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
     | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -614,6 +644,7 @@ export interface FileRouteTypes {
     | '/admin/blog/categorias'
     | '/admin/blog/novo'
     | '/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
     | '/api/public/hooks/facebook'
@@ -622,6 +653,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/admin/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -661,6 +693,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
     | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
@@ -671,6 +704,7 @@ export interface FileRouteTypes {
     | '/admin/blog/categorias'
     | '/admin/blog/novo'
     | '/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
     | '/api/public/hooks/facebook'
@@ -679,6 +713,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/admin/blog'
   id:
@@ -722,6 +757,7 @@ export interface FileRouteTypes {
     | '/api/public/outbound-click'
     | '/api/public/store-promo-click'
     | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug_/$tipo'
@@ -732,6 +768,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog/categorias'
     | '/_authenticated/admin/blog/novo'
     | '/_authenticated/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
     | '/api/public/hooks/facebook'
@@ -740,6 +777,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/admin/blog/'
   fileRoutesById: FileRoutesById
@@ -770,8 +808,10 @@ export interface RootRouteChildren {
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
   ApiPublicStorePromoClickRoute: typeof ApiPublicStorePromoClickRoute
   ApiPublicTelegramVisitRoute: typeof ApiPublicTelegramVisitRoute
+  ApiWebhooksFacebookRoute: typeof ApiWebhooksFacebookRoute
   CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
+  AdminIntegracoesFacebookCallbackRoute: typeof AdminIntegracoesFacebookCallbackRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
   ApiPublicBlogImageFileRoute: typeof ApiPublicBlogImageFileRoute
   ApiPublicHooksFacebookRoute: typeof ApiPublicHooksFacebookRoute
@@ -780,6 +820,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
   ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
   ApiPublicHooksTelegramRoute: typeof ApiPublicHooksTelegramRoute
+  ApiPublicWebhooksFacebookRoute: typeof ApiPublicWebhooksFacebookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -1065,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramVisitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/facebook': {
+      id: '/api/webhooks/facebook'
+      path: '/api/webhooks/facebook'
+      fullPath: '/api/webhooks/facebook'
+      preLoaderRoute: typeof ApiWebhooksFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/categoria/$slug': {
       id: '/blog/categoria/$slug'
       path: '/categoria/$slug'
@@ -1135,6 +1183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBlogTagsRouteImport
       parentRoute: typeof AuthenticatedAdminBlogRoute
     }
+    '/admin/integracoes/facebook/callback': {
+      id: '/admin/integracoes/facebook/callback'
+      path: '/admin/integracoes/facebook/callback'
+      fullPath: '/admin/integracoes/facebook/callback'
+      preLoaderRoute: typeof AdminIntegracoesFacebookCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/awin/import': {
       id: '/api/public/awin/import'
       path: '/api/public/awin/import'
@@ -1189,6 +1244,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/telegram'
       fullPath: '/api/public/hooks/telegram'
       preLoaderRoute: typeof ApiPublicHooksTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/facebook': {
+      id: '/api/public/webhooks/facebook'
+      path: '/api/public/webhooks/facebook'
+      fullPath: '/api/public/webhooks/facebook'
+      preLoaderRoute: typeof ApiPublicWebhooksFacebookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/transactional/preview': {
@@ -1312,8 +1374,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
   ApiPublicStorePromoClickRoute: ApiPublicStorePromoClickRoute,
   ApiPublicTelegramVisitRoute: ApiPublicTelegramVisitRoute,
+  ApiWebhooksFacebookRoute: ApiWebhooksFacebookRoute,
   CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
+  AdminIntegracoesFacebookCallbackRoute: AdminIntegracoesFacebookCallbackRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
   ApiPublicBlogImageFileRoute: ApiPublicBlogImageFileRoute,
   ApiPublicHooksFacebookRoute: ApiPublicHooksFacebookRoute,
@@ -1322,6 +1386,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
   ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
   ApiPublicHooksTelegramRoute: ApiPublicHooksTelegramRoute,
+  ApiPublicWebhooksFacebookRoute: ApiPublicWebhooksFacebookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport

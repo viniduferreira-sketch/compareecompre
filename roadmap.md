@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Marketing: Chatbot & Leads
-- [ ] OAuth administrativo, páginas com tokens privados e configuração por página
-- [ ] Webhook assinado, consentimento/recusa, deduplicação e mensagens recebidas
-- [ ] Aba e filtros de leads somente leitura; testes sem envio real
-- [ ] Teste real manual: aguarda App Secret, configuração Meta e autorização do proprietário; não publicar nem enviar nesta implementação
+- [x] OAuth administrativo, páginas com tokens privados e configuração por página (somente Facebook nesta fase)
+- [x] Webhook assinado, consentimento/recusa, deduplicação e mensagens recebidas
+- [x] Aba e filtros de leads somente leitura; 55 testes e fluxo autenticado com registros temporários, sem envio real
+- [ ] Teste real manual: App Secret salvo; aguarda configuração/permissões Meta e disponibilização do retorno cadastrado em produção; não publicar nem enviar nesta implementação
 
 ## Marketing: Página do Facebook
 - [x] Aba, editor manual com imagem/link e agendamento, edição/cancelamento e histórico

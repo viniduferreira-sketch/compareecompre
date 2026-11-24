@@ -365,6 +365,20 @@
       "when": 1795474518838,
       "tag": "0051_facebook_manual_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795486077323,
+      "tag": "0052_facebook_chatbot_leads",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795486663015,
+      "tag": "0053_facebook_chatbot_explicit_privileges",
+      "breakpoints": true
     }
   ]
 }

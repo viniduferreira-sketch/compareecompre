@@ -320,6 +320,238 @@ export type Database = {
         }
         Relationships: []
       }
+      chatbot_leads: {
+        Row: {
+          comentario_original: string
+          comment_id: string
+          confirmation_text: string | null
+          confirmed_at: string | null
+          consent_prompt: string
+          created_at: string
+          error_message: string | null
+          id: string
+          nome: string | null
+          page_id: string
+          private_reply_at: string | null
+          psid: string | null
+          refused_at: string | null
+          status: string
+        }
+        Insert: {
+          comentario_original: string
+          comment_id: string
+          confirmation_text?: string | null
+          confirmed_at?: string | null
+          consent_prompt: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          nome?: string | null
+          page_id: string
+          private_reply_at?: string | null
+          psid?: string | null
+          refused_at?: string | null
+          status?: string
+        }
+        Update: {
+          comentario_original?: string
+          comment_id?: string
+          confirmation_text?: string | null
+          confirmed_at?: string | null
+          consent_prompt?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          nome?: string | null
+          page_id?: string
+          private_reply_at?: string | null
+          psid?: string | null
+          refused_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chatbot_leads_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "facebook_connected_pages"
+            referencedColumns: ["page_id"]
+          },
+        ]
+      }
+      chatbot_page_config: {
+        Row: {
+          mensagem_confirmacao: string
+          mensagem_privada: string
+          page_id: string
+          palavras_confirmacao: string[]
+          palavras_gatilho: string[]
+          palavras_recusa: string[]
+          updated_at: string
+        }
+        Insert: {
+          mensagem_confirmacao?: string
+          mensagem_privada?: string
+          page_id: string
+          palavras_confirmacao?: string[]
+          palavras_gatilho?: string[]
+          palavras_recusa?: string[]
+          updated_at?: string
+        }
+        Update: {
+          mensagem_confirmacao?: string
+          mensagem_privada?: string
+          page_id?: string
+          palavras_confirmacao?: string[]
+          palavras_gatilho?: string[]
+          palavras_recusa?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chatbot_page_config_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: true
+            referencedRelation: "facebook_connected_pages"
+            referencedColumns: ["page_id"]
+          },
+        ]
+      }
+      chatbot_received_messages: {
+        Row: {
+          id: string
+          lead_id: string | null
+          message_id: string
+          page_id: string
+          psid: string
+          received_at: string
+          text: string
+        }
+        Insert: {
+          id?: string
+          lead_id?: string | null
+          message_id: string
+          page_id: string
+          psid: string
+          received_at: string
+          text: string
+        }
+        Update: {
+          id?: string
+          lead_id?: string | null
+          message_id?: string
+          page_id?: string
+          psid?: string
+          received_at?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chatbot_received_messages_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "chatbot_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chatbot_received_messages_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "facebook_connected_pages"
+            referencedColumns: ["page_id"]
+          },
+        ]
+      }
+      facebook_chatbot_events: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_id: string
+          page_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_id: string
+          page_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_id?: string
+          page_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      facebook_chatbot_oauth_states: {
+        Row: {
+          browser_hash: string
+          consumed_at: string | null
+          expires_at: string
+          state_hash: string
+          user_id: string
+        }
+        Insert: {
+          browser_hash: string
+          consumed_at?: string | null
+          expires_at: string
+          state_hash: string
+          user_id: string
+        }
+        Update: {
+          browser_hash?: string
+          consumed_at?: string | null
+          expires_at?: string
+          state_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      facebook_connected_pages: {
+        Row: {
+          ativo: boolean
+          connected_at: string
+          connected_by: string
+          id: string
+          last_error: string | null
+          page_access_token: string
+          page_id: string
+          page_name: string
+          page_picture_url: string | null
+          responses_enabled: boolean
+          subscribed_at: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          connected_at?: string
+          connected_by: string
+          id?: string
+          last_error?: string | null
+          page_access_token: string
+          page_id: string
+          page_name: string
+          page_picture_url?: string | null
+          responses_enabled?: boolean
+          subscribed_at?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          connected_at?: string
+          connected_by?: string
+          id?: string
+          last_error?: string | null
+          page_access_token?: string
+          page_id?: string
+          page_name?: string
+          page_picture_url?: string | null
+          responses_enabled?: boolean
+          subscribed_at?: string | null
+        }
+        Relationships: []
+      }
       facebook_posts: {
         Row: {
           attempted_at: string | null
