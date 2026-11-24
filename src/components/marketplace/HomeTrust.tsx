@@ -30,7 +30,7 @@ export function HomeTrustSignals() {
     { icon: secureIcon.url, label: "Conexão protegida (HTTPS)" },
   ];
   return (
-    <section aria-label="Sobre o catálogo" className="mb-6 border-y border-border bg-card md:mb-8">
+    <section aria-label="Sobre o catálogo" className="mt-4 mb-6 border-y border-border bg-card md:mt-5 md:mb-8">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-5 py-6 text-sm font-semibold leading-5 text-foreground lg:grid-cols-4 lg:divide-x lg:divide-border lg:px-8">
         {items.map(({ icon, label }) => (
           <li key={label} className="flex min-w-0 items-center gap-2 text-[13px] sm:gap-3 sm:text-sm lg:px-4 lg:first:pl-0"><img src={icon} alt="" width={56} height={56} loading="lazy" className="size-10 sm:size-12 shrink-0 object-contain md:size-14" /><span className="min-w-0">{label}</span></li>
