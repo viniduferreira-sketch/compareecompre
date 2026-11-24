@@ -1,4 +1,4 @@
-import { BadgeCheck, BellRing, Check, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, BellRing, Check, Mail, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -15,13 +15,18 @@ export function TrustBanner() {
   return (
     <section className="bg-ink text-ink-foreground">
       <div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center lg:px-8 lg:py-12">
-        <span className="flex size-12 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-glow">
-          <ShieldCheck className="size-6" />
-        </span>
+        <img
+          src="/trust/verified.webp"
+          alt=""
+          width={80}
+          height={80}
+          loading="lazy"
+          className="size-16 shrink-0 object-contain sm:size-20"
+        />
         <div>
           <p className="text-xs font-bold uppercase text-footer-accent">Compra mais tranquila</p>
           <h2 className="mt-1 max-w-3xl font-display text-2xl font-extrabold leading-tight md:text-3xl">
-            Compre com segurança. Redirecionamos você apenas para lojas oficiais e verificadas.
+            Redirecionamos você apenas para lojas oficiais e verificadas.
           </h2>
         </div>
         <div className="flex items-center gap-2 text-sm font-semibold text-ink-foreground/75">
