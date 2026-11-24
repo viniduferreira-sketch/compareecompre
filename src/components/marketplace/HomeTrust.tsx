@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { LockKeyhole, RefreshCw, Store, PackageSearch, TrendingDown } from "lucide-react";
+import { TrendingDown } from "lucide-react";
+import storeIcon from "@/assets/trust/store.webp.asset.json";
+import productsIcon from "@/assets/trust/products.webp.asset.json";
+import syncIcon from "@/assets/trust/sync.webp.asset.json";
+import secureIcon from "@/assets/trust/secure.webp.asset.json";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { CardBadgeRow, formatBRL } from "@/components/marketplace/OfferCard";
@@ -20,16 +24,16 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 export function HomeTrustSignals() {
   const stats = useCatalogStats();
   const items = [
-    { icon: Store, label: stats ? `Comparamos preços em ${n(stats.stores)} lojas parceiras` : "Comparamos preços em lojas parceiras" },
-    { icon: PackageSearch, label: stats ? `${n(stats.products)} produtos monitorados` : "Produtos monitorados" },
-    { icon: RefreshCw, label: "Preços sincronizados automaticamente todos os dias" },
-    { icon: LockKeyhole, label: "Conexão protegida (HTTPS)" },
+    { icon: storeIcon.url, label: stats ? `Comparamos preços em ${n(stats.stores)} lojas parceiras` : "Comparamos preços em lojas parceiras" },
+    { icon: productsIcon.url, label: stats ? `${n(stats.products)} produtos monitorados` : "Produtos monitorados" },
+    { icon: syncIcon.url, label: "Sincronização automática diária de preços" },
+    { icon: secureIcon.url, label: "Conexão protegida (HTTPS)" },
   ];
   return (
-    <section aria-label="Sobre o catálogo" className="border-y border-border bg-card">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-4 text-sm font-semibold text-foreground lg:grid-cols-4 lg:px-8">
-        {items.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2"><Icon className="size-5 shrink-0 text-primary" aria-hidden />{label}</li>
+    <section aria-label="Sobre o catálogo" className="mb-6 border-y border-border bg-card md:mb-8">
+      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-5 py-6 text-sm font-semibold leading-5 text-foreground lg:grid-cols-4 lg:divide-x lg:divide-border lg:px-8">
+        {items.map(({ icon, label }) => (
+          <li key={label} className="flex min-w-0 items-center gap-2 text-[13px] sm:gap-3 sm:text-sm lg:px-4 lg:first:pl-0"><img src={icon} alt="" width={56} height={56} loading="lazy" className="size-10 sm:size-12 shrink-0 object-contain md:size-14" /><span className="min-w-0">{label}</span></li>
         ))}
       </ul>
     </section>
