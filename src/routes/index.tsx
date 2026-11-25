@@ -18,6 +18,7 @@ import { HomeShowcases } from "@/components/marketplace/HomeShowcases";
 import { homeShowcasesQuery } from "@/lib/home-showcases.queries";
 import { HomeTrustSignals, HomePriceDrops } from "@/components/marketplace/HomeTrust";
 import { MonitoredStores, TrustBanner } from "@/components/marketplace/HomeExperience";
+import { TelegramChannelBanner } from "@/components/marketplace/TelegramChannelBanner";
 import { homeBlogPromotionsQuery } from "@/lib/blog-promotions.queries";
 import { SITE_CATEGORIES } from "@/lib/storefront-mix";
 
@@ -162,6 +163,7 @@ function Home() {
               showcase
             />
             <TrustBanner />
+            <TelegramChannelBanner />
             <HomeShowcases excludeCategorySlug="casa" />
             <BlogPromotions posts={blogPosts} variant="home" />
           </>

@@ -20,6 +20,8 @@ const buttonVariants = cva(
         ink: "bg-ink text-ink-foreground shadow hover:bg-ink/90",
         softInk:
           "border border-border bg-card text-foreground hover:border-primary hover:text-primary",
+        telegram:
+          "bg-telegram text-telegram-foreground shadow hover:bg-telegram-deep active:brightness-95",
       },
       size: {
         default: "h-9 px-4 py-2",

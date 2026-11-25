@@ -55,6 +55,11 @@
   --color-savings-foreground: var(--savings-foreground);
   --color-store: var(--store);
   --color-store-foreground: var(--store-foreground);
+  --color-telegram: var(--telegram);
+  --color-telegram-deep: var(--telegram-deep);
+  --color-telegram-foreground: var(--telegram-foreground);
+  --color-telegram-soft: var(--telegram-soft);
+  --color-telegram-border: var(--telegram-border);
   --color-footer: var(--footer);
   --color-footer-foreground: var(--footer-foreground);
   --color-footer-muted: var(--footer-muted);
@@ -118,6 +123,11 @@
   --savings-foreground: oklch(0.99 0.01 150);
   --store: oklch(0.9 0.13 95);
   --store-foreground: oklch(0.3 0.06 70);
+  --telegram: #2aabee;
+  --telegram-deep: #1b86c4;
+  --telegram-foreground: #ffffff;
+  --telegram-soft: #eff7fd;
+  --telegram-border: #cbe6f7;
   --footer: oklch(0.18 0.025 260);
   --footer-foreground: oklch(0.97 0.008 85);
   --footer-muted: oklch(0.73 0.02 85);
