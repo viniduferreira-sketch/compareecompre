@@ -6,6 +6,8 @@ import { ProductImage } from '@/components/marketplace/ProductImage';
 import { CardBadgeRow, formatBRL } from '@/components/marketplace/OfferCard';
 import { Button } from '@/components/ui/button';
 import { PRODUCT_CATEGORIES } from '@/lib/category-pages';
+import { CategoryEditorial } from '@/components/marketplace/CategoryEditorial';
+import { DROPS_COPY } from '@/lib/category-copy';
 import { getPriceDrops } from '@/lib/price-drops.functions';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { storeSlug, storeDisplayName } from '@/lib/store-pages';
@@ -50,6 +52,7 @@ function PriceDropsPage() {
         <Button asChild size="sm" variant={!categoria ? 'default' : 'outline'}><Link to="/quedas-de-preco" search={{ categoria: undefined, loja }}>Todas</Link></Button>
         {available.map(c => <Button asChild key={c.slug} size="sm" variant={categoria === c.slug ? 'default' : 'outline'}><Link to="/quedas-de-preco" search={{ categoria: c.slug, loja }}>{c.label}</Link></Button>)}
       </nav>
+      <CategoryEditorial name="quedas de preço" copy={DROPS_COPY} guides={[]} bare />
       {items.length === 0 ? <p className="mt-8 text-sm text-muted-foreground">Nenhuma queda de 5% ou mais nos últimos 7 dias nesta seleção.</p> :
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{items.slice(0, 96).map(item => <li key={item.id}>
           <Link to="/produto/$id" params={{ id: item.id }} className="flex h-full flex-col rounded-lg border border-border bg-card p-3 shadow-sm hover:border-primary/30">

@@ -250,6 +250,58 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
     "answer": "Some o frete ao preço, compare com outras lojas e com o menor valor que você anotou nas últimas semanas, e confira o modelo exato. O guia [Como saber se o desconto é real](/blog/como-saber-se-o-desconto-e-real) mostra o passo a passo."
    }
   ]
+ },
+ "quedas-de-preco": {
+  "introduction": "",
+  "more": "",
+  "checklistTitle": "Como usar esta página",
+  "checklist": [
+   "Filtre por categoria para comparar produtos parecidos.",
+   "Confira a data da mudança: quedas muito antigas podem já ter voltado ao preço normal.",
+   "Abra a página da loja e confirme o preço final antes de comprar.",
+   "Para aprender a identificar desconto falso, veja o guia [Como saber se o desconto é real](/blog/como-saber-se-o-desconto-e-real)."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Posso ser avisado quando um produto específico cair de preço?",
+    "answer": "Ainda não, mas a funcionalidade está nos planos. Por enquanto, volte aqui regularmente para conferir a lista, que é atualizada todos os dias."
+   },
+   {
+    "question": "Queda de preço é a mesma coisa que oferta?",
+    "answer": "Nem sempre. A queda de preço vem do nosso próprio histórico, comparando o valor atual com o de 7 dias atrás. Já uma oferta pode usar o desconto que a própria loja informa, que nem sempre reflete o preço real anterior."
+   },
+   {
+    "question": "Por que um produto some dessa lista de um dia para o outro?",
+    "answer": "A lista é atualizada a cada sincronização. Se o preço voltar a subir, o produto deixa de aparecer, porque mostramos só quedas ainda vigentes."
+   }
+  ]
+ },
+ "cupons": {
+  "introduction": "Reunimos aqui cupons de desconto de lojas parceiras, verificados manualmente antes de entrar no site. Cada cupom mostra o código, o desconto, a validade e quando conferimos pela última vez. Sempre teste o código no carrinho da loja antes de finalizar a compra.",
+  "more": "",
+  "checklistTitle": "Como usar esta página",
+  "checklist": [
+   "Copie o código e cole no campo de cupom no carrinho da loja.",
+   "Confira a validade antes de finalizar a compra.",
+   "Alguns cupons têm valor mínimo ou excluem certos produtos, leia as condições na página da loja.",
+   "Para saber se o desconto final é mesmo vantajoso, veja o guia [Como saber se o desconto é real](/blog/como-saber-se-o-desconto-e-real)."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "O cupom funciona em qualquer produto da loja?",
+    "answer": "Depende do cupom. Alguns valem para a loja toda, outros só para produtos ou categorias específicas. As condições ficam na página da loja."
+   },
+   {
+    "question": "Por que às vezes aparece pouco cupom disponível?",
+    "answer": "Só publicamos cupons verificados e ainda dentro da validade informada pela loja parceira. Conforme mais lojas entram no programa, mais cupons vão aparecer aqui."
+   },
+   {
+    "question": "O desconto do cupom soma com o preço que já está em oferta?",
+    "answer": "Na maioria das vezes sim, mas confirme no carrinho da loja. Algumas lojas não permitem acumular cupom com produto já em promoção."
+   }
+  ]
  }
 };
 export function stripCopyLinks(text: string) { return text.replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '$1'); }
@@ -263,3 +315,5 @@ export function copyFaqHead(copy: CategoryCopy | undefined) {
   return copy?.faq.length ? [{ type: 'application/ld+json', children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: copy.faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: stripCopyLinks(item.answer) } })) }).replace(/</g, '\\u003c') }] : [];
 }
 export const OFFERS_COPY = CATEGORY_COPY["ofertas"] as CategoryCopy;
+export const DROPS_COPY = CATEGORY_COPY["quedas-de-preco"] as CategoryCopy;
+export const COUPONS_COPY = CATEGORY_COPY["cupons"] as CategoryCopy;

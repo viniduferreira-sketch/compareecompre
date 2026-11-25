@@ -17,8 +17,8 @@ export function CategoryIntroduction({ text, more }: { text: string; more?: stri
     <Button variant="link" className="mt-1 h-auto p-0 max-md:min-h-11" aria-expanded={expanded} aria-controls="category-introduction-more" onClick={() => setExpanded(v => !v)}>{expanded ? 'Ler menos' : 'Ler mais'}</Button></>}
   </div>;
 }
-export function CategoryEditorial({ name, copy, guides }: { name: string; copy?: CategoryCopy | null | undefined; guides: BlogArticle[] }) {
-  return <div className="mx-auto max-w-7xl space-y-12 px-5 pb-8 pt-3 lg:px-8">
+export function CategoryEditorial({ name, copy, guides, bare = false }: { name: string; copy?: CategoryCopy | null | undefined; guides: BlogArticle[]; bare?: boolean }) {
+  return <div className={bare ? 'space-y-12 pt-6' : 'mx-auto max-w-7xl space-y-12 px-5 pb-8 pt-3 lg:px-8'}>
     {!!copy?.checklist.length && <section aria-labelledby="category-checklist"><h2 id="category-checklist" className="mb-5 font-display text-2xl font-bold">{copy.checklistTitle}</h2>
       <ul className="max-w-4xl list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">{copy.checklist.map((item, i) => <li key={i}><CopyText text={item} /></li>)}</ul>
       {copy.checklistNote && <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground"><CopyText text={copy.checklistNote} /></p>}

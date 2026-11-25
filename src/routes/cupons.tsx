@@ -7,6 +7,8 @@ import { Header } from "@/components/marketplace/Header";
 import { SiteFooter } from "@/components/marketplace/SiteFooter";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { getActiveCoupons } from "@/lib/coupons.functions";
+import { CategoryEditorial } from "@/components/marketplace/CategoryEditorial";
+import { COUPONS_COPY } from "@/lib/category-copy";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 
 const couponsQuery = queryOptions({ queryKey: ["active-coupons"], queryFn: () => getActiveCoupons(), staleTime: 60_000 });
@@ -69,6 +71,8 @@ function CouponsPage() {
         <div><div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary"><Ticket className="size-5" />Lojas parceiras</div><h1 className="font-display text-3xl font-extrabold">Cupons de Desconto</h1><p className="mt-3 text-sm text-muted-foreground">{storeCoupons.length} {storeCoupons.length === 1 ? "cupom ativo" : "cupons ativos"}{loja ? ` da loja ${storeName ?? "selecionada"}` : ""} · Condições e disponibilidade definidas pela loja.</p>{loja && <p className="mt-2 flex flex-wrap gap-x-4 text-sm"><Link to="/loja/$slug" params={{ slug: loja }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver produtos da loja</Link><Link to="/cupons" search={{ loja: undefined }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver cupons de todas as lojas</Link></p>}</div>
         <label className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:w-80"><Search className="size-4 text-muted-foreground" /><input aria-label="Buscar cupons por loja" placeholder="Buscar loja ou cupom" value={term} onChange={(e) => setTerm(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
       </div>
+      <p className="mt-5 max-w-4xl text-sm leading-6 text-muted-foreground">{COUPONS_COPY.introduction}</p>
+      <CategoryEditorial name="cupons" copy={COUPONS_COPY} guides={[]} bare />
       <p className="py-5 text-xs text-muted-foreground">Os links são de afiliado: podemos receber comissão, sem custo adicional para você.</p>
       {filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map((coupon) => <CouponCard key={coupon.id} coupon={coupon} />)}</div> : <div className="py-16 text-center"><Ticket className="mx-auto mb-4 size-10 text-muted-foreground" /><p className="font-semibold">{term ? "Nenhum cupom encontrado para esta busca." : loja ? "Nenhum cupom ativo desta loja no momento." : "Nenhum cupom ativo disponível no momento."}</p></div>}
     </main><SiteFooter /></>;
