@@ -146,6 +146,7 @@ function Home() {
               onSelect={selectStore}
             />
             <HomePriceDrops />
+            <TelegramChannelBanner />
             <HomeShowcases categorySlug="casa" />
             <PopularCategories
               onSearch={startSearch}
@@ -163,7 +164,6 @@ function Home() {
               showcase
             />
             <TrustBanner />
-            <TelegramChannelBanner />
             <HomeShowcases excludeCategorySlug="casa" />
             <BlogPromotions posts={blogPosts} variant="home" />
           </>
