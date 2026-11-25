@@ -2,6 +2,12 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { Header } from './Header';
 import { CategoryIntroduction, CategoryEditorial } from './CategoryEditorial';
+import filterIcon from '@/assets/help/filter.webp.asset.json';
+import storeIcon from '@/assets/trust/store.webp.asset.json';
+import ticketIcon from '@/assets/help/ticket.webp.asset.json';
+import guideIcon from '@/assets/help/guide.webp.asset.json';
+import calendarIcon from '@/assets/help/calendar.webp.asset.json';
+import questionIcon from '@/assets/help/question.webp.asset.json';
 import { OFFERS_COPY } from '@/lib/category-copy';
 import { SiteFooter } from './SiteFooter';
 import { SearchResults } from './OfferResults';
@@ -55,6 +61,6 @@ function CatalogView({ search, deals, data, popular, fallback=false, relaxedQuer
       listingFilters={fallback?undefined:<ListingFilters groupByDepartment facets={data.facets} selection={data.selection} onChange={change=>update(applyListingChange(search,change,null))}/>} filterCount={activeFilterCount(search)} onClearFilters={()=>update(clearListingFilters(search))}
       mobileListingPanel={fallback?undefined:deals?<StagedListingPanel search={search} initial={data} department={null} groupByDepartment queryFor={dealsPageQuery} clear={clearListingFilters} onApply={update}/>:<StagedListingPanel search={search} initial={data} department={null} groupByDepartment queryFor={searchPageQuery} clear={clearListingFilters} onApply={update}/>}
       onSort={value=>update({...search,ordem:value==='price_asc'?'menor-preco':String(value)==='discount'?'maior-desconto':'mais-populares',pagina:1})} onPage={pagina=>update({...search,pagina})} pageHref={pagina=>catalogHref(path,{...(fallback?{ordem:'mais-populares'}:search),pagina})} emptyContent={<div><h2 className="text-lg font-bold">Nenhum resultado encontrado</h2><p className="mt-2 text-sm text-muted-foreground">Tente outro termo ou remova os filtros.</p><Button asChild className="mt-5"><Link to="/ofertas">Ver ofertas do dia</Link></Button><nav aria-label="Explorar categorias" className="my-6 flex flex-wrap gap-3">{PRODUCT_CATEGORIES.map(c=><Link key={c.slug} to="/categoria/$slug" params={{slug:c.slug}} className="text-sm font-semibold text-primary underline">{c.name}</Link>)}</nav><h2 className="mb-4 text-lg font-bold">{fallbackCategory?<>Produtos populares em <Link to="/categoria/$slug" params={{slug:fallbackCategory.slug}} className="text-primary underline">{fallbackCategory.name}</Link></>:'Produtos populares'}</h2><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{orderCatalog(fallbackCategory?.products??popular).slice(0,8).map(hit=><OfferCard key={hit.objectID} offer={relatedOffer(hit)} showStore/>)}</div></div>}/>
-    {deals&&(search.pagina??1)===1&&<CategoryEditorial name="ofertas" copy={OFFERS_COPY} guides={[]}/>}
+    {deals&&(search.pagina??1)===1&&<CategoryEditorial name="ofertas" copy={OFFERS_COPY} guides={[]} checklistIcons={[filterIcon.url, storeIcon.url, ticketIcon.url, guideIcon.url, calendarIcon.url]} faqIcon={questionIcon.url}/>}
   </main><SiteFooter/></div>;
 }
