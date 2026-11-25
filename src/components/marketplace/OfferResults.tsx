@@ -120,11 +120,11 @@ function MobileListingPanel({ count, total, onClear, children }: { count: number
   </div>;
 }
 
-export function paginationItems(page:number,totalPages:number):Array<number|'gap'>{
-  const pages=[...new Set([1,page-1,page,page+1,totalPages])].filter(p=>p>=1&&p<=totalPages).sort((x,y)=>x-y);
-  const out:Array<number|'gap'>=[];
-  pages.forEach((p,i)=>{const prev=pages[i-1];if(prev!==undefined&&p-prev===2)out.push(prev+1);else if(prev!==undefined&&p-prev>2)out.push('gap');out.push(p);});
-  return out;
+/** Sliding window: current page centered with up to 3 pages on each side (7 total), no ellipses. */
+export function paginationItems(page:number,totalPages:number,radius=3):number[]{
+  const size=Math.min(totalPages,radius*2+1);
+  const start=Math.max(1,Math.min(page-radius,totalPages-size+1));
+  return Array.from({length:size},(_,i)=>start+i);
 }
 
 function Pagination({page,total,pageSize,onChange,pageHref}:{page:number;total:number;pageSize:number;onChange:(page:number)=>void;pageHref?:((page:number)=>string)|undefined;}) {
@@ -136,7 +136,7 @@ function Pagination({page,total,pageSize,onChange,pageHref}:{page:number;total:n
     :<Button key={String(opts.aria??p)} asChild variant={opts.current?'default':'outline'} size="sm" className="h-10 min-w-10 px-3"><a href={pageHref?pageHref(p):`?pagina=${p}`} onClick={go(p)} aria-label={opts.aria} aria-current={opts.current?'page':undefined} rel={opts.aria==='Página anterior'?'prev':opts.aria==='Próxima página'?'next':undefined}>{label}</a></Button>;
   return <nav className="mt-10 flex flex-wrap items-center justify-center gap-1.5" aria-label="Paginação">
     {item(page-1,<><ChevronLeft/><span className="hidden sm:inline">Anterior</span></>,{aria:'Página anterior',disabled:page===1})}
-    {paginationItems(page,totalPages).map((p,i)=>p==='gap'?<span key={`gap-${i}`} aria-hidden="true" className="px-1 text-muted-foreground">…</span>:item(p,p,{current:p===page}))}
+    {paginationItems(page,totalPages).map(p=>item(p,p,{current:p===page}))}
     {item(page+1,<><span className="hidden sm:inline">Próxima</span><ChevronRight/></>,{aria:'Próxima página',disabled:page===totalPages})}
   </nav>;
 }
