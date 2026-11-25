@@ -1,8 +1,8 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { keepPreviousData, useQuery, type UseQueryOptions } from '@tanstack/react-query';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PriceRangeFields } from './PriceRangeFields';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import type { CategorySearch } from '@/lib/category-pages';
 import { departmentLabel } from '@/lib/departments';
@@ -73,26 +73,20 @@ function AttributeFilter({ title, values, others = [], note, chosen, onToggle }:
 }
 
 function PriceFilter({ facets, selection, onChange }: { facets: ListingFacets; selection: ListingSelection; onChange: (change: ListingChange) => void }) {
-  const [min, setMin] = useState(selection.priceMin ? String(selection.priceMin) : '');
-  const [max, setMax] = useState(selection.priceMax ? String(selection.priceMax) : '');
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const parse = (value: string) => { const n = Number(value.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : undefined; };
-    let low = parse(min), high = parse(max);
-    if (low && high && low > high) [low, high] = [high, low];
-    onChange({ kind: 'price', min: low, max: high });
-  };
   const active = (band: { min: number | undefined; max: number | undefined }) => band.min === selection.priceMin && band.max === selection.priceMax;
   const shortcuts = facets.prices.filter(band => band.count > 0 || active(band));
   return <Section title="Faixa de preço">
-    <form onSubmit={submit} className="flex items-end gap-2">
-      <label className="min-w-0 flex-1 text-xs text-muted-foreground">Mínimo<Input inputMode="decimal" value={min} onChange={e => setMin(e.target.value)} placeholder="R$" className="mt-1 h-9 bg-card" aria-label="Preço mínimo" /></label>
-      <label className="min-w-0 flex-1 text-xs text-muted-foreground">Máximo<Input inputMode="decimal" value={max} onChange={e => setMax(e.target.value)} placeholder="R$" className="mt-1 h-9 bg-card" aria-label="Preço máximo" /></label>
-      <Button type="submit" size="sm" variant="outline" className="h-9">Ok</Button>
-    </form>
+    <PriceRangeFields min={selection.priceMin} max={selection.priceMax} onChange={(min, max) => onChange({ kind: 'price', min, max })} />
     {shortcuts.length > 0 && <ul className="mt-3 space-y-1">{shortcuts.map(band => <li key={band.label}><Check checked={active(band)} label={band.label} results={band.count} onChange={() => onChange(active(band) ? { kind: 'price', min: undefined, max: undefined } : { kind: 'price', min: band.min, max: band.max })} /></li>)}</ul>}
-    {(selection.priceMin || selection.priceMax) && !facets.prices.some(active) ? <button type="button" className="mt-2 min-h-8 text-sm font-semibold text-primary" onClick={() => { setMin(''); setMax(''); onChange({ kind: 'price', min: undefined, max: undefined }); }}>Limpar preço</button> : null}
+    {(selection.priceMin || selection.priceMax) && !facets.prices.some(active) ? <button type="button" className="mt-2 min-h-8 text-sm font-semibold text-primary" onClick={() => onChange({ kind: 'price', min: undefined, max: undefined })}>Limpar preço</button> : null}
   </Section>;
+}
+
+export function RecentDropFilter({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  return <Section title="Em queda de preço"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+    <input aria-label="Em queda de preço" type="checkbox" className="size-4 shrink-0 accent-primary" checked={checked} onChange={() => onChange(!checked)} />
+    <span>Quedas de 5% ou mais nos últimos 7 dias</span>
+  </label></Section>;
 }
 
 /** Categoria (types), Marca, Loja, Faixa de preço, Desconto informado pela loja, the type's attributes and Frete grátis, with live counts. */
@@ -103,6 +97,7 @@ export function ListingFilters({ facets, selection, groupByDepartment = false, o
     <ValueFilter title="Marca" values={facets.brands} chosen={selection.brand} onChange={value => onChange({ kind: 'brand', value })} />
     <ValueFilter title="Loja" values={facets.stores} chosen={selection.store} onChange={value => onChange({ kind: 'store', value })} />
     <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
+    <RecentDropFilter checked={Boolean(selection.recentDrop)} onChange={value => onChange({ kind: 'recentDrop', value })} />
     {discounts.length > 0 && <Section title="Desconto informado pela loja"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
     {facets.attributes.map(attribute => attribute.only ? <OnlyFilter key={attribute.key} title={attribute.label} label={attribute.only} values={attribute.values} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} /> : <AttributeFilter key={attribute.key} title={attribute.label} values={attribute.values} others={attribute.others} note={attribute.note} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} />)}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}

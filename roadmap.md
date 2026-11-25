@@ -1,5 +1,10 @@
 # Roadmap
 
+## Filtros de preço e quedas em lojas e categorias
+- [x] Faixa de preço automática compartilhada e checkbox de quedas recentes
+- [x] Combinar preço, queda e tipo antes da paginação em todas as lojas/categorias
+- [x] 43 testes; Nike: 15 quedas → 11 tênis → 6 na faixa; KaBuM: 7 quedas → 2 notebooks → 1 na faixa; Eletrônicos e painel móvel conferidos, recarga preserva filtros; sem publicação
+
 ## Descrições e verificação de preços
 - [x] Separar frases e tópicos colados na descrição, preservando o conteúdo do parceiro
 - [x] Mostrar tempo relativo da última verificação nos cards compartilhados e no produto, sem alterar sincronizações

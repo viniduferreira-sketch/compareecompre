@@ -6,6 +6,8 @@ import { relatedOffer } from './related-products';
 import { selectCatalog, uniqueCatalog } from './catalog-pages';
 import type { StorePageSearch } from './store-pages';
 import { listedFilter } from './listing-fields';
+import { recentDropFilter } from './listing-price-range';
+import { recentDropIdsQuery } from './price-drops.queries';
 
 const FACETS = ['productType', 'audience', 'brand', 'categoryName'];
 const storeFacets = (names: string[]) => [names.map(name => `store:${name}`)];
@@ -43,7 +45,8 @@ export const pagedStoreCatalogQuery = (client: QueryClient, names: string[], sea
       const values = Object.keys(metadata.facets?.[id] ?? {}).filter(value => categorySlug(value) === categorySlug(slug));
       return [{ id, values: (values.length ? values : [slug]).map(value => `${id}:${value}`) }];
     });
-    const filters = [metadata.listed, search.min && Number.isFinite(Number(search.min)) ? `price >= ${Math.max(0, Number(search.min))}` : '',
+    const drops = search.queda === 'true' ? recentDropFilter(await client.ensureQueryData(recentDropIdsQuery())) : '';
+    const filters = [metadata.listed, drops, search.min && Number.isFinite(Number(search.min)) ? `price >= ${Math.max(0, Number(search.min))}` : '',
       search.max && Number.isFinite(Number(search.max)) ? `price <= ${Math.max(0, Number(search.max))}` : ''].filter(Boolean).join(' AND ');
     const fixed = storeFacets(names);
     if (search.categoria) fixed.push([`categoryName:${categoryBySlug(search.categoria)?.name ?? search.categoria}`]);

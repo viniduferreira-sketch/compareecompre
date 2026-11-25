@@ -30,6 +30,7 @@ export type ListingFacets = {
 export type ListingSelection = {
   types: TypeRef[]; brand?: string | undefined; store?: string | undefined; freeShipping?: boolean | undefined;
   priceMin?: number | undefined; priceMax?: number | undefined; discount?: number | undefined;
+  recentDrop?: boolean | undefined;
   attributes: Partial<Record<AttributeKey, string[]>>;
 };
 
@@ -40,6 +41,7 @@ export type ListingChange =
   | { kind: 'freeShipping'; value: boolean }
   | { kind: 'price'; min: number | undefined; max: number | undefined }
   | { kind: 'discount'; value: number | undefined }
+  | { kind: 'recentDrop'; value: boolean }
   | { kind: 'attribute'; key: AttributeKey; value: string };
 
 const TYPE_NAMES = [...new Set([...TYPE_RULES.map(rule => rule.name), OTHER_TYPE])];
@@ -70,13 +72,13 @@ export function formatTypeParam(types: TypeRef[], department?: string | null) {
 export function activeFilterCount(search: CategorySearch) {
   const types = search.tipo ? search.tipo.split(',').filter(Boolean).length : 0;
   const attributes = search.atributos ? search.atributos.split(',').filter(Boolean).length : 0;
-  return types + attributes + [search.marca, search.loja, search.frete, search.desconto].filter(Boolean).length + (search.preco_min || search.preco_max ? 1 : 0);
+  return types + attributes + [search.marca, search.loja, search.frete, search.desconto, search.queda].filter(Boolean).length + (search.preco_min !== undefined || search.preco_max !== undefined ? 1 : 0);
 }
 export const hasListingFilters = (search: CategorySearch) => activeFilterCount(search) > 0 || Boolean(search.ordem);
 
 const quote = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 export function priceFilter(min?: number, max?: number) {
-  return [min ? `price >= ${min}` : '', max ? `price <= ${max}` : ''].filter(Boolean).join(' AND ');
+  return [min !== undefined ? `price >= ${min}` : '', max !== undefined ? `price <= ${max}` : ''].filter(Boolean).join(' AND ');
 }
 
 /** Filter pieces per facet so each facet's counts can leave out its own selection. */
@@ -172,6 +174,7 @@ export function applyListingChange<T extends CategorySearch>(search: T, change: 
   else if (change.kind === 'store') next.loja = change.value ? categorySlug(change.value) : undefined;
   else if (change.kind === 'freeShipping') next.frete = change.value ? 'true' : undefined;
   else if (change.kind === 'price') { next.preco_min = change.min; next.preco_max = change.max; }
+  else if (change.kind === 'recentDrop') next.queda = change.value ? 'true' : undefined;
   else next.desconto = change.value;
   return next;
 }
@@ -181,7 +184,7 @@ export function sameListingSearch(a: CategorySearch & Record<string, unknown>, b
   return norm(a) === norm(b);
 }
 export function clearListingFilters<T extends CategorySearch>(search: T): T {
-  return { ...search, tipo: undefined, atributos: undefined, marca: undefined, loja: undefined, frete: undefined, preco_min: undefined, preco_max: undefined, desconto: undefined, pagina: 1 };
+  return { ...search, tipo: undefined, atributos: undefined, marca: undefined, loja: undefined, frete: undefined, preco_min: undefined, preco_max: undefined, desconto: undefined, queda: undefined, pagina: 1 };
 }
 
 /** One chosen type with its own page is that page; otherwise the department page keeps the selection. */

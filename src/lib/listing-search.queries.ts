@@ -8,6 +8,9 @@ import { actualDiscount } from './catalog-pages';
 import type { Offer } from './search-offers';
 import { ATTRIBUTE_MIN_COVERAGE, attributeDef, attributeValueSlug, parseAttributeParam, sortAttributeValues, typeAttributeKeys, type AttributeKey } from './product-attributes';
 import { departmentTypeValue } from './product-taxonomy';
+import { getPriceDrops } from './price-drops.functions';
+import { recentDropIdsQuery } from './price-drops.queries';
+import { recentDropFilter } from './listing-price-range';
 import {
   DISCOUNT_OPTIONS, PRICE_SHORTCUTS, facetCounts, hasTypePage, parseTypeParam, scopeFilter, selectionFilters, typeCounts, typeSlug,
   type DepartmentTaxonomy, type ListingFacets, type ListingSelection,
@@ -42,8 +45,12 @@ const baseFilter = (scope: ListingScope, fresh: boolean) => join([scope.includeU
  * One multi-query: the page of products plus, for every chosen filter, the counts without that filter
  * (so each option shows how many products it would leave), price shortcuts and discount thresholds.
  */
-export async function fetchListing(input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }): Promise<ListingResult> {
-  const { scope, search, pageSize } = input;
+export async function fetchListing(input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }, dropIds?: readonly string[]): Promise<ListingResult> {
+  const { search, pageSize } = input;
+  const recentDrop = search.queda === 'true';
+  // Exact same validated source as the strips, applied before counts and pagination.
+  const ids = recentDrop ? dropIds ?? (await getPriceDrops()).map(drop => drop.id) : [];
+  const scope = recentDrop ? { ...input.scope, baseFilters: join([input.scope.baseFilters, recentDropFilter(ids)]) } : input.scope;
   const query = (scope.query ?? '').trim().slice(0, 120);
   const page = Math.max(1, search.pagina ?? 1);
   let brand: string | undefined, store: string | undefined;
@@ -56,7 +63,7 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
   const selection: ListingSelection = {
     types: scope.type ? [] : parseTypeParam(search.tipo, scope.department ?? null),
     brand, store, freeShipping: search.frete === 'true' || undefined,
-    priceMin: search.preco_min, priceMax: search.preco_max, discount: search.desconto, attributes: {},
+    priceMin: search.preco_min, priceMax: search.preco_max, discount: search.desconto, recentDrop: recentDrop || undefined, attributes: {},
   };
   const parts = selectionFilters(selection);
   // Attribute filters exist only when exactly one type is in view (its page, or one type ticked).
@@ -171,7 +178,7 @@ export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: numbe
 }
 
 export const listingQuery = (input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }) => queryOptions({
-  queryKey: ['listing', input], staleTime: 60_000, queryFn: () => fetchListing(input),
+  queryKey: ['listing', input], staleTime: 60_000, queryFn: async ({ client }) => fetchListing(input, input.search.queda === 'true' ? await client.ensureQueryData(recentDropIdsQuery()) : undefined),
 });
 
 /** Products per department and per type (same listing rules); drives the menu, home links, type pages and sitemap. */
