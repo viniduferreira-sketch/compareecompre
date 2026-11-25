@@ -1,5 +1,5 @@
 import {ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
-import {useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import {Button} from '@/components/ui/button';
 import {Skeleton} from '@/components/ui/skeleton';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
@@ -120,50 +120,25 @@ function MobileListingPanel({ count, total, onClear, children }: { count: number
   </div>;
 }
 
-function Pagination({
-  page,
-  total,
-  pageSize,
-  onChange,
-  pageHref,
-}: {
-  page: number;
-  total: number;
-  pageSize: number;
-  onChange: (page: number) => void;
-  pageHref?: ((page:number)=>string)|undefined;
-}) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (totalPages <= 1) return null;
-  if(pageHref)return <nav className="mt-10 flex flex-wrap justify-center gap-2" aria-label="Paginação">{[...new Set([1,page-1,page,page+1,totalPages])].filter(p=>p>=1&&p<=totalPages).map(p=><Button key={p} asChild size="sm" variant={p===page?'default':'outline'}><a href={pageHref(p)} aria-current={p===page?'page':undefined}>{p}</a></Button>)}</nav>;
-  const pages = [...new Set([1, page - 1, page, page + 1, totalPages])].filter(
-    (value) => value >= 1 && value <= totalPages,
-  );
+export function paginationItems(page:number,totalPages:number):Array<number|'gap'>{
+  const pages=[...new Set([1,page-1,page,page+1,totalPages])].filter(p=>p>=1&&p<=totalPages).sort((x,y)=>x-y);
+  const out:Array<number|'gap'>=[];
+  pages.forEach((p,i)=>{const prev=pages[i-1];if(prev!==undefined&&p-prev===2)out.push(prev+1);else if(prev!==undefined&&p-prev>2)out.push('gap');out.push(p);});
+  return out;
+}
 
-  return (
-    <nav className="mt-10 flex flex-wrap items-center justify-center gap-1.5" aria-label="Paginação">
-      <Button variant="outline" size="sm" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Página anterior">
-        <ChevronLeft />
-      </Button>
-      {pages.map((value, index) => (
-        <div key={value} className="flex items-center gap-1.5">
-          {index > 0 && value - (pages[index - 1] ?? value) > 1 ? <span className="px-1 text-muted-foreground">…</span> : null}
-          <Button
-            variant={value === page ? "default" : "outline"}
-            size="sm"
-            className="min-w-8 px-2"
-            onClick={() => onChange(value)}
-            aria-current={value === page ? "page" : undefined}
-          >
-            {value}
-          </Button>
-        </div>
-      ))}
-      <Button variant="outline" size="sm" disabled={page === totalPages} onClick={() => onChange(page + 1)}>
-        Seguinte <ChevronRight />
-      </Button>
-    </nav>
-  );
+function Pagination({page,total,pageSize,onChange,pageHref}:{page:number;total:number;pageSize:number;onChange:(page:number)=>void;pageHref?:((page:number)=>string)|undefined;}) {
+  const totalPages=Math.max(1,Math.ceil(total/pageSize));
+  if(totalPages<=1)return null;
+  const go=(p:number)=>(e:MouseEvent)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();if(p!==page)onChange(p);};
+  const item=(p:number,label:ReactNode,opts:{current?:boolean;aria?:string;disabled?:boolean}={})=>opts.disabled
+    ?<Button key={String(opts.aria??p)} variant="outline" size="sm" className="h-10 min-w-10 px-3" disabled aria-label={opts.aria}>{label}</Button>
+    :<Button key={String(opts.aria??p)} asChild variant={opts.current?'default':'outline'} size="sm" className="h-10 min-w-10 px-3"><a href={pageHref?pageHref(p):`?pagina=${p}`} onClick={go(p)} aria-label={opts.aria} aria-current={opts.current?'page':undefined} rel={opts.aria==='Página anterior'?'prev':opts.aria==='Próxima página'?'next':undefined}>{label}</a></Button>;
+  return <nav className="mt-10 flex flex-wrap items-center justify-center gap-1.5" aria-label="Paginação">
+    {item(page-1,<><ChevronLeft/><span className="hidden sm:inline">Anterior</span></>,{aria:'Página anterior',disabled:page===1})}
+    {paginationItems(page,totalPages).map((p,i)=>p==='gap'?<span key={`gap-${i}`} aria-hidden="true" className="px-1 text-muted-foreground">…</span>:item(p,p,{current:p===page}))}
+    {item(page+1,<><span className="hidden sm:inline">Próxima</span><ChevronRight/></>,{aria:'Próxima página',disabled:page===totalPages})}
+  </nav>;
 }
 
 export function SearchResults({
@@ -234,6 +209,14 @@ export function SearchResults({
   filtersLabel?:string;
   headingLevel?:1|2;
 }) {
+  const gridRef=useRef<HTMLDivElement>(null);
+  const scrollPending=useRef(false);
+  useEffect(()=>{
+    if(!scrollPending.current)return;
+    scrollPending.current=false;
+    const toGrid=()=>{const el=gridRef.current;if(!el)return;const header=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'))||0;window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-header-16),behavior:'auto'});};
+    toGrid();requestAnimationFrame(()=>requestAnimationFrame(toGrid));const t=setTimeout(toGrid,150);return()=>clearTimeout(t);
+  },[page,offers]);
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
       {breadcrumb?<nav aria-label="Você está em" className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href="/">Início</a>{breadcrumb.map((item,index)=><span key={index} className="contents"><span aria-hidden="true">›</span>{item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}</span>)}</nav>:categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
@@ -259,7 +242,7 @@ export function SearchResults({
       {beforeResults}
       {listingFilters&&mobileListingPanel?<div className="mt-4 md:hidden">{mobileListingPanel}</div>:listingFilters?<MobileListingPanel count={filterCount} total={total} onClear={onClearFilters}>{listingFilters}</MobileListingPanel>:filterPanel?<MobileFilterPanel label={filterPanelLabel} filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>:null}
 
-      <div className="grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
+      <div ref={gridRef} className="grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
         {listingFilters?<aside className="hidden md:block" aria-label="Filtros de resultados"><div className="mb-5 flex items-center justify-between gap-2 border-b border-border pb-4"><span className="flex items-center gap-2"><SlidersHorizontal className="size-4 text-primary" /><h2 className="font-display text-base font-bold">Filtros</h2></span>{filterCount>0&&onClearFilters?<button type="button" onClick={onClearFilters} className="text-sm font-semibold text-primary">Limpar</button>:null}</div>{listingFilters}</aside>:filterPanel?<div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div>:collapsibleFilters?<><details className="border-b border-border pb-4 md:hidden"><summary className="cursor-pointer text-sm font-bold">{filtersLabel}</summary><div className="mt-5"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></details><div className="hidden md:block"><FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/></div></>:<FilterSidebar filters={filters} isLoading={isLoading} active={activeFilters} onToggle={onToggleFilter} categoryFilterHref={categoryFilterHref} extra={extraFilters}/>}
         <div className="min-w-0">
           {isLoading ? (
@@ -277,7 +260,7 @@ export function SearchResults({
             </div>
           )}
           {!isLoading && offers.length > 0 ? (
-            <Pagination page={page} total={total} pageSize={pageSize} onChange={onPage} pageHref={pageHref} />
+            <Pagination page={page} total={total} pageSize={pageSize} onChange={p=>{scrollPending.current=true;onPage(p);}} pageHref={pageHref} />
           ) : null}
         </div>
       </div>
