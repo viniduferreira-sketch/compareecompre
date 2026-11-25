@@ -48,6 +48,7 @@ function FilterSidebar({
         <SlidersHorizontal className="size-4 text-primary" />
         <h2 className="font-display text-base font-bold">Filtros</h2>
       </div>
+      {extra}
       {filters.slice(0, 8).map((filter) => (
         <section key={filter.id} className="border-b border-border pb-5">
           <h3 className="mb-2.5 text-sm font-bold">{filter.name}</h3>
@@ -69,7 +70,6 @@ function FilterSidebar({
           </ul>
         </section>
       ))}
-      {extra}
     </aside>
   );
 }

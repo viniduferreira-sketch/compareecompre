@@ -83,21 +83,21 @@ function PriceFilter({ facets, selection, onChange }: { facets: ListingFacets; s
 }
 
 export function RecentDropFilter({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
-  return <Section title="Em queda de preço"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+  return <Section title="Quedas recentes"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
     <input aria-label="Em queda de preço" type="checkbox" className="size-4 shrink-0 accent-primary" checked={checked} onChange={() => onChange(!checked)} />
-    <span>Quedas de 5% ou mais nos últimos 7 dias</span>
-  </label></Section>;
+    <span>Em queda de preço</span>
+  </label><p className="mt-1 text-xs text-muted-foreground">Quedas de 5% ou mais nos últimos 7 dias</p></Section>;
 }
 
 /** Categoria (types), Marca, Loja, Faixa de preço, Desconto informado pela loja, the type's attributes and Frete grátis, with live counts. */
 export function ListingFilters({ facets, selection, groupByDepartment = false, onChange }: { facets: ListingFacets; selection: ListingSelection; groupByDepartment?: boolean; onChange: (change: ListingChange) => void }) {
   const discounts = facets.discounts.filter(d => d.count > 0 || d.value === selection.discount);
   return <div className="space-y-5">
+    <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
+    <RecentDropFilter checked={Boolean(selection.recentDrop)} onChange={value => onChange({ kind: 'recentDrop', value })} />
     <TypeFilter facets={facets} selection={selection} grouped={groupByDepartment} onChange={onChange} />
     <ValueFilter title="Marca" values={facets.brands} chosen={selection.brand} onChange={value => onChange({ kind: 'brand', value })} />
     <ValueFilter title="Loja" values={facets.stores} chosen={selection.store} onChange={value => onChange({ kind: 'store', value })} />
-    <PriceFilter key={`${selection.priceMin ?? ''}-${selection.priceMax ?? ''}`} facets={facets} selection={selection} onChange={onChange} />
-    <RecentDropFilter checked={Boolean(selection.recentDrop)} onChange={value => onChange({ kind: 'recentDrop', value })} />
     {discounts.length > 0 && <Section title="Desconto informado pela loja"><ul className="space-y-1">{discounts.map(d => <li key={d.value}><Check checked={selection.discount === d.value} label={`${d.value}% ou mais`} results={d.count} onChange={() => onChange({ kind: 'discount', value: selection.discount === d.value ? undefined : d.value })} /></li>)}</ul></Section>}
     {facets.attributes.map(attribute => attribute.only ? <OnlyFilter key={attribute.key} title={attribute.label} label={attribute.only} values={attribute.values} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} /> : <AttributeFilter key={attribute.key} title={attribute.label} values={attribute.values} others={attribute.others} note={attribute.note} chosen={selection.attributes[attribute.key] ?? []} onToggle={value => onChange({ kind: 'attribute', key: attribute.key, value })} />)}
     {(facets.freeShipping > 0 || selection.freeShipping) && <Section title="Frete grátis"><Check checked={Boolean(selection.freeShipping)} label="Somente com frete grátis" results={facets.freeShipping} onChange={() => onChange({ kind: 'freeShipping', value: !selection.freeShipping })} /></Section>}
