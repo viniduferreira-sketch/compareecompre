@@ -6,7 +6,12 @@ import { ProductImage } from '@/components/marketplace/ProductImage';
 import { CardBadgeRow, formatBRL } from '@/components/marketplace/OfferCard';
 import { Button } from '@/components/ui/button';
 import { PRODUCT_CATEGORIES } from '@/lib/category-pages';
-import { CategoryEditorial } from '@/components/marketplace/CategoryEditorial';
+import { CategoryEditorial, CategoryIntroduction } from '@/components/marketplace/CategoryEditorial';
+import filterIcon from '@/assets/help/filter.webp.asset.json';
+import calendarIcon from '@/assets/help/calendar.webp.asset.json';
+import storeIcon from '@/assets/trust/store.webp.asset.json';
+import guideIcon from '@/assets/help/guide.webp.asset.json';
+import questionIcon from '@/assets/help/question.webp.asset.json';
 import { DROPS_COPY } from '@/lib/category-copy';
 import { getPriceDrops } from '@/lib/price-drops.functions';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
@@ -47,12 +52,11 @@ function PriceDropsPage() {
     <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
       <h1 className="font-display text-3xl font-bold">Quedas de preço{storeIdentity ? ` · ${storeDisplayName(storeIdentity.name)}` : ''}</h1>
       {loja && <p className="mt-2 flex flex-wrap gap-x-4 text-sm"><Link to="/loja/$slug" params={{ slug: loja }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver produtos da loja</Link><Link to="/quedas-de-preco" search={{ categoria, loja: undefined }} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver quedas de todas as lojas</Link></p>}
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">Comparamos o preço atual de cada produto com o preço que ele tinha há 7 dias, usando o nosso próprio histórico: registramos o preço de cada loja sempre que ele muda nas sincronizações. Só vale como preço anterior um valor que ficou registrado por pelo menos 24 horas antes de mudar. Quando o produto entrou no catálogo nesse período, usamos o primeiro preço registrado que cumpre essa regra. Produtos do Mercado Livre vendidos por mais de um vendedor ficam de fora. Aparecem aqui apenas quedas de 5% ou mais, em produtos disponíveis cujo preço atual ainda é o mesmo do nosso registro. Quedas acima de 70% não aparecem, porque quase sempre indicam erro de cadastro da loja. Não usamos o “preço de” informado pela loja. Confira o valor final no site da loja antes de comprar.</p>
+      <CategoryIntroduction text="Comparamos o preço atual de cada produto com o preço que ele tinha há 7 dias, usando o nosso próprio histórico: registramos o preço de cada loja sempre que ele muda nas sincronizações." more="Só vale como preço anterior um valor que ficou registrado por pelo menos 24 horas antes de mudar. Quando o produto entrou no catálogo nesse período, usamos o primeiro preço registrado que cumpre essa regra. Produtos do Mercado Livre vendidos por mais de um vendedor ficam de fora. Aparecem aqui apenas quedas de 5% ou mais, em produtos disponíveis cujo preço atual ainda é o mesmo do nosso registro. Quedas acima de 70% não aparecem, porque quase sempre indicam erro de cadastro da loja. Não usamos o “preço de” informado pela loja. Confira o valor final no site da loja antes de comprar." />
       <nav aria-label="Filtrar por categoria" className="mt-6 flex flex-wrap gap-2">
         <Button asChild size="sm" variant={!categoria ? 'default' : 'outline'}><Link to="/quedas-de-preco" search={{ categoria: undefined, loja }}>Todas</Link></Button>
         {available.map(c => <Button asChild key={c.slug} size="sm" variant={categoria === c.slug ? 'default' : 'outline'}><Link to="/quedas-de-preco" search={{ categoria: c.slug, loja }}>{c.label}</Link></Button>)}
       </nav>
-      <CategoryEditorial name="quedas de preço" copy={DROPS_COPY} guides={[]} bare />
       {items.length === 0 ? <p className="mt-8 text-sm text-muted-foreground">Nenhuma queda de 5% ou mais nos últimos 7 dias nesta seleção.</p> :
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{items.slice(0, 96).map(item => <li key={item.id}>
           <Link to="/produto/$id" params={{ id: item.id }} className="flex h-full flex-col rounded-lg border border-border bg-card p-3 shadow-sm hover:border-primary/30">
@@ -65,6 +69,7 @@ function PriceDropsPage() {
               <p className="mt-1 truncate text-xs text-muted-foreground">{item.store} · mudou em {new Date(item.changedAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</p>
             </div>
           </Link></li>)}</ul>}
+      <div className="mt-12"><CategoryEditorial name="quedas de preço" copy={DROPS_COPY} guides={[]} bare checklistIcons={[filterIcon.url, calendarIcon.url, storeIcon.url, guideIcon.url]} faqIcon={questionIcon.url} /></div>
     </main>
     <SiteFooter />
   </>;

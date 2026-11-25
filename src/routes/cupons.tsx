@@ -8,6 +8,11 @@ import { SiteFooter } from "@/components/marketplace/SiteFooter";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { getActiveCoupons } from "@/lib/coupons.functions";
 import { CategoryEditorial } from "@/components/marketplace/CategoryEditorial";
+import ticketIcon from "@/assets/help/ticket.webp.asset.json";
+import calendarIcon from "@/assets/help/calendar.webp.asset.json";
+import clipboardIcon from "@/assets/help/clipboard.webp.asset.json";
+import guideIcon from "@/assets/help/guide.webp.asset.json";
+import questionIcon from "@/assets/help/question.webp.asset.json";
 import { COUPONS_COPY } from "@/lib/category-copy";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 
@@ -72,8 +77,8 @@ function CouponsPage() {
         <label className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:w-80"><Search className="size-4 text-muted-foreground" /><input aria-label="Buscar cupons por loja" placeholder="Buscar loja ou cupom" value={term} onChange={(e) => setTerm(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
       </div>
       <p className="mt-5 max-w-4xl text-sm leading-6 text-muted-foreground">{COUPONS_COPY.introduction}</p>
-      <CategoryEditorial name="cupons" copy={COUPONS_COPY} guides={[]} bare />
       <p className="py-5 text-xs text-muted-foreground">Os links são de afiliado: podemos receber comissão, sem custo adicional para você.</p>
       {filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map((coupon) => <CouponCard key={coupon.id} coupon={coupon} />)}</div> : <div className="py-16 text-center"><Ticket className="mx-auto mb-4 size-10 text-muted-foreground" /><p className="font-semibold">{term ? "Nenhum cupom encontrado para esta busca." : loja ? "Nenhum cupom ativo desta loja no momento." : "Nenhum cupom ativo disponível no momento."}</p></div>}
+      <div className="mt-12"><CategoryEditorial name="cupons" copy={COUPONS_COPY} guides={[]} bare checklistIcons={[ticketIcon.url, calendarIcon.url, clipboardIcon.url, guideIcon.url]} faqIcon={questionIcon.url} /></div>
     </main><SiteFooter /></>;
 }
