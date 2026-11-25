@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { facebookPostSchema, facebookPayload, publishWithRetry, FacebookRejectedError, redactFacebookError } from './facebook-posts';
+import { facebookPostSchema, facebookPayload, resolveFacebookImage, publishWithRetry, FacebookRejectedError, redactFacebookError } from './facebook-posts';
 
 const base = { text: 'Oferta escrita manualmente', image_url: '', link_url: '', scheduled_at: '2099-01-01T12:00:00-03:00', publish_now: false };
 describe('Facebook manual publishing', () => {
+  const publicImage = 'https://compareecompre.com/logos/awin-kabum.png';
+  it('accepts an optional image URL for a scheduled post', () => expect(facebookPostSchema.parse({ ...base, image_url: publicImage }).image_url).toBe(publicImage));
+  it('accepts an image URL for immediate publication without upload', () => expect(facebookPostSchema.parse({ ...base, image_url: publicImage, publish_now: true, scheduled_at: null }).image_url).toBe(publicImage));
+  it('prefers the uploaded image when both inputs are filled', () => expect(resolveFacebookImage('/api/public/blog-image/a.webp', publicImage)).toBe('/api/public/blog-image/a.webp'));
+  it('uses the link without an uploaded file', () => expect(resolveFacebookImage('', ` ${publicImage} `)).toBe(publicImage));
+  it('sends the external URL unchanged to the photos API', () => expect(facebookPayload({ text: base.text, image_url: publicImage, link_url: null })).toEqual({ endpoint: 'photos', body: { url: publicImage, caption: base.text, published: 'true' } }));
+  it.each(['javascript:alert(1)', 'https://user:password@example.com/a.png', '//example.com/a.png', 'not a URL'])('rejects unsafe or invalid image URL %s', image_url => expect(facebookPostSchema.safeParse({ ...base, image_url }).success).toBe(false));
   it('requires post text', () => expect(facebookPostSchema.safeParse({ ...base, text: ' ' }).success).toBe(false));
   it('requires a future date for scheduling', () => expect(facebookPostSchema.safeParse({ ...base, scheduled_at: '2020-01-01T00:00:00Z' }).success).toBe(false));
   it('allows immediate publication without a schedule', () => expect(facebookPostSchema.safeParse({ ...base, publish_now: true, scheduled_at: null }).success).toBe(true));
