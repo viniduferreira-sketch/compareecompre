@@ -7,6 +7,7 @@ import syncIcon from "@/assets/trust/sync.webp.asset.json";
 import secureIcon from "@/assets/trust/secure.webp.asset.json";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { ProductImage } from "@/components/marketplace/ProductImage";
+import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CardBadgeRow, formatBRL } from "@/components/marketplace/OfferCard";
 import { monitoredStoresQuery } from "@/lib/monitored-stores.queries";
 import { getPriceDrops } from "@/lib/price-drops.functions";
@@ -75,6 +76,7 @@ export function HomePriceDrops() {
                   <p className="text-xs text-muted-foreground">Antes: <span className="line-through">{formatBRL(item.previousPrice)}</span></p>
                   <p className="font-display text-xl font-bold">{formatBRL(item.currentPrice)}</p>
                   <p className="mt-1 truncate text-xs text-muted-foreground">{item.store}</p>
+                  <PriceVerification verifiedAt={item.last_synced_at} className="mt-2" />
                 </div>
               </Link>
             </CarouselItem>

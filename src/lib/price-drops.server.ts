@@ -34,6 +34,7 @@ export async function loadPriceDrops(): Promise<PriceDrop[]> {
     seen.add(key);
     out.push({ merchant: hit.store ?? hit.merchant_name ?? offer.store, productType: (hit as { site_type?: string | null }).site_type ?? hit.productType ?? null, productKey: priceDropProductKey(offer.store, hit.title, (hit as { colour?: string | null }).colour), id: offer.id, title: offer.title, imageUrl: offer.imageUrl, store: offer.store, category: offer.category,
       categorySlug: offer.category ? categoryByName(offer.category)?.slug ?? null : null,
+      ...(offer.last_synced_at ? { last_synced_at: offer.last_synced_at } : {}),
       previousPrice: Number(row.previous_price), currentPrice: Number(row.current_price), dropPercent: Number(row.drop_percent), changedAt: row.changed_at });
   }
   return onePerProduct(out, d => ({ store: d.store, key: d.productKey }), 15);

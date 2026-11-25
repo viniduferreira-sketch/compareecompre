@@ -3,6 +3,7 @@ import { ExternalLink, Star } from "lucide-react";
 
 import { formatBRL } from "@/components/marketplace/OfferCard";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
+import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { getComparedOffers } from '@/lib/product-comparison.functions';
 import { COMPARISON_CACHE_MS } from '@/lib/product-comparison';
 import { Button } from '@/components/ui/button';
@@ -65,7 +66,7 @@ export function CompareOffers({ product }: { product: { id: string; title: strin
                 <StoreLogo store={offer.store} logoUrl={offer.storeLogoUrl ?? undefined} className="mb-1 h-8 w-24" />
                 <Link to="/loja/$slug" params={{ slug: storeSlug(offer.store) }} className="font-medium hover:underline">{offer.store}</Link>
                 {offer.sellerName && <p className="text-xs text-muted-foreground">{offer.sellerName}</p>}
-                {offer.last_synced_at && <p className="mt-1 text-[11px] text-muted-foreground">Verificado em {new Date(offer.last_synced_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}</p>}
+                <PriceVerification verifiedAt={offer.last_synced_at} className="mt-1" />
               </td>
               <td className="whitespace-nowrap px-3 py-3 font-semibold">{formatBRL(offer.price)}</td>
               <td className="px-3 py-3">{offer.freeShipping || offer.shippingCost === 0 ? 'Grátis' : offer.shippingCost != null ? formatBRL(offer.shippingCost) : 'Consultar na loja'}</td>

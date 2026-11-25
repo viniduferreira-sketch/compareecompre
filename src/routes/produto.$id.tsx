@@ -42,6 +42,7 @@ import { formatBRL } from "@/components/marketplace/OfferCard";
 import { ProductImage } from "@/components/marketplace/ProductImage";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { PriceAlertButton } from "@/components/marketplace/PriceAlertButton";
+import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle } from "@/components/marketplace/CompareControls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -247,6 +248,7 @@ function ProductPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               {data.stale ? `Não confirmamos a atualização de "${data.title}" há mais de sete dias.` : `A oferta de "${data.title}" foi encerrada ou está sem estoque na loja parceira.`}
             </p>
+            <PriceVerification verifiedAt={data.last_synced_at} className="mt-3" />
             <Button asChild className="mt-5 bg-brand text-brand-foreground hover:bg-brand/90">
               <Link to="/" search={{ q: data.categoryName ?? data.title.split(" ").slice(0, 3).join(" ") }}>
                 Buscar ofertas em {data.categoryName ? departmentLabel(data.categoryName) : "produtos similares"}
@@ -363,6 +365,7 @@ function ProductPage() {
                     <p className="font-display text-2xl font-bold text-foreground">
                       {data.price ? formatBRL(data.price) : "Indisponível"}
                     </p>
+                    <PriceVerification verifiedAt={data.last_synced_at} className="mt-2" />
                     {priceVerdict ? (
                       <p className={cn("mt-1 text-xs font-semibold", (historyStats?.diffPercent ?? 0) < 0 ? "text-savings" : "text-muted-foreground")}>
                         {priceVerdict}
@@ -419,7 +422,6 @@ function ProductPage() {
             <PilotOffers product={data} />
             <CompareOffers product={data} />
 
-            {data.last_synced_at && <p className="mt-3 text-xs text-muted-foreground">Preço atualizado em {new Date(data.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p>}
             {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
               <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
               <StoreDescription text={data.description} />

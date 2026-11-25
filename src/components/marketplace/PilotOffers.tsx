@@ -3,9 +3,10 @@ import { BadgeCheck, ExternalLink, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StoreLogo } from '@/components/marketplace/StoreLogo';
 import { formatBRL } from '@/components/marketplace/OfferCard';
+import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { recordOutboundClick } from '@/lib/outbound-clicks';
 import { getPilotOffers } from '@/lib/ml-pilot.functions';
-import { mercadoLiderLabel, pilotSellerName, savingsVsMain, verifiedAgo } from '@/lib/ml-pilot';
+import { mercadoLiderLabel, pilotSellerName, savingsVsMain } from '@/lib/ml-pilot';
 import { cn } from '@/lib/utils';
 
 type OurOffer = { id: string; title: string; source?: string | undefined; store: string; storeLogoUrl?: string | null | undefined; sellerName?: string | null | undefined;
@@ -31,7 +32,9 @@ export function PilotOffers({ product }: { product: OurOffer }) {
       clickSeller: offer.sellerNickname, sales: offer.sellerSales, green: offer.reputationLevel === '5_green', official: offer.officialStore,
       lider: mercadoLiderLabel(offer.mercadoLider), price: offer.price, freeShipping: offer.freeShipping, verifiedAt: offer.verifiedAt, url: offer.affiliateUrl, clickId: offer.itemId, source: 'mercadolivre' })),
   ].sort((a, b) => a.price - b.price || Number(b.ours) - Number(a.ours));
-  const cheapest = rows[0]!.price;
+  const firstRow = rows[0];
+  if (!firstRow) return null;
+  const cheapest = firstRow.price;
   const savings = savingsVsMain(cheapest, rows.find(row => row.ours)?.price);
   return (
     <section className="mt-6 rounded-xl border border-border bg-card p-4" aria-labelledby="pilot-offers-heading">
@@ -57,7 +60,7 @@ export function PilotOffers({ product }: { product: OurOffer }) {
                 {row.sales != null && row.sales > 0 && <span className="inline-flex rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{row.sales.toLocaleString('pt-BR')} vendas</span>}
                 {row.freeShipping && <span className="inline-flex items-center gap-1 text-[11px] font-medium text-savings"><Truck className="size-3.5" aria-hidden />Frete grátis</span>}
               </div>
-              {verifiedAgo(row.verifiedAt) && <p className="mt-1 text-[11px] text-muted-foreground">Preço {verifiedAgo(row.verifiedAt)}</p>}
+              <PriceVerification verifiedAt={row.verifiedAt} className="mt-1" />
             </div>
             <p className="font-display text-lg font-bold tabular-nums text-foreground sm:text-right">{formatBRL(row.price)}</p>
             <Button size="sm" className="h-10 sm:h-9" asChild>

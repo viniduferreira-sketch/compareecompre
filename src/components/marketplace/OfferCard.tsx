@@ -3,6 +3,7 @@ import { Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ProductImage } from "@/components/marketplace/ProductImage";
+import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle, CompareWithLink } from "@/components/marketplace/CompareControls";
 import { compareTypeOf } from "@/lib/compare-products";
 import type { Offer } from "@/lib/search-offers.functions";
@@ -72,6 +73,7 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
         )}
         <p className="font-display text-xl font-bold text-foreground">{formatBRL(offer.price)}</p>
         {showStore && <p className="mt-1 truncate text-xs text-muted-foreground">{offer.store.replace(/^kabum(?: br)?$/i,'KaBuM').replace(/ br$/i,'')}</p>}
+        <PriceVerification verifiedAt={offer.last_synced_at} className="mt-2" />
       </div>
     </>
   );

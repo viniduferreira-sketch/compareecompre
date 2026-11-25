@@ -1,5 +1,10 @@
 # Roadmap
 
+## Descrições e verificação de preços
+- [x] Separar frases e tópicos colados na descrição, preservando o conteúdo do parceiro
+- [x] Mostrar tempo relativo da última verificação nos cards compartilhados e no produto, sem alterar sincronizações
+- [x] 29 testes aprovados; descrição real Nike e selos na home/Nike/Brinox; 375/999/1280 sem overflow, sem publicação
+
 ## Disponibilidade e cobertura Mercado Livre
 - [x] Preservar busca e acesso direto aos indisponíveis; excluí-los de recomendações e grades
 - [x] Distribuir revalidação do catálogo em três grupos diários, preservando trava de 30% e erros como desconhecidos
