@@ -56,7 +56,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="mb-4 text-sm font-bold text-footer-foreground">Siga a gente</h2>
-          <ul className="max-md:space-y-0 space-y-3">
+          <ul className="flex items-center gap-3">
             {SOCIAL_LINKS.map((social) => {
               const Icon = SOCIAL_ICONS[social.id];
               return (
@@ -65,10 +65,11 @@ export function SiteFooter() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${linkClass} gap-2`}
+                    aria-label={social.label}
+                    title={social.label}
+                    className="inline-flex size-9 items-center justify-center rounded-md text-footer-muted transition-colors hover:text-footer-accent max-md:size-11"
                   >
-                    {Icon ? <Icon className="size-4 shrink-0" /> : null}
-                    {social.label}
+                    {Icon ? <Icon className="size-4" /> : null}
                   </a>
                 </li>
               );
