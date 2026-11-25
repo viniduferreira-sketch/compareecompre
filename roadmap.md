@@ -1,5 +1,10 @@
 # Roadmap
 
+## Facebook: imagem por URL
+- [ ] Campo opcional ao lado do upload em criação e edição; arquivo tem prioridade sobre URL
+- [ ] Salvar imagem escolhida e usar URLs externas no envio imediato e automático agendado
+- [ ] Testar validação, prioridade e envio; criar post de teste com URL pública e conferir URL salva em criação/edição na prévia, sem publicar
+
 ## Filtros de preço e quedas em lojas e categorias
 - [x] Faixa de preço automática compartilhada e checkbox de quedas recentes
 - [x] Combinar preço, queda e tipo antes da paginação em todas as lojas/categorias
