@@ -1,8 +1,9 @@
 import planeIcon from "@/assets/telegram/plane.webp.asset.json";
 import { Button } from "@/components/ui/button";
+import { TELEGRAM_URL } from "@/lib/social-links";
 
 /** Official Compare e Compre channel. Keep the URL in one place so header, footer and banners never diverge. */
-export const TELEGRAM_CHANNEL_URL = "https://t.me/compareecompre_ofertas";
+export const TELEGRAM_CHANNEL_URL = TELEGRAM_URL;
 
 /** Highlight card that drives the home audience to the Telegram channel. */
 export function TelegramChannelBanner() {
