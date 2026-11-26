@@ -40,7 +40,7 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
   useEffect(() => { setAgo(verifiedAgo(latest)); }, [latest]);
   if (slide.kind === "generic") {
     const copy = slide.copy;
-    return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-electronics-gradient px-6 py-8 md:grid-cols-[minmax(0,1fr)_16rem] md:px-14 md:py-10">
+    return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-partner-gradient px-6 py-8 md:grid-cols-[minmax(0,1fr)_16rem] md:px-14 md:py-10">
       <div className="relative z-10">
         <span className="inline-flex items-center gap-2 rounded-full bg-card/80 px-3 py-1.5 text-xs font-semibold uppercase text-ink shadow-card"><Store className="size-3.5 text-primary" /> {copy.eyebrow}</span>
         <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight text-ink md:text-4xl">{copy.title}</h2>
@@ -51,20 +51,20 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
     </div>;
   }
   const { copy } = slide; const name = storeDisplayName(slide.store);
-  return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-partner-gradient px-6 py-8 text-ink-foreground shadow-card md:grid-cols-[minmax(0,1fr)_18rem] md:px-14 md:py-10">
+  return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-partner-gradient px-6 py-8 text-foreground shadow-card md:grid-cols-[minmax(0,1fr)_18rem] md:px-14 md:py-10">
     <div className="relative z-10 min-w-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <StoreLogo store={slide.store} className="h-11 w-28 rounded-xl bg-card px-2 py-1 shadow-card" fallback={<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>} />
+        <StoreLogo store={slide.store} className="h-11 w-28 rounded-xl border border-border bg-card px-2 py-1 shadow-card" fallback={<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>} />
         <span className="font-semibold">{name}</span>
         <span className="flex size-4 items-center justify-center rounded-full bg-verified text-verified-foreground" aria-label="verificado"><Check className="size-3" strokeWidth={3} /></span>
-        <span className="text-ink-foreground/75">loja parceira oficial</span>
+        <span className="text-muted-foreground">loja parceira oficial</span>
       </div>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-foreground/80">{copy.eyebrow}</p>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{copy.eyebrow}</p>
       <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight md:text-4xl">{copy.title}</h2>
-      <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-ink-foreground/85 md:text-base">{copy.description}</p>
+      <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-foreground/80 md:text-base">{copy.description}</p>
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button className="rounded-full bg-card px-6 font-semibold text-ink shadow-lift hover:bg-card/90" asChild><a href={copy.href}>{copy.buttonLabel} <ArrowRight className="size-4" /></a></Button>
-        <span className="text-xs text-ink-foreground/75">{slide.count}+ produtos{ago ? ` · ${ago}` : ""}</span>
+        <Button className="rounded-full px-6 font-semibold shadow-lift" asChild><a href={copy.href}>{copy.buttonLabel} <ArrowRight className="size-4" /></a></Button>
+        <span className="text-xs text-muted-foreground">{slide.count}+ produtos{ago ? ` · ${ago}` : ""}</span>
       </div>
     </div>
     <div className="flex justify-center"><PhotoStack photos={slide.photos} /></div>

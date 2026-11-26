@@ -158,7 +158,7 @@
   --gradient-gaming: linear-gradient(115deg, oklch(0.95 0.025 300) 0%, oklch(0.9 0.055 300) 100%);
   --gradient-sports: linear-gradient(115deg, oklch(0.975 0.025 90) 0%, oklch(0.93 0.075 90) 100%);
   --gradient-fashion: linear-gradient(115deg, oklch(0.96 0.025 5) 0%, oklch(0.91 0.045 5) 100%);
-  --gradient-partner: linear-gradient(135deg, var(--ink) 0%, color-mix(in oklab, var(--ink) 55%, var(--primary)) 55%, var(--primary) 100%);
+  --gradient-partner: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
   --gradient-icon-orb: radial-gradient(circle at 30% 25%, var(--card) 0%, color-mix(in oklab, var(--primary) 18%, var(--card)) 70%);
   --verified: oklch(0.6 0.17 250);
   --verified-foreground: oklch(0.99 0 0);
