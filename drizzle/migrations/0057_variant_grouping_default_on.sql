@@ -1,0 +1,1 @@
+ALTER TABLE public.partner_stores ALTER COLUMN group_variants SET DEFAULT true;

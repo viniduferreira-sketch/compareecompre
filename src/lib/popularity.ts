@@ -1,6 +1,6 @@
 import { normalizeGtin } from "./product-identifiers";
 import { normalizePolicyText } from "./content-policy";
-import { normalizeAwinMerchantName } from "./awin-allowlist";
+
 
 // All ranking weights, thresholds and high-demand categories live here.
 export const POPULARITY_CONFIG = {
@@ -43,12 +43,13 @@ export function calculatePopularity(record: PopularityRecord, clicks = 0, totalC
   return Math.max(0, Math.min(100, Math.round(base * (1 - weight) + behavioral * weight)));
 }
 
-export function defaultVariantGrouping(store: string): boolean {
-  return ["nike", "adidas"].includes(normalizeAwinMerchantName(store));
+/** Every store groups same-store size/colour variants by default; admins can still switch a store off. */
+export function defaultVariantGrouping(_store: string): boolean {
+  return true;
 }
 
 /** Enabled stores group sizes of the same product and colour, always scoped by source and store. */
-export function productGroupId(record: PopularityRecord, enabled = record.source === "awin" && defaultVariantGrouping(record.store ?? "")): string {
+export function productGroupId(record: PopularityRecord, enabled = defaultVariantGrouping(record.store ?? "")): string {
   const store = normalizePolicyText(record.store ?? record.merchantId ?? record.objectID);
   if (!enabled || !record.source || !store) return `single:${record.objectID}`;
   const attributes = record.attributes ?? [];

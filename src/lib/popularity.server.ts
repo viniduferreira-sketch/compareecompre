@@ -23,7 +23,7 @@ export async function enrichPopularity<T extends PopularityRecord>(records: T[])
     popularity_score: calculatePopularity(record, clicks.counts.get(record.objectID) ?? 0, clicks.total),
     group_key: (() => {
       const store = stores.data?.find((store) => storeMatches(store, { ...record, merchant_id: record.merchant_id ?? record.merchantId }));
-      return productGroupId(store ? { ...record, store: store.external_id } : record, store?.group_variants === true);
+      return productGroupId(store ? { ...record, store: store.external_id } : record, store ? store.group_variants : true);
     })(),
   }));
 }

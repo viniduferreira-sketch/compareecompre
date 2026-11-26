@@ -78,6 +78,8 @@ export const Route = createFileRoute("/produto/$id")({
       ? `Confira ${product.title.slice(0, 70)} na ${product.store.slice(0, 30)}. Veja preço, fotos e informações disponíveis; compre no site da loja.`
       : "Este produto não está disponível no momento. Explore outras ofertas das lojas parceiras no Compare e Compre.";
     const url = `https://compareecompre.com/produto/${encodeURIComponent(params.id)}`;
+    // Variants of one store product share a canonical: the group's main (cheapest) variant.
+    const canonicalUrl = `https://compareecompre.com/produto/${encodeURIComponent(product?.canonicalId ?? params.id)}`;
     const image = product?.images.find((url) => url.startsWith("https://"));
     const validPrice = product?.price && Number.isFinite(product.price) && product.price > 0
       ? product.price
@@ -131,7 +133,7 @@ export const Route = createFileRoute("/produto/$id")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "product" },
-        { property: "og:url", content: url },
+        { property: "og:url", content: canonicalUrl },
         { name: "twitter:card", content: "summary_large_image" },
         ...(image
           ? [
@@ -140,7 +142,7 @@ export const Route = createFileRoute("/produto/$id")({
             ]
           : []),
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: [{ rel: "canonical", href: canonicalUrl }],
       scripts: [productSchema, faqSchema].flatMap((schema) =>
         schema
           ? [{

@@ -12,6 +12,8 @@ export type ProductAttribute = { name: string; value: string };
 
 export type ProductDetail = {
   seoIndexable: boolean;
+  /** Canonical product id: the main variant of a shared size/colour group, otherwise the product itself. */
+  canonicalId?: string;
   stale: boolean;
   priceHistory: Array<{ date: string; price: number }>;
   source: string;
@@ -121,6 +123,14 @@ type MeliItem = {
 export const getProductDetail = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ id: z.string().min(3).max(130).regex(/^[\w.-]+$/) }).parse(data))
   .handler(async ({ data }): Promise<ProductDetail | null> => {
+    const { readCanonicalProductId } = await import("./product-canonical.server");
+    const [detail, canonicalId] = await Promise.all([readProductDetail(data.id), readCanonicalProductId(data.id)]);
+    return detail ? { ...detail, canonicalId } : null;
+  });
+
+async function readProductDetail(id: string): Promise<ProductDetail | null> {
+    const data = { id };
+    {
     if (data.id.startsWith("awin-") || data.id.startsWith("lomadee-")) {
       const { getAwinProductDetail } = await import("@/lib/awin-product.server");
       return getAwinProductDetail(data.id);
@@ -232,4 +242,5 @@ export const getProductDetail = createServerFn({ method: "POST" })
       cons: [],
        qa,
     };
-  });
+  }
+}
