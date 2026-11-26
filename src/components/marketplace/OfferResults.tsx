@@ -174,6 +174,7 @@ export function SearchResults({
   onClearFilters,
   breadcrumb,
   beforeResults,
+  topBanner,
 }: {
   listingFilters?:ReactNode;
   /** Mobile replacement for the listing panel (choices are staged and applied on "Ver X produtos"). */
@@ -182,6 +183,8 @@ export function SearchResults({
   onClearFilters?:(()=>void)|undefined;
   breadcrumb?:Array<{label:string;href?:string|undefined}>;
   beforeResults?:ReactNode;
+  /** Rendered first, above the breadcrumb and title. */
+  topBanner?:ReactNode;
   activeFilters: ActiveFilter[];
   onToggleFilter: (filter: ActiveFilter) => void;
   term: string;
@@ -219,6 +222,7 @@ export function SearchResults({
   },[page,offers]);
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+      {topBanner}
       {breadcrumb?<nav aria-label="Você está em" className="mb-5 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href="/">Início</a>{breadcrumb.map((item,index)=><span key={index} className="contents"><span aria-hidden="true">›</span>{item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}</span>)}</nav>:categoryMode&&<nav aria-label="Você está em" className="mb-5 flex gap-2 text-sm text-muted-foreground"><a href="/">Início</a><span>›</span><span>{term}</span></nav>}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>

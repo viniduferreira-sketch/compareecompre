@@ -40,6 +40,8 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-ink: var(--ink);
+  --color-verified: var(--verified);
+  --color-verified-foreground: var(--verified-foreground);
   --color-ink-foreground: var(--ink-foreground);
   --color-savings: var(--savings);
   --color-brand: var(--brand);
@@ -156,6 +158,10 @@
   --gradient-gaming: linear-gradient(115deg, oklch(0.95 0.025 300) 0%, oklch(0.9 0.055 300) 100%);
   --gradient-sports: linear-gradient(115deg, oklch(0.975 0.025 90) 0%, oklch(0.93 0.075 90) 100%);
   --gradient-fashion: linear-gradient(115deg, oklch(0.96 0.025 5) 0%, oklch(0.91 0.045 5) 100%);
+  --gradient-partner: linear-gradient(135deg, var(--ink) 0%, color-mix(in oklab, var(--ink) 55%, var(--primary)) 55%, var(--primary) 100%);
+  --gradient-icon-orb: radial-gradient(circle at 30% 25%, var(--card) 0%, color-mix(in oklab, var(--primary) 18%, var(--card)) 70%);
+  --verified: oklch(0.6 0.17 250);
+  --verified-foreground: oklch(0.99 0 0);
   --gradient-hero-scrim: linear-gradient(90deg, oklch(0.985 0.008 85 / 0.98) 0%, oklch(0.985 0.008 85 / 0.92) 38%, oklch(0.985 0.008 85 / 0.12) 72%);
   --category-electronics: #4DE3E8;
   --category-fashion: #FF7AB6;
@@ -283,6 +289,14 @@
   font-weight: 500;
   gap: 10px;
   padding-inline: 12px;
+}
+
+@utility bg-partner-gradient {
+  background-image: var(--gradient-partner);
+}
+
+@utility bg-icon-orb {
+  background-image: var(--gradient-icon-orb);
 }
 
 @utility bg-hero-gradient {
