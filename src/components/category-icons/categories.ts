@@ -9,10 +9,14 @@ const categoryImages = import.meta.glob<string>("/src/assets/categorias/*.{png,w
 const categoryPointers = import.meta.glob<{ url: string }>("/src/assets/categorias/*.{png,webp}.asset.json", { eager: true, import: "default" });
 const publicImages = import.meta.glob<string>("/public/categorias/*.{png,webp}", { eager: true, query: "?url", import: "default" });
 
-function imageFor(slug: string): string | undefined {
-  for (const extension of ["png", "webp"]) {
-    const path = `/src/assets/categorias/${slug}.${extension}`;
-    const url = categoryPointers[`${path}.asset.json`]?.url ?? categoryImages[path] ?? publicImages[`/public/categorias/${slug}.${extension}`];
+export function imageFor(slug: string): string | undefined {
+  const extensions = ["png", "webp"];
+  for (const extension of extensions) {
+    const url = categoryPointers[`/src/assets/categorias/${slug}.${extension}.asset.json`]?.url;
+    if (url) return url;
+  }
+  for (const extension of extensions) {
+    const url = categoryImages[`/src/assets/categorias/${slug}.${extension}`] ?? publicImages[`/public/categorias/${slug}.${extension}`];
     if (url) return url;
   }
   return undefined;

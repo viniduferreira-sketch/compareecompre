@@ -3,21 +3,33 @@ import { useEffect, useRef, useState } from "react";
 
 import { CATEGORY_MENU, MENU_VISIBLE_TYPES, type MenuDepartment } from "@/lib/category-menu";
 import { cn } from "@/lib/utils";
+import { imageFor } from "@/components/category-icons/categories";
+import { subcategoryEmojiUrl } from "@/lib/subcategory-icons";
 
 export const DEPARTMENT_ICONS: Record<string, LucideIcon> = {
   eletronicos: Monitor, moda: Shirt, casa: Home, celulares: Smartphone, games: Gamepad2, beleza: Sparkles, esportes: Dumbbell,
   brinquedos: ToyBrick, automotivo: Car, "ferramentas-e-construcao": Hammer, "livros-e-papelaria": BookOpen, "alimentos-e-bebidas": UtensilsCrossed,
 };
 
-export function TypeIcon({ slug }: { slug: string }) {
+/** Department 3D artwork, falling back to the outline icon when no image exists. */
+export function DepartmentArt({ slug, className }: { slug: string; className?: string }) {
+  const src = imageFor(slug);
   const Icon = DEPARTMENT_ICONS[slug] ?? LayoutGrid;
-  return <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary"><Icon className="size-3.5" strokeWidth={1.75} aria-hidden="true" /></span>;
+  return src ? <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className={cn("object-contain", className)} /> : <Icon className={className} strokeWidth={1.75} aria-hidden="true" />;
+}
+
+/** Circular subcategory badge: Fluent 3D emoji for the type, else the department artwork. */
+export function TypeIcon({ slug, type }: { slug: string; type?: string }) {
+  const emoji = type ? subcategoryEmojiUrl(type) : undefined;
+  return <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted p-1 text-primary">
+    {emoji ? <img src={emoji} alt="" aria-hidden="true" loading="lazy" decoding="async" className="size-full object-contain" /> : <DepartmentArt slug={slug} className="size-full" />}
+  </span>;
 }
 
 function TypeLinks({ department, onNavigate, className }: { department: MenuDepartment; onNavigate: () => void; className?: string }) {
   const shown = department.types.slice(0, MENU_VISIBLE_TYPES);
   return <ul className={cn("grid grid-cols-2 gap-1", className)}>
-    {shown.map(type => <li key={type.name}><a href={type.href} onClick={onNavigate} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none"><TypeIcon slug={department.slug} /><span className="min-w-0">{type.name}</span></a></li>)}
+    {shown.map(type => <li key={type.name}><a href={type.href} onClick={onNavigate} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none"><TypeIcon slug={department.slug} type={type.name} /><span className="min-w-0">{type.name}</span></a></li>)}
     {department.types.length > MENU_VISIBLE_TYPES && <li className="col-span-2"><a href={department.href} onClick={onNavigate} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-primary underline-offset-2 hover:underline">Ver todas ({department.types.length})</a></li>}
   </ul>;
 }
@@ -54,7 +66,7 @@ export function CategoryMegaMenu() {
         <ul className="border-r border-border pr-2">
           {CATEGORY_MENU.map((department, index) => <li key={department.slug}>
             <a href={department.href} onClick={close} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}
-              className={cn("flex min-h-9 items-center border-l-2 border-transparent px-3 text-sm transition-colors hover:text-primary focus-visible:outline-none", index === active && "border-primary bg-primary/10 font-bold text-primary")}>{department.label}</a>
+              className={cn("flex min-h-9 items-center border-l-2 border-transparent px-3 text-sm transition-colors hover:text-primary focus-visible:outline-none", index === active && "border-primary bg-primary/10 font-bold text-primary")}><DepartmentArt slug={department.slug} className="mr-2 size-6 shrink-0" />{department.label}</a>
           </li>)}
         </ul>
         <div>

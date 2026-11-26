@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { HOME_BANNERS } from "@/components/marketplace/HeroCarousel";
-import { DEPARTMENT_ICONS, TypeIcon } from "@/components/marketplace/CategoryMegaMenu";
+import { DepartmentArt, TypeIcon } from "@/components/marketplace/CategoryMegaMenu";
 import { categoryStoreBannersQuery } from "@/lib/listing-search.queries";
 import { genericBannerCopy, storeBannerCopy, storeDisplayName, storeInitials, SUBCATEGORY_ROW_LIMIT, type BannerPhoto } from "@/lib/category-banners";
 import { verificationAge, verificationLabel } from "@/lib/price-verification";
@@ -39,7 +39,7 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
   const latest = slide.kind === "store" ? slide.latestSync : null;
   useEffect(() => { setAgo(verifiedAgo(latest)); }, [latest]);
   if (slide.kind === "generic") {
-    const copy = slide.copy; const DeptIcon = DEPARTMENT_ICONS[slug] ?? LayoutGrid;
+    const copy = slide.copy;
     return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-electronics-gradient px-6 py-8 md:grid-cols-[minmax(0,1fr)_16rem] md:px-14 md:py-10">
       <div className="relative z-10">
         <span className="inline-flex items-center gap-2 rounded-full bg-card/80 px-3 py-1.5 text-xs font-semibold uppercase text-ink shadow-card"><Store className="size-3.5 text-primary" /> {copy.eyebrow}</span>
@@ -47,7 +47,7 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
         <p className="mt-3 text-sm font-medium leading-6 text-ink/75 md:text-base">{copy.description}</p>
         <Button variant="hero" className="mt-6 rounded-full px-6" asChild><a href="#lista-produtos" onClick={e => { e.preventDefault(); document.getElementById("lista-produtos")?.scrollIntoView({ behavior: "smooth" }); }}>{copy.buttonLabel} <ArrowRight className="size-4" /></a></Button>
       </div>
-      <div className="hidden justify-center md:flex"><div className="flex size-56 items-center justify-center rounded-full bg-icon-orb text-primary shadow-lift ring-8 ring-card/50"><DeptIcon className="size-24" strokeWidth={1.5} aria-hidden="true" /></div></div>
+      <div className="hidden justify-center md:flex"><div className="flex size-56 items-center justify-center rounded-full bg-icon-orb text-primary shadow-lift ring-8 ring-card/50"><DepartmentArt slug={slug} className="size-36" /></div></div>
     </div>;
   }
   const { copy } = slide; const name = storeDisplayName(slide.store);
@@ -117,7 +117,7 @@ export function SubcategoryRow({ department, slug, types }: { department: string
   return <nav aria-label="Subcategorias" className="mt-6">
     <ul className={cn("flex gap-2 pb-2", all ? "flex-wrap" : "overflow-x-auto overscroll-x-contain")}>
       {shown.map(t => <li key={t.type}><a href={`/categoria/${slug}?tipo=${formatTypeParam([{ department, type: t.type }], department)}`} className={item}>
-        <span className="[&>span]:size-12 [&_svg]:size-5"><TypeIcon slug={slug} /></span><span className="line-clamp-2">{t.type}</span></a></li>)}
+        <span className="[&>span]:size-12 [&>span]:p-1.5"><TypeIcon slug={slug} type={t.type} /></span><span className="line-clamp-2">{t.type}</span></a></li>)}
       {!all && sorted.length > SUBCATEGORY_ROW_LIMIT && <li><button type="button" onClick={() => setAll(true)} className={item}>
         <span className="flex size-12 items-center justify-center rounded-full border border-border bg-muted text-primary"><LayoutGrid className="size-5" aria-hidden="true" /></span><span>Ver todas ({sorted.length})</span></button></li>}
     </ul>
