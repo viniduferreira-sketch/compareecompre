@@ -224,6 +224,186 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
    }
   ]
  },
+ "alimentos-e-bebidas": {
+  "introduction": "Compare mercearia, temperos, bebidas e kits de alimentos de lojas parceiras, com os preços lado a lado. Filtre por marca e loja, ordene pelo menor preço e confira a validade e o peso líquido antes de finalizar a compra.",
+  "more": "",
+  "checklistTitle": "O que observar antes de comprar",
+  "checklist": [
+   "Data de validade: confira o prazo informado pelo vendedor, especialmente em promoções com desconto alto.",
+   "Peso/volume líquido: compare o preço por quilo ou litro, não só o preço total — embalagens menores podem sair mais caras no total.",
+   "Registro do produto: para suplementos e itens importados, verifique registro na Anvisa.",
+   "Armazenamento e transporte: itens perecíveis ou sensíveis à temperatura precisam de frete adequado; confira a política da loja.",
+   "Composição e alergênicos: leia a lista de ingredientes se tiver restrição alimentar (glúten, lactose etc.).",
+   "Custo total: some o frete ao preço antes de comparar, pois itens pesados podem ter frete alto."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Comprar alimentos pela internet é seguro?",
+    "answer": "Sim, desde que a loja informe validade, emita nota fiscal e use embalagem adequada para transporte. Compare o preço por grama/ml entre lojas e evite promoções sem informação clara de validade."
+   },
+   {
+    "question": "Como saber se o preço por quilo é vantajoso?",
+    "answer": "Divida o preço total pelo peso/volume líquido da embalagem e compare esse valor entre produtos similares, não apenas o preço de prateleira."
+   },
+   {
+    "question": "Produtos importados de alimentação precisam de registro?",
+    "answer": "Sim, suplementos e alguns itens importados devem ter registro na Anvisa. Verifique o rótulo ou a descrição do anúncio antes de comprar."
+   },
+   {
+    "question": "Posso devolver um alimento se vier estragado ou errado?",
+    "answer": "Sim. O CDC garante a troca de produtos com defeito ou avariados; fotografe a embalagem recebida e acione a loja em até 7 dias corridos (arrependimento) ou imediatamente em caso de avaria."
+   },
+   {
+    "question": "Qual a diferença entre comprar direto do fabricante e no marketplace?",
+    "answer": "No site do fabricante ou loja oficial, o vendedor é quem fabrica/distribui. No marketplace, pode ser um revendedor — confira as avaliações antes de comprar."
+   }
+  ]
+ },
+ "brinquedos": {
+  "introduction": "Compare bonecos, blocos de montar, jogos e brinquedos educativos de marcas como Funko, Candide e outras, com os preços lado a lado. Filtre por faixa etária, marca e loja, e ordene pelo menor preço.",
+  "more": "",
+  "checklistTitle": "O que observar antes de comprar",
+  "checklist": [
+   "Faixa etária recomendada: confira a indicação do fabricante antes de comprar, por segurança.",
+   "Selo do Inmetro: brinquedos vendidos no Brasil devem ter certificação do Inmetro — verifique na embalagem ou com o vendedor.",
+   "Peças pequenas: para crianças menores de 3 anos, evite brinquedos com peças destacáveis pequenas (risco de engasgo).",
+   "Material e pintura: prefira materiais atóxicos; costuma estar descrito na ficha técnica.",
+   "Colecionáveis (ex.: Funko Pop): verifique se é edição exclusiva/limitada, pois isso afeta o preço de revenda.",
+   "Custo total: brinquedos grandes costumam ter frete alto — some ao preço antes de comparar lojas."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Como saber a faixa etária certa de um brinquedo?",
+    "answer": "A indicação vem na embalagem e na ficha técnica do anúncio, definida pelo fabricante conforme normas de segurança. Sempre respeite o mínimo indicado."
+   },
+   {
+    "question": "Brinquedo sem selo do Inmetro é seguro?",
+    "answer": "Não é recomendado comprar brinquedos sem certificação do Inmetro, pois é ela que garante os testes de segurança exigidos no Brasil."
+   },
+   {
+    "question": "Posso devolver um brinquedo se a criança não gostar?",
+    "answer": "Sim. Em compras online, o CDC permite arrependimento em até 7 dias corridos após o recebimento, sem precisar justificar o motivo."
+   },
+   {
+    "question": "Funko Pop e colecionáveis valorizam com o tempo?",
+    "answer": "Edições limitadas podem valorizar, mas depende da demanda; não há garantia, então compre pensando primeiro no uso ou na coleção pessoal."
+   },
+   {
+    "question": "Qual a diferença entre brinquedo importado e nacional?",
+    "answer": "O importado pode não ter manual em português nem seguir as normas do Inmetro; confira a procedência e a garantia antes de comprar."
+   }
+  ]
+ },
+ "automotivo": {
+  "introduction": "Compare peças e acessórios para carro e moto, de ferramentas a itens de som e proteção, de lojas parceiras, com os preços lado a lado. Filtre por marca e loja e ordene pelo menor preço.",
+  "more": "",
+  "checklistTitle": "O que observar antes de comprar",
+  "checklist": [
+   "Compatibilidade com o veículo: confira marca, modelo e ano antes de comprar peças — peças incompatíveis não têm garantia de funcionamento.",
+   "Original x paralela: peças originais custam mais, mas peças paralelas de boa marca podem ter custo-benefício melhor; verifique a procedência.",
+   "Instalação: itens como som, alarme ou acessórios elétricos podem exigir instalação profissional — considere esse custo.",
+   "Homologação: capacetes devem ter certificação do Inmetro; acessórios elétricos devem ser compatíveis com a rede do veículo.",
+   "Garantia do vendedor: confira o prazo de garantia oferecido pela loja, além da garantia legal.",
+   "Custo total: frete de peças pesadas (rodas, para-choques) pode ser alto — some ao preço antes de comparar."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Como saber se uma peça automotiva é compatível com meu carro?",
+    "answer": "Confira na ficha técnica do anúncio a marca, modelo, ano e motorização indicados, e compare com os dados do seu veículo antes de comprar."
+   },
+   {
+    "question": "Peça automotiva paralela tem a mesma qualidade que a original?",
+    "answer": "Varia por fabricante. Peças paralelas de marcas reconhecidas podem ter boa qualidade e custo menor, mas vale checar avaliações e procedência."
+   },
+   {
+    "question": "Capacete comprado online precisa ter selo do Inmetro?",
+    "answer": "Sim. É obrigatório por lei no Brasil; capacetes sem certificação não devem ser usados e podem gerar multa."
+   },
+   {
+    "question": "Qual a garantia de peças automotivas compradas pela internet?",
+    "answer": "Além da garantia do fabricante/loja, o CDC garante 90 dias para reclamar de defeitos em produtos duráveis."
+   },
+   {
+    "question": "Posso devolver uma peça se ela não servir no meu veículo?",
+    "answer": "Sim, em até 7 dias corridos pelo direito de arrependimento, desde que o produto esteja sem uso e na embalagem original."
+   }
+  ]
+ },
+ "ferramentas-e-construcao": {
+  "introduction": "Compare ferramentas manuais e elétricas, materiais de construção e reforma de lojas parceiras, com os preços lado a lado. Filtre por marca e loja e ordene pelo menor preço.",
+  "more": "",
+  "checklistTitle": "O que observar antes de comprar",
+  "checklist": [
+   "Voltagem: ferramentas elétricas têm versões 110V e 220V — confira a voltagem da sua instalação antes de comprar.",
+   "Potência e uso: a potência (W) e a função (impacto, percussão) definem para qual trabalho a ferramenta serve.",
+   "Kit x unidade: muitos anúncios vendem \"kits\" com acessórios — confira exatamente o que está incluso antes de comparar preços.",
+   "Certificação e garantia: ferramentas elétricas devem ter certificação do Inmetro; verifique o prazo de garantia do fabricante.",
+   "Material vendido a granel: para itens por metro/quilo (tinta, argamassa), calcule a quantidade necessária antes de comprar.",
+   "Custo total: frete de ferramentas pesadas ou material de construção pode ser alto — some ao preço antes de comparar."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Como saber se uma ferramenta elétrica é 110V ou 220V?",
+    "answer": "A voltagem vem na ficha técnica do anúncio e na etiqueta do produto. Confira a voltagem da tomada onde vai usar antes de comprar."
+   },
+   {
+    "question": "Ferramenta sem selo do Inmetro é confiável?",
+    "answer": "Não é recomendado. O selo garante que a ferramenta passou pelos testes de segurança exigidos no Brasil."
+   },
+   {
+    "question": "Qual a garantia de ferramentas compradas pela internet?",
+    "answer": "Além da garantia do fabricante, o CDC garante 90 dias para reclamar de defeitos em produtos duráveis."
+   },
+   {
+    "question": "Posso devolver uma ferramenta se ela não atender ao meu uso?",
+    "answer": "Sim, em até 7 dias corridos pelo direito de arrependimento, desde que o produto não tenha sido usado."
+   },
+   {
+    "question": "Como comparar preço de materiais vendidos por metro ou quilo?",
+    "answer": "Divida o preço total pela quantidade (metro, quilo, litro) e compare esse valor entre lojas, não só o preço total do pacote."
+   }
+  ]
+ },
+ "livros-e-papelaria": {
+  "introduction": "Compare livros, cadernos, materiais escolares e de escritório de lojas parceiras, com os preços lado a lado. Filtre por marca e loja e ordene pelo menor preço.",
+  "more": "",
+  "checklistTitle": "O que observar antes de comprar",
+  "checklist": [
+   "Edição e ano de publicação: para livros técnicos e didáticos, confira se é a edição mais recente.",
+   "Capa dura x brochura: o tipo de capa muda o preço e a durabilidade.",
+   "Estado do produto: alguns anúncios são de livros usados/seminovos — confira a descrição do estado de conservação.",
+   "Kits escolares: anúncios de \"kit material escolar\" variam na lista de itens — confira o que está incluso antes de comparar preços.",
+   "Idioma e formato: para importados, confira o idioma e se é físico ou digital.",
+   "Custo total: livros e papelaria pesados (resmas, coleções) podem ter frete alto — some ao preço antes de comparar."
+  ],
+  "checklistNote": null,
+  "faq": [
+   {
+    "question": "Como saber se um livro é da edição mais recente?",
+    "answer": "A edição e o ano costumam estar na ficha técnica do anúncio ou na contracapa informada pelo vendedor; para livros técnicos, confira sempre antes de comprar."
+   },
+   {
+    "question": "Livro usado comprado online tem garantia?",
+    "answer": "O vendedor deve descrever fielmente o estado de conservação. Se o produto chegar em condição pior que a anunciada, você pode reclamar pelo direito do consumidor."
+   },
+   {
+    "question": "Posso devolver material escolar se comprar errado?",
+    "answer": "Sim, em até 7 dias corridos pelo direito de arrependimento, desde que o produto esteja sem uso e na embalagem original."
+   },
+   {
+    "question": "Qual a diferença entre comprar na editora e no marketplace?",
+    "answer": "Na loja oficial da editora, o vendedor é a própria editora. No marketplace, pode ser um revendedor ou sebo — confira as avaliações antes de comprar."
+   },
+   {
+    "question": "Como comparar preço de kits de material escolar entre lojas?",
+    "answer": "Confira a lista completa de itens inclusos em cada kit antes de comparar só pelo preço total, pois kits diferentes podem ter itens diferentes."
+   }
+  ]
+ },
  "ofertas": {
   "introduction": "Aqui reunimos produtos que lojas parceiras estão vendendo com desconto em relação ao preço anterior que elas informam. Você pode filtrar por loja e categoria e ordenar por maior desconto, menor preço ou popularidade.",
   "more": "Desconto alto no anúncio não quer dizer boa compra. O percentual vem do preço anterior informado pela loja, então compare o preço final, com frete, com o de outras lojas e com o menor valor que você viu nas últimas semanas. Preço, estoque e frete mudam, e a compra é concluída na página da loja.",

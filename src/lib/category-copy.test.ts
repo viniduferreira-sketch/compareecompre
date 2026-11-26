@@ -60,3 +60,10 @@ describe('structured data safety', () => {
     expect(stripCopyLinks(DROPS_COPY.checklist[3] ?? '')).toBe('Para aprender a identificar desconto falso, veja o guia Como saber se o desconto é real.');
   });
 });
+
+import { CATEGORY_COPY as NEW_COPY } from './category-copy';
+describe('new department copy', () => {
+  it.each(['alimentos-e-bebidas','brinquedos','automotivo','ferramentas-e-construcao','livros-e-papelaria'])('%s has intro, 6 checklist tips and 5 FAQ', (slug) => {
+    const c = NEW_COPY[slug]; expect(c?.introduction.length).toBeGreaterThan(50); expect(c?.checklist).toHaveLength(6); expect(c?.faq).toHaveLength(5);
+  });
+});
