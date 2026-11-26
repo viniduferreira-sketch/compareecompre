@@ -174,7 +174,7 @@ export function applyListingChange<T extends CategorySearch>(search: T, change: 
   else if (change.kind === 'store') next.loja = change.value ? categorySlug(change.value) : undefined;
   else if (change.kind === 'freeShipping') next.frete = change.value ? 'true' : undefined;
   else if (change.kind === 'price') { next.preco_min = change.min; next.preco_max = change.max; }
-  else if (change.kind === 'recentDrop') next.queda = change.value ? 'true' : undefined;
+  else if (change.kind === 'recentDrop') next.queda = change.value ? true : undefined;
   else next.desconto = change.value;
   return next;
 }

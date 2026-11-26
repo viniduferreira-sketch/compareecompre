@@ -11,7 +11,7 @@ it('intersects department, type, price and real drop IDs in the paginated catego
     requests.push(...input.requests);
     return new Response(JSON.stringify({ results: input.requests.map(() => ({ hits: [], nbHits: 2, facets: {} })) }));
   }));
-  const result = await fetchListing({ scope: { department: 'Moda' }, search: { tipo: 'tenis', preco_min: 150, preco_max: 600, queda: 'true', pagina: 2 }, pageSize: 40 }, ['awin-nike-drop', 'awin-adidas-drop']);
+  const result = await fetchListing({ scope: { department: 'Moda' }, search: { tipo: 'tenis', preco_min: 150, preco_max: 600, queda: true, pagina: 2 }, pageSize: 40 }, ['awin-nike-drop', 'awin-adidas-drop']);
   expect(requests[0]).toMatchObject({ page: 1, hitsPerPage: 40, facetFilters: [['department_type:Moda > Tênis']] });
   expect(requests[0]?.['filters']).toContain('department:"Moda"');
   expect(requests[0]?.['filters']).toContain('(objectID:"awin-nike-drop" OR objectID:"awin-adidas-drop")');

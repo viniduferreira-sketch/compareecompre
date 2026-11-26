@@ -37,7 +37,7 @@ it('uses the two predominant store category counts, not the current page, for gu
 });
 it.each(['Nike BR', 'Kabum BR'])('combines recent drops, price and type before pagination for %s', async name => {
   const fetch = setup();
-  await pagedStoreCatalogQuery(new QueryClient(), [name], { tipo: 'tenis', min: '150', max: '600', queda: 'true', pagina: 2 }).queryFn?.({} as never);
+  await pagedStoreCatalogQuery(new QueryClient(), [name], { tipo: 'tenis', min: '150', max: '600', queda: true, pagina: 2 }).queryFn?.({} as never);
   const requests = fetch.mock.calls.map(call => JSON.parse((call as unknown as [string, { body: string }])[1].body).requests[0]);
   expect(requests[1]).toMatchObject({ page: 1, hitsPerPage: 24, facetFilters: [[`store:${name}`], ['productType:Tênis']] });
   expect(requests[1].filters).toContain('(objectID:"awin-nike-drop" OR objectID:"awin-kabum-drop")');

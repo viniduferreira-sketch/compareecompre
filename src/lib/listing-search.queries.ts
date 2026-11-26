@@ -47,7 +47,7 @@ const baseFilter = (scope: ListingScope, fresh: boolean) => join([scope.includeU
  */
 export async function fetchListing(input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }, dropIds?: readonly string[]): Promise<ListingResult> {
   const { search, pageSize } = input;
-  const recentDrop = search.queda === 'true';
+  const recentDrop = search.queda === true;
   // Exact same validated source as the strips, applied before counts and pagination.
   const ids = recentDrop ? dropIds ?? (await getPriceDrops()).map(drop => drop.id) : [];
   const scope = recentDrop ? { ...input.scope, baseFilters: join([input.scope.baseFilters, recentDropFilter(ids)]) } : input.scope;
@@ -178,7 +178,7 @@ export function attributeFacets(keys: AttributeKey[], coverage: { nbHits?: numbe
 }
 
 export const listingQuery = (input: { scope: ListingScope; search: CategorySearch; pageSize: number; sort?: ListingSort }) => queryOptions({
-  queryKey: ['listing', input], staleTime: 60_000, queryFn: async ({ client }) => fetchListing(input, input.search.queda === 'true' ? await client.ensureQueryData(recentDropIdsQuery()) : undefined),
+  queryKey: ['listing', input], staleTime: 60_000, queryFn: async ({ client }) => fetchListing(input, input.search.queda === true ? await client.ensureQueryData(recentDropIdsQuery()) : undefined),
 });
 
 /** Products per department and per type (same listing rules); drives the menu, home links, type pages and sitemap. */
