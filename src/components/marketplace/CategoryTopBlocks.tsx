@@ -4,6 +4,7 @@ import { ArrowRight, Check, LayoutGrid, Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
+import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { HOME_BANNERS } from "@/components/marketplace/HeroCarousel";
 import { DEPARTMENT_ICONS, TypeIcon } from "@/components/marketplace/CategoryMegaMenu";
 import { categoryStoreBannersQuery } from "@/lib/listing-search.queries";
@@ -53,7 +54,7 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
   return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-partner-gradient px-6 py-8 text-ink-foreground shadow-card md:grid-cols-[minmax(0,1fr)_18rem] md:px-14 md:py-10">
     <div className="relative z-10 min-w-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>
+        <StoreLogo store={slide.store} className="h-11 w-28 rounded-xl bg-card px-2 py-1 shadow-card" fallback={<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>} />
         <span className="font-semibold">{name}</span>
         <span className="flex size-4 items-center justify-center rounded-full bg-verified text-verified-foreground" aria-label="verificado"><Check className="size-3" strokeWidth={3} /></span>
         <span className="text-ink-foreground/75">loja parceira oficial</span>

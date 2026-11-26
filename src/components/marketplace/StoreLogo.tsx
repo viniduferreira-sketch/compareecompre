@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -32,7 +32,7 @@ export function storeDomain(store: string) {
   return STORE_DOMAINS[key] ?? Object.entries(STORE_DOMAINS).find(([name]) => key.startsWith(name))?.[1] ?? null;
 }
 
-export function StoreLogo({ store, logoUrl, className, registryOnly = false }: { store: string; logoUrl?: string | null | undefined; className?: string; registryOnly?: boolean }) {
+export function StoreLogo({ store, logoUrl, className, registryOnly = false, fallback }: { store: string; logoUrl?: string | null | undefined; className?: string; registryOnly?: boolean; fallback?: ReactNode }) {
   const official = registryOnly ? null : officialStoreLogo(store);
   // Same logo as Lojas monitoradas: the store's registered logo comes first wherever the store appears.
   const { data: identities } = useQuery({ ...publicStorePagesQuery(), enabled: !registryOnly });
@@ -48,6 +48,7 @@ export function StoreLogo({ store, logoUrl, className, registryOnly = false }: {
   }, [src]);
   const initials = store.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
+  if (!src && fallback) return <>{fallback}</>;
   return (
     <span className={cn("inline-flex h-6 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-card text-[9px] font-extrabold text-foreground", className, src === official?.url && official?.inverse && "bg-ink", !src && "bg-muted font-bold text-graphite")}>
       {src ? (
