@@ -1,6 +1,6 @@
-/** Active, fresh, visible products are indexable unless an admin explicitly opted the page out. */
+/** Indexing is opt-in only; price history and partner content never enable it automatically. */
 export const PRODUCT_INDEXING_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-export const PRODUCT_SEO_ATTRIBUTES = ["objectID", "status", "inStock", "last_synced_at", "qa", "reviews", "price_history", "site_hidden", "quality_status", "price_review_status", "medicine", "group_key", "price"];
+export const PRODUCT_SEO_ATTRIBUTES = ["objectID", "status", "inStock", "last_synced_at", "qa", "reviews", "price_history", "site_hidden", "quality_status", "price_review_status", "medicine"];
 type RecordData = Record<string, unknown>;
 const rows = (value: unknown): RecordData[] => Array.isArray(value)
   ? value.filter((item): item is RecordData => !!item && typeof item === "object") : [];
@@ -19,11 +19,11 @@ export function hasRealPriceHistory(points: Array<{ date: string; price: number 
     .map(point => new Date(point.date).toISOString().slice(0, 10))).size >= 2;
 }
 
-export function productIndexability(record: RecordData, now = Date.now(), permitirIndex = true) {
+export function productIndexability(record: RecordData, now = Date.now(), permitirIndex = false) {
   const updated = typeof record["last_synced_at"] === "string" ? Date.parse(record["last_synced_at"]) : NaN;
   const stale = Number.isFinite(updated) && now - updated > PRODUCT_INDEXING_MAX_AGE_MS;
   const unavailable = record["status"] === "unavailable" || record["inStock"] === false || stale;
   const history = realPriceHistory(record);
   const hidden = record["site_hidden"] === true || record["medicine"] === true || record["quality_status"] === "rejected" || record["price_review_status"] === "pending";
-  return { indexable: permitirIndex !== false && !unavailable && !hidden, unavailable, stale, history };
+  return { indexable: permitirIndex === true && !unavailable && !hidden, unavailable, stale, history };
 }

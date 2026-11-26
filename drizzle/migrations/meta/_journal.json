@@ -421,6 +421,13 @@
       "when": 1795715963383,
       "tag": "0059_product_indexing_default_allow",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795716081599,
+      "tag": "0060_product_indexing_restore_fail_closed",
+      "breakpoints": true
     }
   ]
 }

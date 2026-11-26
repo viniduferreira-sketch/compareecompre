@@ -32,7 +32,7 @@ async function buildSitemap(): Promise<SitemapResult> {
   ]);
   for(const store of monitoredStores(storeIdentities,storeCounts.facets?.['store']??{}))entries.push({path:store.href});
 
-  // Product URLs live in /sitemap-produtos-N.xml, listed by the sitemap index.
+  // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
 
   const {blogPublicClient}=await import('@/lib/blog-public.server');
   const db=blogPublicClient(process.env['SUPABASE_URL']!,process.env['SUPABASE_PUBLISHABLE_KEY']!);
@@ -80,20 +80,19 @@ async function cachedSitemap() {
   return building;
 }
 
-/** Pages sitemap (everything except products), reused by /sitemap-paginas.xml. */
-export { cachedSitemap };
-
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async () => {
-        // Sitemap index: the existing pages sitemap plus one file per 45,000 indexable products.
-        const { readSitemapProductList } = await import('@/lib/sitemap-products.server');
-        const { productSitemapCount, sitemapIndexXML } = await import('@/lib/sitemap-product-list');
-        const products = await readSitemapProductList();
-        const paths = ['/sitemap-paginas.xml', ...Array.from({ length: productSitemapCount(products.length) }, (_, i) => `/sitemap-produtos-${i + 1}.xml`)];
-        return new Response(sitemapIndexXML('https://compareecompre.com', paths), {
+        const result = await cachedSitemap();
+        if (result.status === 404) {
+          return new Response(result.body, { status: 404, headers: { "Cache-Control": "no-store" } });
+        }
+        return new Response(result.body, {
           headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" },
         });
+      },
+    },
+  },
 });
