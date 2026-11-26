@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORY_MENU, MENU_VISIBLE_TYPES, type MenuDepartment } from "@/lib/category-menu";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, LucideIcon> = {
+export const DEPARTMENT_ICONS: Record<string, LucideIcon> = {
   eletronicos: Monitor, moda: Shirt, casa: Home, celulares: Smartphone, games: Gamepad2, beleza: Sparkles, esportes: Dumbbell,
   brinquedos: ToyBrick, automotivo: Car, "ferramentas-e-construcao": Hammer, "livros-e-papelaria": BookOpen, "alimentos-e-bebidas": UtensilsCrossed,
 };
 
-function TypeIcon({ slug }: { slug: string }) {
-  const Icon = ICONS[slug] ?? LayoutGrid;
+export function TypeIcon({ slug }: { slug: string }) {
+  const Icon = DEPARTMENT_ICONS[slug] ?? LayoutGrid;
   return <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-primary"><Icon className="size-3.5" strokeWidth={1.75} aria-hidden="true" /></span>;
 }
 

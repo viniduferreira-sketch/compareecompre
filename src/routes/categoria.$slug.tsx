@@ -11,6 +11,7 @@ import {categoryContentQuery} from '@/lib/category-content.functions';
 import {showCategoryContent} from '@/lib/category-content';
 import {CATEGORY_COPY,copyFaqHead} from '@/lib/category-copy';
 import {CategoryIntroduction,CategoryEditorial} from '@/components/marketplace/CategoryEditorial';
+import {CategoryBanners,SubcategoryRow} from '@/components/marketplace/CategoryTopBlocks';
 import {departmentTaxonomyQuery,listingQuery} from '@/lib/listing-search.queries';
 import {activeFilterCount,applyListingChange,clearListingFilters,departmentTarget,hasListingFilters} from '@/lib/listing-search';
 
@@ -45,6 +46,7 @@ function CategoryPage(){
  const {data}=useSuspenseQuery(departmentListing(category.name,search));
  const go=(next:CategorySearch)=>{void navigate(departmentTarget(slug,next,taxonomy));};
  return <div className="min-h-screen bg-background"><Header initialTerm="" onSearch={q=>{void navigate({to:'/busca',search:{q}});}}/><main><SearchResults categoryMode introduction={showCategoryContent(search.pagina)&&editorial?<CategoryIntroduction key={slug} text={CATEGORY_COPY[slug]?.introduction??editorial.content?.introduction??''} more={CATEGORY_COPY[slug]?.more}/>:undefined} term={category.label} offers={data.offers} filters={[]} sort={categorySort(search.ordem)} page={search.pagina??1} total={data.total} pageSize={PAGE_SIZE} isLoading={false} activeFilters={[]} onToggleFilter={()=>{}}
+  beforeResults={<div className="mb-6"><CategoryBanners department={category.name} label={category.label} slug={slug} introduction={CATEGORY_COPY[slug]?.introduction??editorial?.content?.introduction??''}/><SubcategoryRow department={category.name} slug={slug} types={taxonomy.find(d=>d.slug===slug)?.types??[]}/></div>}
   listingFilters={<ListingFilters facets={data.facets} selection={data.selection} onChange={change=>go(applyListingChange(search,change,category.name))}/>} filterCount={activeFilterCount(search)} onClearFilters={()=>go(clearListingFilters(search))}
   mobileListingPanel={<StagedListingPanel search={search} initial={data} department={category.name} queryFor={draft=>departmentListing(category.name,draft)} clear={clearListingFilters} onApply={go}/>}
   onSort={sort=>go({...search,ordem:sort==='price_asc'?'menor-preco':sort==='price_desc'?'maior-preco':undefined,pagina:1})} onPage={page=>go({...search,pagina:page})} pageHref={page=>categoryHref(slug,{...search,pagina:page})}/>{showCategoryContent(search.pagina)&&editorial&&<CategoryEditorial name={category.label} copy={CATEGORY_COPY[slug]??(editorial.content?{introduction:'',more:'',checklistTitle:'',checklist:[],checklistNote:null,faq:editorial.content.faq}:null)} guides={editorial.guides}/>}</main><SiteFooter/></div>;

@@ -119,7 +119,7 @@ export const FIRST_BANNER_PRELOAD_LINKS = FIRST_IMAGE
     ]
   : [];
 
-function BannerPicture({ image, eager = false }: { image: BannerImage; eager?: boolean }) {
+export function BannerPicture({ image, eager = false }: { image: BannerImage; eager?: boolean }) {
   return (
     <picture>
       <source media="(max-width: 767px)" srcSet={image.mobile} width={MOBILE_SIZE.width} height={MOBILE_SIZE.height} />

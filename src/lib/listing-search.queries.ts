@@ -11,6 +11,7 @@ import { departmentTypeValue } from './product-taxonomy';
 import { getPriceDrops } from './price-drops.functions';
 import { recentDropIdsQuery } from './price-drops.queries';
 import { recentDropFilter } from './listing-price-range';
+import { qualifyingStores, type StoreBannerCandidate } from './category-banners';
 import {
   DISCOUNT_OPTIONS, PRICE_SHORTCUTS, facetCounts, hasTypePage, parseTypeParam, scopeFilter, selectionFilters, typeCounts, typeSlug,
   type DepartmentTaxonomy, type ListingFacets, type ListingSelection,
@@ -212,3 +213,21 @@ export async function fetchTypeSummary(department: string, type: string) {
   };
 }
 export const typeSummaryQuery = (department: string, type: string) => queryOptions({ queryKey: ['type-summary', department, type], staleTime: 5 * 60_000, queryFn: () => fetchTypeSummary(department, type) });
+
+/** Category top banners: the same "store" facet the Loja filter shows, plus each qualifying store's strongest type and a real photo. */
+export async function fetchCategoryStoreBanners(department: string): Promise<StoreBannerCandidate[]> {
+  const common = { query: '', distinct: 1, facetingAfterDistinct: true, maxValuesPerFacet: 1000 };
+  const [facets] = await run([{ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 0, facets: ['store'], filters: baseFilter({ department }, true) }]);
+  const stores = qualifyingStores(facetCounts(facets?.facets?.['store']));
+  if (!stores.length) return [];
+  const quoted = (value: string) => `store:"${value.replace(/"/g, '\\"')}"`;
+  const results = await run(stores.map(store => ({ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 6, facets: ['department_type'], filters: join([baseFilter({ department }, true), quoted(store.value)]), attributesToRetrieve: ['imageUrl', 'title'] })));
+  const topTypes = stores.map((_, i) => typeCounts(results[i]?.facets?.['department_type']).filter(t => t.department === department).sort((a, b) => b.count - a.count)[0]?.type ?? null);
+  // The photo comes from the store's strongest type, so the picture matches the banner title.
+  const photos = await run(stores.map((store, i) => ({ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 6, filters: join([baseFilter({ department }, true), quoted(store.value), topTypes[i] ? `department_type:"${departmentTypeValue(department, topTypes[i]!).replace(/"/g, '\\"')}"` : undefined]), attributesToRetrieve: ['imageUrl', 'title'] })));
+  return stores.map((store, i) => {
+    const image = [...(photos[i]?.hits ?? []), ...(results[i]?.hits ?? [])].find(hit => hit.imageUrl?.startsWith('https://'));
+    return { store: store.value, count: store.count, topType: topTypes[i] ?? null, imageUrl: image?.imageUrl ?? null, imageAlt: image?.title ?? null };
+  });
+}
+export const categoryStoreBannersQuery = (department: string) => queryOptions({ queryKey: ['category-store-banners', department], staleTime: 5 * 60_000, queryFn: () => fetchCategoryStoreBanners(department) });
