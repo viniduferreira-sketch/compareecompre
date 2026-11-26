@@ -407,6 +407,13 @@
       "when": 1795658874233,
       "tag": "0057_variant_grouping_default_on",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795659195624,
+      "tag": "0058_size_group_members_all_groups",
+      "breakpoints": true
     }
   ]
 }

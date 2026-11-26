@@ -1,5 +1,5 @@
 import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
-import { calculatePopularity, isTitleSizeGroup, productGroupId, sizeGroupTitles, POPULARITY_INDEX_SETTINGS, type PopularityRecord } from "./popularity";
+import { calculatePopularity, isSharedVariantGroup, productGroupId, sizeGroupTitles, POPULARITY_INDEX_SETTINGS, type PopularityRecord } from "./popularity";
 import { storeMatches } from "./partner-stores";
 import { comparisonKey, comparisonVariant } from './product-comparison';
 import { classifyStoreProduct } from './store-product-filters';
@@ -37,7 +37,7 @@ type SizeGroupRecord = { objectID: string; source?: string; title?: string; size
  * in the database and the search index right away. Never touches titles, links or visibility.
  */
 export async function applySizeGroupTitles<T extends SizeGroupRecord>(records: T[]): Promise<T[]> {
-  const keys = [...new Set(records.flatMap((record) => isTitleSizeGroup(record.group_key) ? [record.group_key!] : []))];
+  const keys = [...new Set(records.flatMap((record) => isSharedVariantGroup(record.group_key) ? [record.group_key!] : []))];
   const stored: SizeGroupRecord[] = [];
   if (keys.length) {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");

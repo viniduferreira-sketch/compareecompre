@@ -112,6 +112,11 @@ function titleSizePosition(words: string[], declared: string): number {
   return positions.length === 1 ? positions[0]! : -1;
 }
 
+/** Any shared size/colour group (title-size, colour or parent keyed); singletons excluded. */
+export function isSharedVariantGroup(groupKey: string | null | undefined): boolean {
+  return typeof groupKey === "string" && groupKey !== "" && !groupKey.startsWith("single:");
+}
+
 export function isTitleSizeGroup(groupKey: string | null | undefined): boolean {
   return typeof groupKey === "string" && !groupKey.startsWith("single:") && groupKey.endsWith("|colour:title");
 }
@@ -127,9 +132,12 @@ export function titleWithoutSize(title: string, size?: string | null): string {
 /** Shared card/page name only for title-size groups with at least two active offers. */
 export function sizeGroupTitles(members: Array<{ objectID: string; title?: string | null; size?: string | null; group_key?: string | null; status?: string | null }>) {
   const counts = new Map<string, number>();
-  for (const member of members) if (isTitleSizeGroup(member.group_key) && member.status === "active") counts.set(member.group_key!, (counts.get(member.group_key!) ?? 0) + 1);
-  return new Map(members.map((member) => [member.objectID,
-    member.status === "active" && (counts.get(member.group_key ?? "") ?? 0) >= 2 && member.title ? titleWithoutSize(member.title, member.size) : null]));
+  for (const member of members) if (isSharedVariantGroup(member.group_key) && member.status === "active") counts.set(member.group_key!, (counts.get(member.group_key!) ?? 0) + 1);
+  return new Map(members.map((member) => {
+    if (member.status !== "active" || (counts.get(member.group_key ?? "") ?? 0) < 2 || !member.title) return [member.objectID, null] as const;
+    const named = titleWithoutSize(member.title, member.size);
+    return [member.objectID, named !== member.title ? named : null] as const;
+  }));
 }
 
 /** Sizes of the same grouped product, numerically when possible; sizes repeated across offers appear once. */
