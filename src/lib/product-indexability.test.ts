@@ -7,29 +7,15 @@ describe('product indexing policy', () => {
     expect(hasRealPriceHistory([{date:'2026-11-13T01:00:00Z',price:50},{date:'2026-11-13T02:00:00Z',price:40}])).toBe(false);
     expect(hasRealPriceHistory([{date:'2026-11-13',price:50},{date:'2026-11-14',price:40}])).toBe(true);
   });
-  it('excludes content-free products, not generated descriptions or rating totals', () => {
-    expect(productIndexability({description:'Descrição', reviews:100},now).indexable).toBe(false);
-  });
-  it('existing products with real history remain noindex by default', () => {
-    expect(productIndexability({price_history:[{date:'2026-11-01',price:50},{date:'2026-11-02',price:50}]},now).indexable).toBe(false);
-    expect(productIndexability({price_history:[{date:'2026-11-01',price:50},{date:'2026-11-01',price:60}]},now).indexable).toBe(false);
-  });
-  it('partner questions cannot enable indexing automatically', () => {
-    expect(productIndexability({qa},now).indexable).toBe(false);
-    expect(productIndexability({qa:[{pergunta:'Genérica'}]},now).indexable).toBe(false);
-  });
-  it('partner reviews cannot enable indexing automatically', () => {
-    expect(productIndexability({reviews:[{source:'awin',text:'Minha experiência'}]},now).indexable).toBe(false);
-  });
-  it('new products without manual authorization are noindex', () => {
-    expect(productIndexability({status:'active',inStock:true},now).indexable).toBe(false);
+  it('active fresh products are indexable by default', () => {
+    expect(productIndexability({status:'active',inStock:true,last_synced_at:'2026-11-12T00:00:00Z'},now).indexable).toBe(true);
   });
   it('manual true enables an eligible product; false keeps it noindex', () => {
     expect(productIndexability({status:'active'},now,true).indexable).toBe(true);
     expect(productIndexability({status:'active'},now,false).indexable).toBe(false);
   });
-  it('an importer-provided flag never overrides manual authorization', () => {
-    expect(productIndexability({permitir_index:true,qa},now).indexable).toBe(false);
+  it('an importer-provided flag never overrides a manual opt-out', () => {
+    expect(productIndexability({permitir_index:true,qa},now,false).indexable).toBe(false);
   });
   it('unavailable or out of stock overrides own content', () => {
     expect(productIndexability({qa,status:'unavailable'},now,true).indexable).toBe(false);

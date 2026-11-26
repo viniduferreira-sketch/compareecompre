@@ -78,3 +78,24 @@ export async function browseSitemapProducts(onHit: (hit: SitemapHit) => void) {
   await Promise.all(Array.from({ length: BROWSE_CONCURRENCY }, worker));
   return seen.size;
 }
+
+const PRODUCT_LIST_CACHE_MS = 60 * 60 * 1000;
+let productCache: { expires: number; list: import('./sitemap-product-list').SitemapProduct[] } | undefined;
+let productBuilding: Promise<import('./sitemap-product-list').SitemapProduct[]> | undefined;
+
+/** Indexable product URLs for the product sitemaps, rebuilt at most hourly per isolate; a failed rebuild keeps the last list. */
+export async function readSitemapProductList() {
+  if (productCache && productCache.expires > Date.now()) return productCache.list;
+  productBuilding ??= (async () => {
+    const { selectSitemapProducts } = await import('./sitemap-product-list');
+    const hits: Array<{ objectID: string } & Record<string, unknown>> = [];
+    await browseSitemapProducts(hit => { hits.push(hit); });
+    const list = selectSitemapProducts(hits);
+    productCache = { expires: Date.now() + PRODUCT_LIST_CACHE_MS, list };
+    return list;
+  })().catch(error => {
+    if (productCache) { console.error('Product sitemap rebuild failed; serving previous list.', error); return productCache.list; }
+    throw error;
+  }).finally(() => { productBuilding = undefined; });
+  return productBuilding;
+}

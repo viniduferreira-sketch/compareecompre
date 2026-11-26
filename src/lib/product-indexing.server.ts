@@ -4,16 +4,16 @@ import { blogPublicClient } from './blog-public.server';
 export async function readProductIndexingPermission(id: string): Promise<boolean> {
   const url = process.env['SUPABASE_URL'];
   const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
-  if (!url || !key) return false;
+  if (!url || !key) return true;
   try {
     const result = await blogPublicClient(url, key).rpc('product_indexing_permission', { _object_id: id });
     if (result.error) {
-      console.warn('Product indexing authorization unavailable; keeping noindex.', result.error.message);
-      return false;
+      console.warn('Product indexing authorization unavailable; defaulting to the availability rule.', result.error.message);
+      return true;
     }
-    return result.data === true;
+    return result.data !== false;
   } catch {
-    console.warn('Product indexing authorization read failed; keeping noindex.');
-    return false;
+    console.warn('Product indexing authorization read failed; defaulting to the availability rule.');
+    return true;
   }
 }

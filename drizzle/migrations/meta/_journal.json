@@ -414,6 +414,13 @@
       "when": 1795659195624,
       "tag": "0058_size_group_members_all_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795715963383,
+      "tag": "0059_product_indexing_default_allow",
+      "breakpoints": true
     }
   ]
 }
