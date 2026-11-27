@@ -1,5 +1,12 @@
 # Roadmap
 
+## Apresentação da página de produto — sete ajustes
+- [x] Resumo automático e prós/contras/perguntas derivados de evidências, preservando dados nativos e identificando texto automático
+- [x] Extração de ficha técnica na apresentação para todas as fontes, sem alterar importadores; campos estruturados têm prioridade
+- [x] Frase de valor honesta, tradução de breadcrumb (723 categorias de feeds + categorias ML persistidas auditadas) e leitura do histórico real
+- [x] Artigos relacionados por categoria com fallback genérico; dados opcionais estáveis no carregamento inicial
+- [x] Testes de apresentação e regressão; seis produtos reais de ML/Awin/Lomadee, perguntas abertas, histórico Mizuno e celular 375px; SEO e sincronizações preservados; não publicar
+
 ## Facebook: imagem por URL
 - [x] Campo opcional ao lado do upload em criação e edição; arquivo tem prioridade sobre URL
 - [x] Usar image_url existente para persistência; payload compartilhado aceita URLs externas no envio imediato e automático agendado; 25 testes aprovados

@@ -31,11 +31,25 @@ const PRODUCT_CATEGORY_TO_BLOG: Record<string, string> = {
   moda: "moda-e-esporte",
   esportes: "moda-e-esporte",
   beleza: "beleza",
+  'beleza e saúde': 'beleza-e-saude',
+  'ferramentas e construção': 'casa-e-cozinha',
+  'alimentos e bebidas': 'casa-e-cozinha',
 };
 
 export function blogCategorySlugForProduct(categoryName: string | null | undefined) {
   if (!categoryName) return null;
   return PRODUCT_CATEGORY_TO_BLOG[categoryName.trim().toLocaleLowerCase("pt-BR")] ?? null;
+}
+
+/** Specific editorial areas take precedence over the broader storefront department. */
+export function productBlogCategorySlugs(categoryName: string | null, title: string) {
+  const text = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const exact = categoryName?.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const broad = blogCategorySlugForProduct(categoryName);
+  const specific = /\b(microfone|soundbar|fone|caixa de som)\b/.test(text) ? 'audio'
+    : /\b(mouse gamer|headset gamer|cadeira gamer|videogame|console)\b/.test(text) ? 'games'
+    : /\b(tv|televisor)\b/.test(text) ? 'eletronicos' : null;
+  return [...new Set([specific, broad, exact].filter((slug): slug is string => Boolean(slug)))];
 }
 
 export function isPromotableBlogPost(
@@ -63,7 +77,7 @@ export function selectProductBlogArticles<T extends BlogPromotionCandidate>({
     if (post && post.slug !== excludeSlug && !selected.some((item) => item.id === post.id)) selected.push(post);
   };
 
-  add(categoryPosts[0]);
+  for (const post of categoryPosts) add(post);
   for (const slug of GENERAL_BLOG_GUIDES) add(guidePosts.find((post) => post.slug === slug));
   return selected.slice(0, 3);
 }

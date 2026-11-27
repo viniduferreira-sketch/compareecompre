@@ -3,7 +3,7 @@ import { blogPublicClient } from "./blog-public.server";
 import { buyingTopic } from './product-buying';
 import {
   GENERAL_BLOG_GUIDES,
-  blogCategorySlugForProduct,
+  productBlogCategorySlugs,
   isPromotableBlogPost,
   selectProductBlogArticles,
   type BlogPromotionArticle,
@@ -67,9 +67,13 @@ export async function listProductBlogPromotions(url: string, key: string, catego
   const categories = await allCategories(db);
   const topic = buyingTopic(title);
   const guideSlug = topic ? `como-escolher-${topic[0]}` : null;
+  const slugs = productBlogCategorySlugs(categoryName, title);
+  const primarySlug = slugs.find(slug => categories.some(category => category.slug === slug));
+  const categoryIds = categories.filter(category => category.slug === primarySlug
+    || (primarySlug === 'beleza' && category.slug === 'beleza-e-saude')).map(category => category.id);
   const emptyCategory: { data: PromotionRow[]; error: null } = { data: [], error: null };
   const [categoryPosts, guidePosts, recentPosts] = await Promise.all([
-    guideSlug ? publicPosts(db, now.toISOString()).eq('slug', guideSlug).limit(1) : Promise.resolve(emptyCategory),
+    categoryIds.length ? publicPosts(db, now.toISOString()).in('categoria_id', categoryIds).limit(8) : Promise.resolve(emptyCategory),
     publicPosts(db, now.toISOString()).in("slug", [...GENERAL_BLOG_GUIDES]).limit(2),
     Promise.resolve(emptyCategory),
   ]);

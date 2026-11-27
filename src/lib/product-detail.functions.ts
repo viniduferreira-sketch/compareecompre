@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getMeliToken, withAffiliate } from "@/lib/search-offers.functions";
 import type { PartnerQA } from "@/lib/partner-qa.server";
 import { productIndexability } from "./product-indexability";
-import { partnerDescription } from './product-content';
+import { partnerDescription, productSpecAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
 import { isMedicine, type MedicineInput } from './medicine-policy';
 
@@ -154,10 +154,10 @@ async function readProductDetail(id: string): Promise<ProductDetail | null> {
       price: policy.unavailable ? null : typeof record["price"] === "number" ? record["price"] : null,
       originalPrice: null, discountPercent: null, freeShipping: false,
       affiliateUrl: typeof record["affiliateUrl"] === "string" ? record["affiliateUrl"] : "",
-      sellerCount: 0, description: '',
+      sellerCount: 0, description: partnerDescription(record['description']),
       comparisonKey: comparisonKey(record),
       ean: typeof record['gtin'] === 'string' ? record['gtin'] : null,
-      attributes: [], pros: [], cons: [], qa: indexed.qa,
+      attributes: productSpecAttributes({ ...record, attributes: Array.isArray(record['spec_attributes']) && record['spec_attributes'].length ? record['spec_attributes'] : record['attributes'] }, 'mercadolivre'), pros: [], cons: [], qa: indexed.qa,
     } : null;
     if (policy.unavailable) return fallback;
     const token = await getMeliToken();
@@ -202,7 +202,6 @@ async function readProductDetail(id: string): Promise<ProductDetail | null> {
 
     const attributes: ProductAttribute[] = (product.attributes ?? [])
       .filter((attribute) => attribute.name && attribute.value_name)
-      .slice(0, 12)
       .map((attribute) => ({ name: attribute.name as string, value: attribute.value_name as string }));
 
     const images = (product.pictures ?? [])
@@ -236,8 +235,8 @@ async function readProductDetail(id: string): Promise<ProductDetail | null> {
       affiliateUrl: withAffiliate(`https://www.mercadolivre.com.br/p/${product.id}`),
       sellerCount,
       category: product.domain_id ?? null,
-      description: partnerDescription(product.short_description?.content),
-      attributes,
+      description: partnerDescription(product.short_description?.content) || fallback?.description || '',
+      attributes: attributes.length ? attributes : fallback?.attributes ?? [],
       pros: [],
       cons: [],
        qa,

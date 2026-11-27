@@ -56,18 +56,25 @@ import { withNetworkRetry } from '@/lib/network-retry';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
+import { presentationSpecs } from '@/lib/product-presentation-specs';
+import { historyContext, productInsights } from '@/lib/product-insights';
+import { productCategoryLabel, productEditorialDepartment } from '@/lib/product-category-label';
+import { ProductValue } from '@/components/marketplace/ProductValue';
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
     // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.
-    await Promise.allSettled([
-      context.queryClient.ensureQueryData(productBlogPromotionsQuery(product?.categoryName ?? null, product?.title ?? '')),
+    const extras = await Promise.allSettled([
+      context.queryClient.ensureQueryData(productBlogPromotionsQuery(product ? productEditorialDepartment(product) : null, product?.title ?? '')),
       context.queryClient.ensureQueryData(buyingGuideQuery(product?.title ?? '')),
       context.queryClient.ensureQueryData(publicStorePagesQuery()),
     ]);
-    return product;
+    const articles = extras[0];
+    const guide = extras[1];
+    const stores = extras[2];
+    return product ? { ...product, presentationNow: Date.now(), articles: articles?.status === 'fulfilled' ? articles.value : [], guide: guide?.status === 'fulfilled' ? guide.value : null, storeIdentities: stores?.status === 'fulfilled' ? stores.value : {} } : null;
   },
   head: ({ loaderData, params }) => {
     const product = loaderData;
@@ -168,12 +175,6 @@ const formatAxisBRL = (value: number) =>
 
 const formatChartDate = (ts: number) => new Date(ts).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-function prettyCategory(domain: string | null) {
-  if (!domain) return "Produtos";
-  const raw = domain.split("-").slice(1).join(" ").toLowerCase().replace(/_/g, " ");
-  return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "Produtos";
-}
-
 function formatQADate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -182,7 +183,8 @@ function formatQADate(value: string) {
 
 function ProductPage() {
   const data = Route.useLoaderData();
-  const { data: blogPosts = [] } = useQuery(productBlogPromotionsQuery(data?.categoryName ?? null, data?.title ?? ''));
+  const blogPosts = data?.articles ?? [];
+  useQuery({ ...publicStorePagesQuery(), initialData: data?.storeIdentities ?? {} });
   const navigate = Route.useNavigate();
   const [activeImage, setActiveImage] = useState(0);
   const [favorite, setFavorite] = useState(false);
@@ -220,10 +222,9 @@ function ProductPage() {
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
   const priceVerdict = priceVerdictText(historyStats?.diffPercent ?? null);
-  const specRows = useMemo(
-    () => partnerAttributes({ attributes: data?.attributes ?? [], ean: data?.ean }, data?.source ?? '').map(item => [item.name, item.value] as const),
-    [data?.attributes, data?.ean, data?.source],
-  );
+  const specs = useMemo(() => presentationSpecs(partnerAttributes({ attributes: data?.attributes ?? [], ean: data?.ean }, data?.source ?? ''), data?.description ?? '', data?.source ?? ''), [data?.attributes, data?.ean, data?.source, data?.description]);
+  const specRows = specs.map(item => [item.name, item.value] as const);
+  const insights = data ? productInsights(data, specs, productCategoryLabel(data)) : null;
 
   const attribute = (needle: string) =>
     data?.attributes.find((item) => item.name.toLowerCase().includes(needle))?.value ?? "—";
@@ -266,7 +267,7 @@ function ProductPage() {
                 Home
               </Link>
               <ChevronRight className="size-3" />
-              <span className="hover:text-foreground">{prettyCategory(data.category)}</span>
+              <span className="hover:text-foreground">{productCategoryLabel(data)}</span>
               <ChevronRight className="size-3" />
               <span className="text-foreground/70">{data.title.split(" ").slice(0, 4).join(" ")}</span>
             </nav>
@@ -410,6 +411,7 @@ function ProductPage() {
                   </div>
                 ) : null}
 
+                <ProductValue product={data} />
                 <Button className="mt-4 h-10 w-full rounded-md bg-brand text-sm text-brand-foreground hover:bg-brand/90" asChild>
                   <a href={data.affiliateUrl} onClick={() => recordOutboundClick(data, "best_offer")} target="_blank" rel="noopener noreferrer sponsored">
                     Ver melhor oferta <ExternalLink className="size-3.5" />
@@ -421,6 +423,12 @@ function ProductPage() {
               </div>
             </section>
 
+            {insights && <section className="mt-4 border-l-4 border-primary bg-secondary p-4" aria-labelledby="product-insight-heading">
+              <h2 id="product-insight-heading" className="font-display text-base font-semibold text-foreground">Nosso especialista destaca</h2>
+              <p className="mt-1 text-[11px] text-muted-foreground">Resumo automático da ficha e da descrição de {data.store}; não é uma avaliação ou teste do produto.</p>
+              <div className="mt-2 space-y-1 text-sm leading-relaxed text-foreground">{insights.summary.map(line => <p key={line}>{line}</p>)}</div>
+            </section>}
+
             <PilotOffers product={data} />
             <CompareOffers product={data} />
 
@@ -431,6 +439,7 @@ function ProductPage() {
             {hasRealPriceHistory(data.priceHistory) && (
               <section className="mt-8 rounded-xl border border-border bg-card p-5" aria-labelledby="price-history-heading">
                 <h2 id="price-history-heading" className="font-display text-lg font-semibold text-graphite">Histórico de preços</h2>
+                <p className="mt-2 text-sm font-medium text-foreground">{historyContext(data.priceHistory, period, data.price, data.presentationNow)}</p>
                 {historyStats && (
                   <>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -528,20 +537,22 @@ function ProductPage() {
                 <div className="overflow-x-auto">
                   <SpecsTable rows={specRows} />
                 </div>
+                {specs.some(row => row.derived) && <p className="mt-3 text-xs text-muted-foreground">Campos adicionais extraídos da descrição de {data.store}. Dados estruturados da loja têm prioridade; confirme a versão antes da compra.</p>}
               </section>
             )}
             <BlogPromotions posts={blogPosts} variant="product" />
-            <ProductBuying id={data.id} title={data.title} />
+            <ProductBuying id={data.id} title={data.title} initialGuide={data.guide} />
             <RelatedAlternatives key={`alternatives-${data.id}`} id={data.id} />
-            {(data.pros.length > 0 || data.cons.length > 0) && (
+            {insights && (
               <section className="mt-8" aria-label="Prós e Contras">
+                {(insights.generatedPros || insights.generatedCons) && <p className="mb-2 text-xs text-muted-foreground">Destaques e pontos de atenção automáticos a partir dos dados de {data.store}, não avaliações de compradores.</p>}
                 <div className="grid gap-5 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
                   <div>
                     <h2 className="flex items-center gap-2 font-display text-sm font-semibold">
                       <Plus className="size-3.5 rounded-full bg-savings p-0.5 text-savings-foreground" /> Prós
                     </h2>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-muted-foreground">
-                      {data.pros.map((item) => (
+                      {insights.pros.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -551,7 +562,7 @@ function ProductPage() {
                       <Minus className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" /> Contras
                     </h2>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-muted-foreground">
-                      {data.cons.map((item) => (
+                      {insights.cons.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -561,17 +572,18 @@ function ProductPage() {
             )}
 
 
-            {data.qa.length > 0 ? (
+            {insights ? (
               <section className="mt-8">
                 <h2 className="font-display text-base font-semibold text-foreground">Perguntas &amp; Respostas</h2>
+                {insights.qa.some(item => item.generated) && <p className="mt-2 text-xs text-muted-foreground">Respostas automáticas baseadas na ficha e na descrição de {data.store}; não são perguntas de compradores.</p>}
                 <Accordion type="single" collapsible className="mt-3 rounded-xl border border-border bg-card px-4">
-                  {data.qa.map((item, index) => (
+                  {insights.qa.map((item, index) => (
                   <AccordionItem key={`${item.source}-${item.data}-${index}`} value={`qa-${index}`}>
                     <AccordionTrigger className="py-3 text-left text-sm font-medium hover:no-underline">
                       <span>
                         {item.pergunta}
                         <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
-                          {formatQADate(item.data)}
+                          {item.generated ? `Dados de ${data.store}` : formatQADate(item.data)}
                         </span>
                       </span>
                     </AccordionTrigger>

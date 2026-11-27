@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   GENERAL_BLOG_GUIDES,
   blogCategorySlugForProduct,
+  productBlogCategorySlugs,
   isPromotableBlogPost,
   selectProductBlogArticles,
   type BlogPromotionCandidate,
@@ -44,6 +45,23 @@ describe("Blog promotions", () => {
       recentPosts: [post("recent")],
     });
     expect(selected.map((item) => item.id)).toEqual(["category", "discount", "trust"]);
+  });
+
+  it('prioritizes multiple relevant category articles before generic guides', () => {
+    const relevant = [post('a'), post('b'), post('c')];
+    expect(selectProductBlogArticles({ categoryPosts: relevant, guidePosts: [post('discount', GENERAL_BLOG_GUIDES[0])], recentPosts: [] }).map(p => p.id)).toEqual(['a', 'b', 'c']);
+  });
+  it('uses related editorial categories and leaves unsupported ones for generic fallback', () => {
+    expect(blogCategorySlugForProduct('Alimentos e Bebidas')).toBe('casa-e-cozinha');
+    expect(blogCategorySlugForProduct('Ferramentas e Construção')).toBe('casa-e-cozinha');
+    expect(blogCategorySlugForProduct('Brinquedos')).toBeNull();
+    expect(blogCategorySlugForProduct('Automotivo')).toBeNull();
+    expect(blogCategorySlugForProduct('Livros e Papelaria')).toBeNull();
+  });
+  it('prefers audio articles for microphones and allows future exact category matches', () => {
+    expect(productBlogCategorySlugs('Eletrônicos', 'Microfone Gamer USB')[0]).toBe('audio');
+    expect(productBlogCategorySlugs('Brinquedos', 'Boneco X')).toContain('brinquedos');
+    expect(productBlogCategorySlugs('Beleza', 'Protetor solar')).toContain('beleza');
   });
 
   it("deduplicates guides and never fills missing positions with unrelated recent articles", () => {
