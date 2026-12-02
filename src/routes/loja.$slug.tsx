@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { createFileRoute, redirect, Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Header } from '@/components/marketplace/Header';
 import { SiteFooter } from '@/components/marketplace/SiteFooter';
@@ -6,7 +6,7 @@ import { StoreLogo } from '@/components/marketplace/StoreLogo';
 import { SearchResults, type ActiveFilter } from '@/components/marketplace/OfferResults';
 import { Button } from '@/components/ui/button';
 import { storePageQuery } from '@/lib/store-pages.queries';
-import { storePageSearch, storeCanonical, storeHref, storeDescription } from '@/lib/store-pages';
+import { storePageSearch, storeCanonical, storeHref, storeDescription, canonicalStoreSlug } from '@/lib/store-pages';
 import { categorySlug } from '@/lib/category-pages';
 import { CategoryEditorial } from '@/components/marketplace/CategoryEditorial';
 import { showCategoryContent } from '@/lib/category-content';
@@ -20,6 +20,7 @@ const storePromoQuery=(slug:string)=>queryOptions({queryKey:['store-promo',slug]
 
 export const Route=createFileRoute('/loja/$slug')({
  staticData:{sitemap:true},validateSearch:storePageSearch,loaderDeps:({search})=>search,
+ beforeLoad:({params,search})=>{const slug=canonicalStoreSlug(params.slug);if(slug!==params.slug)throw redirect({to:'/loja/$slug',params:{slug},search,statusCode:301});},
  loader:async({context,params,deps})=>{const [page]=await Promise.all([context.queryClient.ensureQueryData(storePageQuery(context.queryClient,params.slug,deps)),context.queryClient.ensureQueryData(storePromoQuery(params.slug))]);return page;},
  head:({params,match,loaderData})=>{
   if(!loaderData)return {meta:[{title:'Loja não encontrada | Compare e Compre'},{name:'description',content:'Esta loja não está disponível.'},{property:'og:title',content:'Loja não encontrada | Compare e Compre'},{property:'og:description',content:'Esta loja não está disponível.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]};

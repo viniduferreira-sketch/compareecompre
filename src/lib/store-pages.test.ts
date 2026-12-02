@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { storeSlug,resolveStore,storeDescription,storeCatalog,storeCanonical,storeHref } from './store-pages';
+import { canonicalStoreSlug,storeDisplayName,storeSlug,resolveStore,storeDescription,storeCatalog,storeCanonical,storeHref } from './store-pages';
 import type { RelatedHit } from './related-products';
 const identities={'Kabum BR':{name:'Kabum BR',logo_url:null,description:''},'Nike BR':{name:'Nike BR',logo_url:null,description:'Descrição cadastrada'}};
 const hit=(i:number,store='Kabum BR'):RelatedHit=>({objectID:String(i),title:`Produto ${i}`,store,price:i+30,imageUrl:'https://example.com/product.jpg',categoryName:i%2?'Games':'Casa',brand:'Corsair',popularity_score:i});
@@ -13,4 +13,5 @@ describe('Store pages',()=>{
  it('canonical remove filtros e ordem, mantém página',()=>{expect(storeCanonical('kabum',{categoria:'games',marca:'corsair',ordem:'menor-preco',pagina:2})).toBe('https://compareecompre.com/loja/kabum?pagina=2');expect(storeHref('nike')).toBe('/loja/nike');});
  it('filtros por tipo e público combinam sem mudar a loja',()=>{const rows=[{...hit(1,'Adidas BR'),title:'Tênis feminino'}, {...hit(2,'Adidas BR'),title:'Camiseta feminina'}, {...hit(3,'Nike BR'),title:'Tênis feminino'}];expect(storeCatalog(rows,['Adidas BR'],{tipo:'tenis',publico:'feminino'}).offers.map(o=>o.id)).toEqual(['1']);});
  it('oculta marca única mas mantém seleção com múltiplas marcas reais',()=>{expect(storeCatalog([hit(1),hit(2)],['Kabum BR'],{}).availableFilters.map(f=>f.id)).not.toContain('brand');expect(storeCatalog([hit(1),{...hit(2),brand:'MSI'}],['Kabum BR'],{}).availableFilters.map(f=>f.id)).toContain('brand');});
+ it('O Boticário: nome oficial e variações de link levam à loja',()=>{expect(storeSlug('oBoticario BR')).toBe('oboticario');expect(storeDisplayName('oBoticario BR')).toBe('O Boticário');for(const s of ['o-boticario','o-boticario-br','boticario'])expect(canonicalStoreSlug(s)).toBe('oboticario');expect(canonicalStoreSlug('nike')).toBe('nike');});
 });
