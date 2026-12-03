@@ -5,7 +5,7 @@ import { describeFailure } from './awin-failure.mjs';
  * recorded with a safe reason (stage, HTTP status, network code), never URLs or keys.
  * Batches keep global numbering; up to `concurrency` batches of one feed are sent at once.
  */
-export async function processFeedSequence(feeds, { read, batch, record, concurrency = 1, progress = () => {} }) {
+export async function processFeedSequence(feeds, { read, batch, record, concurrency = 1, batchSize = 100, progress = () => {} }) {
   let batchNumber = 0, failures = 0;
   const failed = [];
   for (const feed of feeds) {
@@ -14,7 +14,7 @@ export async function processFeedSequence(feeds, { read, batch, record, concurre
       progress({ feed: feed.nome ?? null, stage: 'baixando e lendo o feed' });
       const rows = await read(feed.url, () => { linhas++; });
       const chunks = [];
-      for (let offset = 0; offset < rows.length; offset += 100) chunks.push([batchNumber++, rows.slice(offset, offset + 100)]);
+      for (let offset = 0; offset < rows.length; offset += batchSize) chunks.push([batchNumber++, rows.slice(offset, offset + batchSize)]);
       progress({ feed: feed.nome ?? null, stage: `enviando ${chunks.length} lotes` });
       let next = 0, error = null;
       await Promise.all(Array.from({ length: Math.min(concurrency, chunks.length) }, async () => {

@@ -1495,6 +1495,37 @@ export type Database = {
         }
         Relationships: []
       }
+      price_drops_cache: {
+        Row: {
+          changed_at: string
+          computed_at: string
+          current_price: number
+          drop_percent: number
+          object_id: string
+          previous_price: number
+          store: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at: string
+          computed_at?: string
+          current_price: number
+          drop_percent: number
+          object_id: string
+          previous_price: number
+          store: string
+        }
+        Update: {
+          changed_at?: string
+          computed_at?: string
+          current_price?: number
+          drop_percent?: number
+          object_id?: string
+          previous_price?: number
+          store?: string
+        }
+        Relationships: []
+      }
       price_review_items: {
         Row: {
           detected_at: string
@@ -2368,6 +2399,10 @@ export type Database = {
       record_telegram_visit: {
         Args: { _device: string; _post_id: string }
         Returns: boolean
+      }
+      refresh_price_drops_cache: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       release_offer_sync_category: {
         Args: { _category: string; _execution_id: string }

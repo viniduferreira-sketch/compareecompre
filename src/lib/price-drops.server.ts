@@ -22,12 +22,11 @@ export async function loadPriceDrops(): Promise<PriceDrop[]> {
 async function readPriceDrops(): Promise<PriceDrop[]> {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
-  const call = () => db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 });
-  let { data, error } = await call();
-  if (error) {
-    await new Promise(r => setTimeout(r, 1000));
-    ({ data, error } = await call());
-  }
+  // Hourly precomputed list (refresh_price_drops_cache); the live calculation is only a fallback when it is empty.
+  const cached = await db.from('price_drops_cache').select('object_id, store, previous_price, current_price, drop_percent, changed_at').order('drop_percent', { ascending: false }).limit(500);
+  let { data, error } = cached.error || !cached.data?.length
+    ? await db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 })
+    : cached;
   if (error) throw new Error(`Não foi possível ler o histórico de preços: ${error.message}`);
   const rows = (data ?? []).slice(0, 500);
   const hits = new Map<string, Awaited<ReturnType<typeof searchPublicProducts>>['hits'][number]>();

@@ -435,6 +435,13 @@
       "when": 1796308835782,
       "tag": "0061_price_history_recent_index",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796308960122,
+      "tag": "0062_price_drops_cache",
+      "breakpoints": true
     }
   ]
 }
