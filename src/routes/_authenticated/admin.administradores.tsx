@@ -20,7 +20,7 @@ function Admins() {
     try { await action(); setMessage(ok); await refresh(); } catch (e) { setMessage(e instanceof Error ? e.message : "Falhou."); }
   }
   return <>
-    <p className="mb-5 text-sm text-muted-foreground">Só os e-mails desta lista entram no admin, seja por Google, Lovable ou e-mail e senha. Adicionar um e-mail só autoriza: a pessoa cria a própria senha em /auth/criar-conta ou entra com Google/Lovable. Remover tira o acesso na hora.</p>
+    <p className="mb-5 text-sm text-muted-foreground">O admin só aceita entrada com Google, e só para as contas desta lista. Adicione o e-mail da conta Google; a pessoa entra em /auth com essa conta. Remover tira o acesso na hora. Não é possível remover a própria conta nem o último administrador.</p>
     <form className="mb-6 flex flex-wrap gap-2" onSubmit={(e) => e.preventDefault()}>
       <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@exemplo.com" className="max-w-sm" aria-label="Novo e-mail administrador" />
       <AdminAction writes disabled={!isValidAdminEmail(email)} description={`Autoriza ${email} a entrar no admin.`} onClick={() => run(async () => { await addAdmin({ data: { email } }); setEmail(""); }, "E-mail adicionado.")}>Adicionar</AdminAction>
