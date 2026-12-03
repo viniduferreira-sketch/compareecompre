@@ -50,9 +50,23 @@ function getAlgoliaConfig() {
           throw error;
         }
         const response = results[0];
-        console.info("[Algolia debug] resposta", { indexName, searchParams, status: 200, nbHits: response?.nbHits, response });
         if (!response) throw new Error("O Algolia não retornou resultados.");
         return response;
+      },
+      /** Many searches in a few HTTP calls (50 per call) instead of one request per search. */
+      async searchMany<T>(requests: Array<{ indexName: string; searchParams: Record<string, unknown> }>) {
+        const out: Array<{ hits: T[] }> = [];
+        for (let i = 0; i < requests.length; i += 50) {
+          const chunk = requests.slice(i, i + 50);
+          try {
+            const { results } = await client.searchForHits<T>({ requests: chunk.map(r => ({ indexName: r.indexName, ...r.searchParams })) });
+            out.push(...chunk.map((_, j) => results[j] ?? { hits: [] as T[] }));
+          } catch (error) {
+            console.error("Algolia multi-search failed", error);
+            out.push(...chunk.map(() => ({ hits: [] as T[] })));
+          }
+        }
+        return out;
       }
     }
   };
@@ -172,12 +186,10 @@ export async function getHomeOffers(): Promise<{
       const storeNames = Object.keys(storesResponse?.facets?.["store"] ?? {}).filter((name) => name && name !== "null");
       const storeGroups = storeNames.length > 0 ? storeNames.map((name) => [[`store:${name}`]]) : [[]];
       // Each rail asks every active store separately, then interleaves, so one big catalog never fills a rail alone.
-      const perStore = (index: string, params: Record<string, unknown>) => Promise.all(storeGroups.map((facetFilters) =>
-        client.searchSingleIndex<AlgoliaOffer>({
+      const perStore = (index: string, params: Record<string, unknown>) => client.searchMany<AlgoliaOffer>(storeGroups.map((facetFilters) => ({
           indexName: index,
           searchParams: { query: "", hitsPerPage: 42, distinct: 1, attributesToRetrieve: ATTRS, ...params, ...(facetFilters.length ? { facetFilters } : {}) },
-        }).catch(() => ({ hits: [] as AlgoliaOffer[] })),
-      ));
+        })));
       const [urgentResponses, priceDropsResponses, popularResponses, categoryResponses] = await Promise.all([
         perStore(indexName, { filters: `${activeFilter} AND discountPercent >= 10` }),
         perStore(`${indexName}_price_asc`, { filters: activeFilter }),

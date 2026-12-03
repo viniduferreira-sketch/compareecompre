@@ -5,7 +5,21 @@ import { onePerProduct, priceDropProductKey } from './price-drops';
 import type { PriceDrop } from './price-drops.functions';
 
 /** Shared by /quedas-de-preco and the store-page block so both apply exactly the same rule. */
+let lastGood: PriceDrop[] = [];
+
+/** Never throws: a slow or failed history read falls back to the last good list (or none), so pages still render. */
 export async function loadPriceDrops(): Promise<PriceDrop[]> {
+  try {
+    const drops = await Promise.race([readPriceDrops(), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('tempo esgotado')), 8000))]);
+    lastGood = drops;
+    return drops;
+  } catch (error) {
+    console.error('Quedas de preço indisponíveis; usando última lista conhecida', error);
+    return lastGood;
+  }
+}
+
+async function readPriceDrops(): Promise<PriceDrop[]> {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
   const call = () => db.rpc('recent_price_drops', { _min_percent: 5, _days: 7, _max_percent: 70 });
