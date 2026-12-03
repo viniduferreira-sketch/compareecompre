@@ -144,3 +144,7 @@
 - [x] Texto HTML no formato pedido; destaques ✨ sugeridos por IA só com dados do produto; proibições de urgência/maiúsculas/superlativos
 - [x] Rascunhos refeitos e 4 prévias, nada enviado
 - [x] Admin: login e-mail/senha, lista de administradores (owner fixo), /auth/criar-conta, aba Administradores
+
+## GitHub sync Awin
+- [ ] Gravar via API os arquivos da importação Awin + workflow no repo atual (1 commit)
+- [ ] Cancelar rodada antiga, disparar nova e medir tempo
