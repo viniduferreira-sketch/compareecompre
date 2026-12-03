@@ -51,7 +51,9 @@ try {
     read: async (url, count) => {
       const all = [];
       for await (const row of parseCsv(await openFeed(url))) { count(); all.push(row); }
-      const images = await repairDeadFeedImages(all);
+      // Fast Shop pages keep photos where the page reader cannot see them: skip that slow step for it only.
+      const noPageImages = r => /^fast ?shop/i.test(String(r.merchant_name ?? '').trim());
+      const images = await repairDeadFeedImages(all.filter(r => !noPageImages(r)));
       if (images.checked) console.info(`Feed images unavailable; product page photos: ${images.repaired}, without photo: ${images.missing}, no longer sold: ${images.unavailable}.`);
       const gtin = v => /^\d{8,14}$/.test(String(v ?? '').replace(/\D/g,'')) && /[1-9]/.test(String(v ?? ''));
       const off = v => ['0','false','no','n','out of stock','out_of_stock','unavailable'].includes(String(v ?? '').trim().toLowerCase());
