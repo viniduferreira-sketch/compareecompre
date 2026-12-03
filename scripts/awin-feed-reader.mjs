@@ -29,14 +29,21 @@ export async function* parseCsv(stream, { partial = false, onHeader } = {}) {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      for (const ch of value) {
-        if (pendingQuote) { pendingQuote = false; if (ch === '"') { field += '"'; continue; } quoted = false; }
-        if (quoted) { if (ch === '"') pendingQuote = true; else field += ch; continue; }
+      // Append whole runs of the chunk with slice(). Adding one character at a time builds
+      // string ropes ~20x larger than the text, which exhausted the runner's memory on large feeds.
+      let start = 0;
+      for (let i = 0; i < value.length; i++) {
+        const ch = value[i];
+        if (pendingQuote) { pendingQuote = false; if (ch === '"') { field += '"'; start = i + 1; continue; } quoted = false; }
+        if (quoted) { if (ch === '"') { if (i > start) field += value.slice(start, i); start = i + 1; pendingQuote = true; } continue; }
+        if (ch !== '"' && ch !== ',' && ch !== '\n' && ch !== '\r') continue;
+        if (i > start) field += value.slice(start, i);
+        start = i + 1;
         if (ch === '"') quoted = true;
         else if (ch === ',') { record.push(field); field = ''; }
         else if (ch === '\n') { const row = emit(); if (row) yield row; }
-        else if (ch !== '\r') field += ch;
       }
+      if (value.length > start) field += value.slice(start);
     }
     if (!partial && (field || record.length)) { const row = emit(); if (row) yield row; }
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
