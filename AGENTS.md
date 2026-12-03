@@ -33,6 +33,7 @@
 - partner_stores controls import_enabled/display_enabled independently; bounded cursor writes only site_hidden, preserved on import and filtered publicly. Public identity returns name/logo/description; admin aggregates verify user_roles and use five-minute Query caching.
 
 - Awin feed rules: see scripts/AGENTS.md.
+- Awin expiry accepts only explicit valid ISO calendar dates; numeric feed counters must never mark stocked offers unavailable. Repairs require fresh feed evidence for exact IDs, preserving other visibility controls.
 
 - Public blog navigation uses server-filtered URL search and a shared card; heading IDs and table wrappers are derived at render time so editorial content remains unchanged.
 - Blog pagination handles only PostgREST PGRST103 as an empty out-of-range page and recovers the filtered count with a one-row query; other errors remain visible rather than being masked.

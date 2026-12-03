@@ -52,6 +52,17 @@ export function awinDiscardReason(row: AwinRow, allowedMerchants?: readonly stri
   return null;
 }
 
+/** Only explicit calendar dates expire offers; feed counters are not dates. */
+export function awinExpiryTimestamp(value: string | undefined): number | null {
+  const input = value?.trim() ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/.test(input)) return null;
+  const calendar = input.slice(0, 10);
+  const day = Date.parse(`${calendar}T00:00:00Z`);
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== calendar) return null;
+  const timestamp = Date.parse(input);
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
 export function normalizeAwinProduct(row: AwinRow, syncedAt: string, allowedMerchants?: readonly string[]) {
   const externalId = (row["aw_product_id"] || row["merchant_product_id"] || "").trim();
   const merchantId = (row["merchant_id"] || "").trim();
@@ -63,10 +74,11 @@ export function normalizeAwinProduct(row: AwinRow, syncedAt: string, allowedMerc
   const stock = (row["in_stock"] ?? "").trim().toLowerCase();
   const sale = (row["is_for_sale"] ?? "").trim().toLowerCase();
   const stockStatus = (row["stock_status"] ?? "").trim().toLowerCase();
+  const expiresAt = awinExpiryTimestamp(row["valid_to"]);
   const unavailable = ["0", "false", "no", "n", "out of stock", "out_of_stock"].includes(stock)
     || ["0", "false", "no", "n"].includes(sale)
     || ["out of stock", "out_of_stock", "unavailable"].includes(stockStatus)
-    || (Boolean(row["valid_to"]) && Date.parse(row["valid_to"] ?? "") < Date.parse(syncedAt))
+    || (expiresAt !== null && expiresAt < Date.parse(syncedAt))
     // Set by the workflow when the store's product page is gone (404/410, home page or logo-only page).
     || row["page_unavailable"] === "1";
   const old = amount(row["product_price_old"]) ?? amount(row["rrp_price"]);

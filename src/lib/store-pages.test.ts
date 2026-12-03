@@ -4,6 +4,7 @@ import type { RelatedHit } from './related-products';
 const identities={'Kabum BR':{name:'Kabum BR',logo_url:null,description:''},'Nike BR':{name:'Nike BR',logo_url:null,description:'Descrição cadastrada'}};
 const hit=(i:number,store='Kabum BR'):RelatedHit=>({objectID:String(i),title:`Produto ${i}`,store,price:i+30,imageUrl:'https://example.com/product.jpg',categoryName:i%2?'Games':'Casa',brand:'Corsair',popularity_score:i});
 describe('Store pages',()=>{
+ it('Centauro BR redireciona para o slug oficial',()=>{expect(canonicalStoreSlug('centauro-br')).toBe('centauro');expect(canonicalStoreSlug('centauro')).toBe('centauro');});
  it('slugs sem acentos, minúsculos e sem BR',()=>{expect(storeSlug('Móveis São João BR')).toBe('moveis-sao-joao');expect(storeSlug('Mercado Livre')).toBe('mercado-livre');expect(storeSlug('KaBuM BR')).toBe('kabum');});
  it('somente identidades públicas e nunca lojas desativadas/ausentes',()=>{expect(resolveStore(identities,'kabum')?.name).toBe('KaBuM');expect(resolveStore(identities,'inexistente')).toBe(null);expect(resolveStore({},'nike')).toBe(null);});
  it('descrição cadastrada prevalece e fallback é específico',()=>{expect(storeDescription(identities['Nike BR'])).toBe('Descrição cadastrada');expect(storeDescription({name:'Loja Nova',logo_url:null,description:''})).toBe('Compare os preços da Loja Nova com os de outras lojas e vá direto ao site da loja para comprar.');});

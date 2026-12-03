@@ -1,5 +1,10 @@
 # Roadmap
 
+## Correção Centauro
+- [x] Ignorar contadores em valid_to, preservar datas reais e sinais de indisponibilidade; alias centauro-br
+- [ ] Recuperar disponibilidade somente com evidência atual do feed, preservando demais campos e controles
+- [ ] Executar testes e conferir produtos na loja da prévia; não publicar
+
 ## Apresentação da página de produto — sete ajustes
 - [x] Resumo automático e prós/contras/perguntas derivados de evidências, preservando dados nativos e identificando texto automático
 - [x] Extração de ficha técnica na apresentação para todas as fontes, sem alterar importadores; campos estruturados têm prioridade
