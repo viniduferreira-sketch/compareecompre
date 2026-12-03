@@ -17,6 +17,7 @@ import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as ComoComparamosRouteImport } from './routes/como-comparamos'
 import { Route as CompararRouteImport } from './routes/comparar'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as CuponsRouteImport } from './routes/cupons'
 import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas'
 import { Route as OfertasRouteImport } from './routes/ofertas'
@@ -40,8 +41,10 @@ import { Route as AuthenticatedAdminAlertasRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
 import { Route as AuthenticatedAdminCliquesRouteImport } from './routes/_authenticated/admin.cliques'
+import { Route as AuthenticatedAdminContatoRouteImport } from './routes/_authenticated/admin.contato'
 import { Route as AuthenticatedAdminCuponsRouteImport } from './routes/_authenticated/admin.cupons'
 import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
+import { Route as AuthenticatedAdminPaginasRouteImport } from './routes/_authenticated/admin.paginas'
 import { Route as AuthenticatedAdminParceirosRouteImport } from './routes/_authenticated/admin.parceiros'
 import { Route as AuthenticatedAdminQualidadeRouteImport } from './routes/_authenticated/admin.qualidade'
 import { Route as AuthenticatedAdminSincronizacaoRouteImport } from './routes/_authenticated/admin.sincronizacao'
@@ -110,6 +113,11 @@ const ComoComparamosRoute = ComoComparamosRouteImport.update({
 const CompararRoute = CompararRouteImport.update({
   id: '/comparar',
   path: '/comparar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CuponsRoute = CuponsRouteImport.update({
@@ -230,6 +238,12 @@ const AuthenticatedAdminCliquesRoute =
     path: '/cliques',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminContatoRoute =
+  AuthenticatedAdminContatoRouteImport.update({
+    id: '/contato',
+    path: '/contato',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminCuponsRoute =
   AuthenticatedAdminCuponsRouteImport.update({
     id: '/cupons',
@@ -240,6 +254,12 @@ const AuthenticatedAdminMarketingRoute =
   AuthenticatedAdminMarketingRouteImport.update({
     id: '/marketing',
     path: '/marketing',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPaginasRoute =
+  AuthenticatedAdminPaginasRouteImport.update({
+    id: '/paginas',
+    path: '/paginas',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminParceirosRoute =
@@ -419,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
   '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -441,8 +462,10 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -482,6 +505,7 @@ export interface FileRoutesByTo {
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
   '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -502,8 +526,10 @@ export interface FileRoutesByTo {
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -546,6 +572,7 @@ export interface FileRoutesById {
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
   '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
@@ -568,8 +595,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/_authenticated/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/_authenticated/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/_authenticated/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/_authenticated/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/_authenticated/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/_authenticated/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/_authenticated/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
@@ -612,6 +641,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/como-comparamos'
     | '/comparar'
+    | '/contato'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -634,8 +664,10 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/contato'
     | '/admin/cupons'
     | '/admin/marketing'
+    | '/admin/paginas'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
@@ -675,6 +707,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/como-comparamos'
     | '/comparar'
+    | '/contato'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -695,8 +728,10 @@ export interface FileRouteTypes {
     | '/admin/alertas'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/contato'
     | '/admin/cupons'
     | '/admin/marketing'
+    | '/admin/paginas'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
@@ -738,6 +773,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/como-comparamos'
     | '/comparar'
+    | '/contato'
     | '/cupons'
     | '/lojas-monitoradas'
     | '/ofertas'
@@ -760,8 +796,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/busca'
     | '/_authenticated/admin/cliques'
+    | '/_authenticated/admin/contato'
     | '/_authenticated/admin/cupons'
     | '/_authenticated/admin/marketing'
+    | '/_authenticated/admin/paginas'
     | '/_authenticated/admin/parceiros'
     | '/_authenticated/admin/qualidade'
     | '/_authenticated/admin/sincronizacao'
@@ -804,6 +842,7 @@ export interface RootRouteChildren {
   BuscaRoute: typeof BuscaRoute
   ComoComparamosRoute: typeof ComoComparamosRoute
   CompararRoute: typeof CompararRoute
+  ContatoRoute: typeof ContatoRoute
   CuponsRoute: typeof CuponsRoute
   LojasMonitoradasRoute: typeof LojasMonitoradasRoute
   OfertasRoute: typeof OfertasRoute
@@ -893,6 +932,13 @@ declare module '@tanstack/react-router' {
       path: '/comparar'
       fullPath: '/comparar'
       preLoaderRoute: typeof CompararRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cupons': {
@@ -1056,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCliquesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/contato': {
+      id: '/_authenticated/admin/contato'
+      path: '/contato'
+      fullPath: '/admin/contato'
+      preLoaderRoute: typeof AuthenticatedAdminContatoRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/cupons': {
       id: '/_authenticated/admin/cupons'
       path: '/cupons'
@@ -1068,6 +1121,13 @@ declare module '@tanstack/react-router' {
       path: '/marketing'
       fullPath: '/admin/marketing'
       preLoaderRoute: typeof AuthenticatedAdminMarketingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/paginas': {
+      id: '/_authenticated/admin/paginas'
+      path: '/paginas'
+      fullPath: '/admin/paginas'
+      preLoaderRoute: typeof AuthenticatedAdminPaginasRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/parceiros': {
@@ -1314,8 +1374,10 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
   AuthenticatedAdminCliquesRoute: typeof AuthenticatedAdminCliquesRoute
+  AuthenticatedAdminContatoRoute: typeof AuthenticatedAdminContatoRoute
   AuthenticatedAdminCuponsRoute: typeof AuthenticatedAdminCuponsRoute
   AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
+  AuthenticatedAdminPaginasRoute: typeof AuthenticatedAdminPaginasRoute
   AuthenticatedAdminParceirosRoute: typeof AuthenticatedAdminParceirosRoute
   AuthenticatedAdminQualidadeRoute: typeof AuthenticatedAdminQualidadeRoute
   AuthenticatedAdminSincronizacaoRoute: typeof AuthenticatedAdminSincronizacaoRoute
@@ -1330,8 +1392,10 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,
   AuthenticatedAdminCliquesRoute: AuthenticatedAdminCliquesRoute,
+  AuthenticatedAdminContatoRoute: AuthenticatedAdminContatoRoute,
   AuthenticatedAdminCuponsRoute: AuthenticatedAdminCuponsRoute,
   AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
+  AuthenticatedAdminPaginasRoute: AuthenticatedAdminPaginasRoute,
   AuthenticatedAdminParceirosRoute: AuthenticatedAdminParceirosRoute,
   AuthenticatedAdminQualidadeRoute: AuthenticatedAdminQualidadeRoute,
   AuthenticatedAdminSincronizacaoRoute: AuthenticatedAdminSincronizacaoRoute,
@@ -1380,6 +1444,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuscaRoute: BuscaRoute,
   ComoComparamosRoute: ComoComparamosRoute,
   CompararRoute: CompararRoute,
+  ContatoRoute: ContatoRoute,
   CuponsRoute: CuponsRoute,
   LojasMonitoradasRoute: LojasMonitoradasRoute,
   OfertasRoute: OfertasRoute,

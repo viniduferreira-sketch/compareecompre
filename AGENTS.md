@@ -48,3 +48,4 @@
 - Public theme tokens live on :root; .admin-workspace re-declares its own canvas/border and public support sections opt into bg-cream, so admin never shifts with public theme edits.
 - Product detail enrichment is read-time only: product-presentation-specs preserves structured values and product-insights labels rule-derived summaries/questions; unknown features never become negative claims, and no importer, SEO policy or stored history is rewritten.
 - Product breadcrumbs use Portuguese taxonomy labels and audited feed aliases only; blog recommendations query the editorial category before generic guides so partner text never leaks into navigation.
+- Category, subcategory and store pages are indexable and in the sitemap only when page_editorials holds a text with EDITORIAL_MIN_WORDS words (src/lib/page-editorial.ts); editorial-pages.server.ts builds the shared page list for sitemap and admin, so both apply the same rule.

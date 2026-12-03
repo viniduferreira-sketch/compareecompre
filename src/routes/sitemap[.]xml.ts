@@ -6,9 +6,6 @@ import {
   type SitemapEntry,
 } from "@/lib/sitemap";
 
-import { fetchDepartmentTaxonomy } from '@/lib/listing-search.queries';
-import { monitoredStores } from '@/lib/monitored-stores';
-import { searchPublicProducts } from '@/lib/public-product-search';
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
 type SitemapResult = { status: 200 | 404; body: string };
@@ -20,17 +17,9 @@ async function buildSitemap(): Promise<SitemapResult> {
   const router = await getRouterInstance();
   const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
 
-  // Departments with listed products and the types that have their own page (10+ products).
-  for(const department of await fetchDepartmentTaxonomy()){
-    if(!department.total)continue;
-    entries.push({path:`/categoria/${department.slug}`});
-    for(const type of department.types)if(type.page)entries.push({path:`/categoria/${department.slug}/${type.slug}`});
-  }
-  const {readPublicStoreIdentities}=await import('@/lib/public-store-identities.server');
-  const [storeIdentities, storeCounts] = await Promise.all([
-    readPublicStoreIdentities(), searchPublicProducts({limit:0,facets:['store']}),
-  ]);
-  for(const store of monitoredStores(storeIdentities,storeCounts.facets?.['store']??{}))entries.push({path:store.href});
+  // Category, subcategory and store pages enter only with an editorial text of 150+ words.
+  const {listEditorialPages}=await import('@/lib/editorial-pages.server');
+  for(const page of await listEditorialPages())if(page.indexable)entries.push({path:page.path});
 
   // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
 

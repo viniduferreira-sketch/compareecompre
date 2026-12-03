@@ -486,6 +486,31 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+        }
+        Relationships: []
+      }
       facebook_chatbot_events: {
         Row: {
           created_at: string
@@ -1234,6 +1259,28 @@ export type Database = {
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
+        }
+        Relationships: []
+      }
+      page_editorials: {
+        Row: {
+          content_md: string
+          page_key: string
+          page_type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_md?: string
+          page_key: string
+          page_type: string
+          updated_at?: string
+        }
+        Update: {
+          content_md?: string
+          page_key?: string
+          page_type?: string
+          updated_at?: string
         }
         Relationships: []
       }
