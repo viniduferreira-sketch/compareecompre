@@ -449,6 +449,13 @@
       "when": 1796309250884,
       "tag": "0063_price_drops_cache_read_only",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796309559188,
+      "tag": "0064_awin_touch_unchanged",
+      "breakpoints": true
     }
   ]
 }

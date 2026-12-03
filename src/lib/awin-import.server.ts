@@ -89,6 +89,28 @@ function batchCounts(rowCount: number, indexed: number, duplicates: number) {
   return { indexed, skipped: rowCount - indexed - duplicates };
 }
 
+async function splitAgainstStored(db: SupabaseClient<Database>, products: AwinProduct[]) {
+  const { splitAwinChanges } = await import('./awin-change-detection');
+  if (!products.length) return { changed: [] as AwinProduct[], unchanged: [] as AwinProduct[] };
+  const stored = await db.from('partner_catalog')
+    .select('object_id, price:record->price, originalPrice:record->originalPrice, inStock:record->inStock, status:record->>status, imageUrl:record->>imageUrl, title:record->>title, affiliateUrl:record->>affiliateUrl')
+    .in('object_id', products.map(p => p.objectID));
+  // If the comparison cannot be read, rewrite everything (previous behaviour) rather than skip updates.
+  if (stored.error) return { changed: products, unchanged: [] as AwinProduct[] };
+  const map = new Map((stored.data ?? []).map(row => [row.object_id, row as Record<string, unknown>]));
+  return splitAwinChanges(products as Array<AwinProduct & { objectID: string }>, map);
+}
+
+/** Unchanged products only get their "verified at" time refreshed (no price history, no full rewrite). */
+async function touchUnchanged(db: SupabaseClient<Database>, ids: string[], syncedAt: string) {
+  const touched = await db.rpc('touch_partner_catalog', { _ids: ids, _synced_at: syncedAt });
+  if (touched.error) throw new Error('Não foi possível atualizar a data de verificação.');
+  const { listingFields } = await import('./listing-fields');
+  const { last_synced_ts } = listingFields({ last_synced_at: syncedAt, imageUrl: 'x' });
+  const { indexName } = getAlgoliaIndexingConfig();
+  await withAlgoliaConnectionRetry(({ client }) => client.partialUpdateObjects({ indexName, objects: ids.map(objectID => ({ objectID, last_synced_at: syncedAt, last_synced_ts })), createIfNotExists: false, waitForTasks: false }), getAlgoliaIndexingConfig);
+}
+
 export async function handleAwinImport(runId: string, input: z.infer<typeof importRequestSchema>) {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   if(input.action==='workflowEnd'){
@@ -192,7 +214,11 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     products.push(...list.slice(0, claim.data).map((candidate) => candidate.product));
     for (let i = claim.data; i < list.length; i++) addDiscard(reasons, MERCHANT_LIMIT_REASON);
   }
-  if (products.length) {
+  // Incremental import: only products whose price, stock, status, image, title or link changed are rewritten.
+  const { changed, unchanged } = await splitAgainstStored(db, products);
+  if (unchanged.length) await touchUnchanged(db, unchanged.map(p => p.objectID), products[0]?.last_synced_at ?? new Date().toISOString());
+  if (changed.length) {
+    const products = changed;
     const { preserveGroupAttributes } = await import('./listing-fields.server');
     const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls))));
     // Save the source of truth before indexing. A failed Algolia write retries these same IDs safely.
@@ -205,6 +231,7 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
   }
   const counts = batchCounts(input.rows.length, products.length, duplicates);
+  reasons['unchanged_refreshed'] = unchanged.length;
   const savedBatch = await db.from("catalog_import_batches").upsert({ import_id: job.id, batch: input.batch, ...counts, discard_reasons: { ...reasons, currency_diagnostics: currencyDiagnostics } });
   if (savedBatch.error) throw new Error("Não foi possível registrar o progresso.");
   await db.from("catalog_imports").update({ updated_at: new Date().toISOString() }).eq("id", job.id);

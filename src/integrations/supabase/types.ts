@@ -2473,6 +2473,10 @@ export type Database = {
           verified_at: string
         }[]
       }
+      touch_partner_catalog: {
+        Args: { _ids: string[]; _synced_at: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

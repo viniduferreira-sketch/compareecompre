@@ -45,7 +45,7 @@ try {
   const feeds = started.feeds ?? [{id:null,url:started.feedUrl}];
   const { failures, failed } = await processFeedSequence(feeds, {
     // Smaller, less parallel batches spread database writes and avoid disk I/O spikes.
-    concurrency: 2,
+    concurrency: 3,
     batchSize: 50,
     progress,
     read: async (url, count) => {
