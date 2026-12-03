@@ -470,6 +470,13 @@
       "when": 1796319257660,
       "tag": "0066_page_editorials_and_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796320357161,
+      "tag": "0067_autores_ativo",
+      "breakpoints": true
     }
   ]
 }

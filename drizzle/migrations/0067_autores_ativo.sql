@@ -1,0 +1,1 @@
+ALTER TABLE public.autores ADD COLUMN ativo boolean NOT NULL DEFAULT true;

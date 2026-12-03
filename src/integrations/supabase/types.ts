@@ -38,6 +38,7 @@ export type Database = {
       }
       autores: {
         Row: {
+          ativo: boolean
           biografia: string
           foto_url: string
           id: string
@@ -45,12 +46,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ativo?: boolean
           biografia?: string
           foto_url?: string
           id?: string
           nome: string
         }
         Update: {
+          ativo?: boolean
           biografia?: string
           foto_url?: string
           id?: string
