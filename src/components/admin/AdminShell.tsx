@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { LayoutDashboard, Store, RefreshCw, ShieldCheck, Search, MousePointerClick, Ticket, NotebookPen, BellRing, Megaphone, UserCog, FileText, Mail, Menu, LogOut, ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LayoutDashboard, Store, RefreshCw, ShieldCheck, Search, MousePointerClick, Ticket, NotebookPen, BellRing, Megaphone, UserCog, FileText, Mail, Menu, LogOut, ExternalLink, PanelLeftClose, PanelLeftOpen, Wallet } from "lucide-react";
 import { BrandLogo } from "@/components/marketplace/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -15,6 +15,7 @@ const pages = [
   { to: "/admin/qualidade", title: "Mercado Livre e qualidade", icon: ShieldCheck },
   { to: "/admin/busca", title: "Busca e ranking", icon: Search },
   { to: "/admin/cliques", title: "Cliques de saída", icon: MousePointerClick },
+  { to: "/admin/faturamento", title: "Faturamento", icon: Wallet },
   { to: "/admin/cupons", title: "Cupons", icon: Ticket },
   { to: "/admin/alertas", title: "Inscritos em alertas", icon: BellRing },
   { to: "/admin/blog", title: "Blog", icon: NotebookPen },

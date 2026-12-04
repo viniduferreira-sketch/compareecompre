@@ -43,6 +43,7 @@ import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminCliquesRouteImport } from './routes/_authenticated/admin.cliques'
 import { Route as AuthenticatedAdminContatoRouteImport } from './routes/_authenticated/admin.contato'
 import { Route as AuthenticatedAdminCuponsRouteImport } from './routes/_authenticated/admin.cupons'
+import { Route as AuthenticatedAdminFaturamentoRouteImport } from './routes/_authenticated/admin.faturamento'
 import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
 import { Route as AuthenticatedAdminPaginasRouteImport } from './routes/_authenticated/admin.paginas'
 import { Route as AuthenticatedAdminParceirosRouteImport } from './routes/_authenticated/admin.parceiros'
@@ -73,6 +74,7 @@ import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/publ
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
 import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
 import { Route as ApiPublicHooksTelegramRouteImport } from './routes/api/public/hooks/telegram'
+import { Route as ApiPublicJobsSyncAffiliateEarningsRouteImport } from './routes/api/public/jobs/sync-affiliate-earnings'
 import { Route as ApiPublicWebhooksFacebookRouteImport } from './routes/api/public/webhooks/facebook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -250,6 +252,12 @@ const AuthenticatedAdminCuponsRoute =
     path: '/cupons',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminFaturamentoRoute =
+  AuthenticatedAdminFaturamentoRouteImport.update({
+    id: '/faturamento',
+    path: '/faturamento',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminMarketingRoute =
   AuthenticatedAdminMarketingRouteImport.update({
     id: '/marketing',
@@ -418,6 +426,12 @@ const ApiPublicHooksTelegramRoute = ApiPublicHooksTelegramRouteImport.update({
   path: '/api/public/hooks/telegram',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsSyncAffiliateEarningsRoute =
+  ApiPublicJobsSyncAffiliateEarningsRouteImport.update({
+    id: '/api/public/jobs/sync-affiliate-earnings',
+    path: '/api/public/jobs/sync-affiliate-earnings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksFacebookRoute =
   ApiPublicWebhooksFacebookRouteImport.update({
     id: '/api/public/webhooks/facebook',
@@ -464,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
   '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
@@ -494,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
@@ -528,6 +544,7 @@ export interface FileRoutesByTo {
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
   '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
@@ -558,6 +575,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog': typeof AuthenticatedAdminBlogIndexRoute
@@ -597,6 +615,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/cliques': typeof AuthenticatedAdminCliquesRoute
   '/_authenticated/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/_authenticated/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/_authenticated/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
   '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/_authenticated/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/_authenticated/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
@@ -627,6 +646,7 @@ export interface FileRoutesById {
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
   '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
@@ -666,6 +686,7 @@ export interface FileRouteTypes {
     | '/admin/cliques'
     | '/admin/contato'
     | '/admin/cupons'
+    | '/admin/faturamento'
     | '/admin/marketing'
     | '/admin/paginas'
     | '/admin/parceiros'
@@ -696,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/admin/blog/'
@@ -730,6 +752,7 @@ export interface FileRouteTypes {
     | '/admin/cliques'
     | '/admin/contato'
     | '/admin/cupons'
+    | '/admin/faturamento'
     | '/admin/marketing'
     | '/admin/paginas'
     | '/admin/parceiros'
@@ -760,6 +783,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/admin/blog'
@@ -798,6 +822,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/cliques'
     | '/_authenticated/admin/contato'
     | '/_authenticated/admin/cupons'
+    | '/_authenticated/admin/faturamento'
     | '/_authenticated/admin/marketing'
     | '/_authenticated/admin/paginas'
     | '/_authenticated/admin/parceiros'
@@ -828,6 +853,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sync-algolia'
     | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/admin/blog/'
@@ -872,6 +898,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
   ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
   ApiPublicHooksTelegramRoute: typeof ApiPublicHooksTelegramRoute
+  ApiPublicJobsSyncAffiliateEarningsRoute: typeof ApiPublicJobsSyncAffiliateEarningsRoute
   ApiPublicWebhooksFacebookRoute: typeof ApiPublicWebhooksFacebookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -1116,6 +1143,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCuponsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/faturamento': {
+      id: '/_authenticated/admin/faturamento'
+      path: '/faturamento'
+      fullPath: '/admin/faturamento'
+      preLoaderRoute: typeof AuthenticatedAdminFaturamentoRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/marketing': {
       id: '/_authenticated/admin/marketing'
       path: '/marketing'
@@ -1326,6 +1360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTelegramRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/sync-affiliate-earnings': {
+      id: '/api/public/jobs/sync-affiliate-earnings'
+      path: '/api/public/jobs/sync-affiliate-earnings'
+      fullPath: '/api/public/jobs/sync-affiliate-earnings'
+      preLoaderRoute: typeof ApiPublicJobsSyncAffiliateEarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/facebook': {
       id: '/api/public/webhooks/facebook'
       path: '/api/public/webhooks/facebook'
@@ -1376,6 +1417,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCliquesRoute: typeof AuthenticatedAdminCliquesRoute
   AuthenticatedAdminContatoRoute: typeof AuthenticatedAdminContatoRoute
   AuthenticatedAdminCuponsRoute: typeof AuthenticatedAdminCuponsRoute
+  AuthenticatedAdminFaturamentoRoute: typeof AuthenticatedAdminFaturamentoRoute
   AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
   AuthenticatedAdminPaginasRoute: typeof AuthenticatedAdminPaginasRoute
   AuthenticatedAdminParceirosRoute: typeof AuthenticatedAdminParceirosRoute
@@ -1394,6 +1436,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCliquesRoute: AuthenticatedAdminCliquesRoute,
   AuthenticatedAdminContatoRoute: AuthenticatedAdminContatoRoute,
   AuthenticatedAdminCuponsRoute: AuthenticatedAdminCuponsRoute,
+  AuthenticatedAdminFaturamentoRoute: AuthenticatedAdminFaturamentoRoute,
   AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
   AuthenticatedAdminPaginasRoute: AuthenticatedAdminPaginasRoute,
   AuthenticatedAdminParceirosRoute: AuthenticatedAdminParceirosRoute,
@@ -1474,6 +1517,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
   ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
   ApiPublicHooksTelegramRoute: ApiPublicHooksTelegramRoute,
+  ApiPublicJobsSyncAffiliateEarningsRoute:
+    ApiPublicJobsSyncAffiliateEarningsRoute,
   ApiPublicWebhooksFacebookRoute: ApiPublicWebhooksFacebookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

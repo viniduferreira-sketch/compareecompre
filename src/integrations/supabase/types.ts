@@ -36,6 +36,142 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_settings: {
+        Row: {
+          monthly_goal: number
+          singleton: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          monthly_goal?: number
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          monthly_goal?: number
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      affiliate_sources: {
+        Row: {
+          key: string
+          label: string
+          last_attempt_at: string | null
+          last_error: string | null
+          last_success_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          label: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+        }
+        Update: {
+          key?: string
+          label?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+        }
+        Relationships: []
+      }
+      affiliate_store_stats: {
+        Row: {
+          account: string
+          approved_commission: number
+          clicks: number | null
+          declined_commission: number
+          id: string
+          network: string
+          origin: string
+          pending_commission: number
+          period_month: string
+          sales: number
+          store: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account?: string
+          approved_commission?: number
+          clicks?: number | null
+          declined_commission?: number
+          id?: string
+          network: string
+          origin?: string
+          pending_commission?: number
+          period_month: string
+          sales?: number
+          store: string
+          updated_at?: string
+        }
+        Update: {
+          account?: string
+          approved_commission?: number
+          clicks?: number | null
+          declined_commission?: number
+          id?: string
+          network?: string
+          origin?: string
+          pending_commission?: number
+          period_month?: string
+          sales?: number
+          store?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      affiliate_transactions: {
+        Row: {
+          account: string
+          commission: number
+          external_id: string
+          id: string
+          network: string
+          origin: string
+          raw: Json | null
+          sale_amount: number
+          status: string
+          store: string
+          transaction_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account?: string
+          commission?: number
+          external_id: string
+          id?: string
+          network: string
+          origin?: string
+          raw?: Json | null
+          sale_amount?: number
+          status: string
+          store?: string
+          transaction_date: string
+          updated_at?: string
+        }
+        Update: {
+          account?: string
+          commission?: number
+          external_id?: string
+          id?: string
+          network?: string
+          origin?: string
+          raw?: Json | null
+          sale_amount?: number
+          status?: string
+          store?: string
+          transaction_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       autores: {
         Row: {
           ativo: boolean
