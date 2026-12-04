@@ -1,6 +1,5 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { categoryBySlug, categorySlug } from './category-pages';
-import { CATEGORY_BLOG_SLUGS } from './category-content';
 import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
 import { selectCatalog, uniqueCatalog } from './catalog-pages';
@@ -10,7 +9,7 @@ import { imageBlockedStores } from './image-blocked-stores';
 import { recentDropFilter } from './listing-price-range';
 import { recentDropIdsQuery } from './price-drops.queries';
 
-const FACETS = ['productType', 'audience', 'brand', 'categoryName'];
+const FACETS = ['productType', 'audience', 'brand', 'categoryName', 'department_type'];
 const storeFacets = (names: string[]) => [names.map(name => `store:${name}`)];
 
 /**
@@ -30,12 +29,6 @@ export const storeCatalogMetadataQuery = (names: string[]) => queryOptions({
     return { ...(await searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS, filters: listed })), listed };
   },
 });
-
-export function storeGuideCategories(facets: Record<string, Record<string, number>> = {}) {
-  return [...new Set(Object.entries(facets['categoryName'] ?? {})
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 2).flatMap(([name]) => CATEGORY_BLOG_SLUGS[categorySlug(name)] ?? []))];
-}
 
 export const pagedStoreCatalogQuery = (client: QueryClient, names: string[], search: StorePageSearch) => queryOptions({
   queryKey: ['paged-store-catalog', names, search], staleTime: 300000,

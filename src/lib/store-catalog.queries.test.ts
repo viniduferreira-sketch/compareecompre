@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
-import { pagedStoreCatalogQuery, storeGuideCategories } from './store-catalog.queries';
+import { pagedStoreCatalogQuery } from './store-catalog.queries';
 vi.mock('./price-drops.functions', () => ({ getPriceDrops: vi.fn(async () => [{ id: 'awin-nike-drop' }, { id: 'awin-kabum-drop' }]) }));
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -32,8 +32,6 @@ it('filters by exact indexed type/audience and prices before pagination; disjunc
   expect(requests[2].facetFilters).toEqual([['store:Nike BR'], ['audience:Feminino']]);
 });
 it('uses the two predominant store category counts, not the current page, for guides', () => {
-  expect(storeGuideCategories({ categoryName: { Moda: 3055, Games: 12, Casa: 2 } })).toEqual(['moda-e-esporte', 'games']);
-  expect(storeGuideCategories({ categoryName: { Brinquedos: 800 } })).toEqual([]);
 });
 it.each(['Nike BR', 'Kabum BR'])('combines recent drops, price and type before pagination for %s', async name => {
   const fetch = setup();

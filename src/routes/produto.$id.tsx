@@ -58,7 +58,15 @@ import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 import { presentationSpecs } from '@/lib/product-presentation-specs';
 import { historyContext, productInsights } from '@/lib/product-insights';
-import { productCategoryLabel, productEditorialDepartment } from '@/lib/product-category-label';
+import { productCategoryLabel } from '@/lib/product-category-label';
+import { classifyProduct, OTHER_TYPE } from '@/lib/product-taxonomy';
+
+/** Department and subcategory from the site taxonomy (the same classifier the listings use). */
+function productBlogTarget(product: { title: string; category: string | null; categoryName?: string | null } | null): [string | null, string | null] {
+  if (!product) return [null, null];
+  const { department, type } = classifyProduct({ title: product.title, category: product.category, categoryName: product.categoryName ?? null });
+  return [department, type === OTHER_TYPE ? null : type];
+}
 import { ProductValue } from '@/components/marketplace/ProductValue';
 
 export const Route = createFileRoute("/produto/$id")({
@@ -67,7 +75,7 @@ export const Route = createFileRoute("/produto/$id")({
     const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
     // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.
     const extras = await Promise.allSettled([
-      context.queryClient.ensureQueryData(productBlogPromotionsQuery(product ? productEditorialDepartment(product) : null, product?.title ?? '')),
+      context.queryClient.ensureQueryData(productBlogPromotionsQuery(...productBlogTarget(product))),
       context.queryClient.ensureQueryData(buyingGuideQuery(product?.title ?? '')),
       context.queryClient.ensureQueryData(publicStorePagesQuery()),
     ]);

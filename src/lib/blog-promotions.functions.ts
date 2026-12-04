@@ -6,7 +6,7 @@ export const getHomeBlogPromotions = createServerFn({ method: "GET" }).handler(a
   setResponseHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   try {
     const { listHomeBlogPromotions } = await import("./blog-promotions.server");
-    return await listHomeBlogPromotions(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+    return await listHomeBlogPromotions();
   } catch (error) {
     console.error("Homepage blog promotions unavailable", error);
     return [];
@@ -14,19 +14,14 @@ export const getHomeBlogPromotions = createServerFn({ method: "GET" }).handler(a
 });
 
 export const getProductBlogPromotions = createServerFn({ method: "GET" })
-  .inputValidator((data: { categoryName: string | null; title?: string }) =>
-    z.object({ categoryName: z.string().trim().max(100).nullable(), title: z.string().max(2000).optional() }).parse(data),
+  .inputValidator((data: { department: string | null; type: string | null }) =>
+    z.object({ department: z.string().trim().max(100).nullable(), type: z.string().trim().max(100).nullable() }).parse(data),
   )
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     try {
       const { listProductBlogPromotions } = await import("./blog-promotions.server");
-      return await listProductBlogPromotions(
-        process.env["SUPABASE_URL"]!,
-        process.env["SUPABASE_PUBLISHABLE_KEY"]!,
-        data.categoryName,
-        data.title,
-      );
+      return await listProductBlogPromotions(data.department, data.type);
     } catch (error) {
       console.error("Product blog promotions unavailable", error);
       return [];
