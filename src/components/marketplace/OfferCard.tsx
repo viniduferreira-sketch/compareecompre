@@ -53,6 +53,7 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
           {...(onImageUnavailable ? {onUnavailable:onImageUnavailable} : {})}
           className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
           placeholderClassName="rounded-none bg-card"
+          fallback={<UnavailablePhoto department={offer.department ?? offer.category} />}
         />}
       </div>
 
