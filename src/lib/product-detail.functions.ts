@@ -128,6 +128,18 @@ export const getProductDetail = createServerFn({ method: "POST" })
     return detail ? { ...detail, canonicalId } : null;
   });
 
+/** Server-only: true when the ID is a product this site already lists (never reaches partner APIs). */
+export async function productInCatalog(id: string): Promise<boolean> {
+  if (!/^[\w.-]{3,130}$/.test(id)) return false;
+  if (id.startsWith("awin-") || id.startsWith("lomadee-")) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.from("partner_catalog").select("object_id").eq("object_id", id).maybeSingle();
+    return Boolean(data);
+  }
+  const indexed = await getIndexedRecord(id);
+  return typeof indexed.record?.["title"] === "string";
+}
+
 async function readProductDetail(id: string): Promise<ProductDetail | null> {
     const data = { id };
     {

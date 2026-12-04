@@ -1860,6 +1860,8 @@ export type Database = {
           notifications_sent: number
           product_id: string
           product_title: string
+          reconfirm_requested_at: string | null
+          reconfirm_token_hash: string | null
           reference_price: number
           status: string
           store: string
@@ -1883,6 +1885,8 @@ export type Database = {
           notifications_sent?: number
           product_id: string
           product_title: string
+          reconfirm_requested_at?: string | null
+          reconfirm_token_hash?: string | null
           reference_price: number
           status?: string
           store?: string
@@ -1905,6 +1909,8 @@ export type Database = {
           notifications_sent?: number
           product_id?: string
           product_title?: string
+          reconfirm_requested_at?: string | null
+          reconfirm_token_hash?: string | null
           reference_price?: number
           status?: string
           store?: string

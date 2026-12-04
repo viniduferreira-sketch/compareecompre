@@ -7,7 +7,7 @@ import {
   alertConfirmUrl, alertSignupAction, confirmationResendAllowed, confirmTokenSchema, pendingAlertExpired,
   PRODUCT_ALERT_CONSENT_VERSION, productPriceAlertSchema,
 } from "./product-price-alerts";
-import { getProductDetail } from "./product-detail.functions";
+import { getProductDetail, productInCatalog } from "./product-detail.functions";
 
 const CONFIRM_SEND_ERROR = "Não foi possível enviar o e-mail de confirmação agora. Tente novamente mais tarde.";
 
@@ -33,6 +33,7 @@ export const createProductPriceAlert = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     setResponseHeader("Cache-Control", "no-store");
     try {
+      if (!(await productInCatalog(data.productId))) return { success: false, error: "Este produto está indisponível no momento." };
       const product = await getProductDetail({ data: { id: data.productId } });
       if (!product || product.status === "unavailable" || !product.price || product.price <= 0) {
         return { success: false, error: "Este produto está indisponível no momento." };
@@ -57,16 +58,10 @@ export const createProductPriceAlert = createServerFn({ method: "POST" })
         if (error) throw new Error("insert failed");
         alertId = inserted?.[0]?.id ?? null;
         if (!alertId) return { success: true }; // A parallel request created it and sends its own e-mail.
-      } else if (action === "reactivate" && alertId) {
-        const { error } = await db.from("product_price_alerts").update({
-          status: "pending", cancelled_at: null, reference_price: product.price, product_title: product.title, store: product.store,
-          consent_at: now, consent_text_version: PRODUCT_ALERT_CONSENT_VERSION, updated_at: now,
-          confirm_token_hash: tokenHash, confirmation_requested_at: now,
-        }).eq("id", alertId);
-        if (error) throw new Error("update failed");
       } else if (alertId) {
-        // Already active: keep it as is; the new link only reconfirms it.
-        const { error } = await db.from("product_price_alerts").update({ confirm_token_hash: tokenHash, updated_at: now }).eq("id", alertId);
+        // Existing alert (cancelled or active): never change it here. Store a separate reconfirmation token;
+        // reactivation only happens when the owner of the e-mail uses the link.
+        const { error } = await db.from("product_price_alerts").update({ reconfirm_token_hash: tokenHash, reconfirm_requested_at: now }).eq("id", alertId);
         if (error) throw new Error("update failed");
       }
       if (!alertId) throw new Error("missing alert");
@@ -101,9 +96,27 @@ export const confirmProductPriceAlert = createServerFn({ method: "POST" })
     const { data: alert, error } = await db.from("product_price_alerts")
       .select("id,status,product_id,product_title,confirmation_requested_at").eq("confirm_token_hash", tokenHash).maybeSingle();
     if (error) throw new Error("Não foi possível confirmar o alerta agora. Tente novamente.");
-    if (!alert || alert.status === "cancelled") return { status: "invalid" };
-    if (alert.status === "pending" && pendingAlertExpired(alert.confirmation_requested_at)) return { status: "invalid" };
     const now = new Date().toISOString();
+    if (!alert) {
+      // Reconfirmation of an existing alert requested by a new signup: applied only now, by the e-mail owner.
+      const { data: re, error: reError } = await db.from("product_price_alerts")
+        .select("id,status,product_id,product_title,reconfirm_requested_at").eq("reconfirm_token_hash", tokenHash).maybeSingle();
+      if (reError) throw new Error("Não foi possível confirmar o alerta agora. Tente novamente.");
+      if (!re || pendingAlertExpired(re.reconfirm_requested_at)) return { status: "invalid" };
+      const product = re.status === "active" ? null : await getProductDetail({ data: { id: re.product_id } }).catch(() => null);
+      const reactivate = re.status !== "active" && product?.price && product.price > 0 ? {
+        status: "active", cancelled_at: null, confirmed_at: now, reference_price: product.price, product_title: product.title, store: product.store,
+        consent_at: now, consent_text_version: PRODUCT_ALERT_CONSENT_VERSION,
+      } : re.status === "active" ? {} : null;
+      if (!reactivate) return { status: "invalid" };
+      const { error: upError } = await db.from("product_price_alerts").update({
+        ...reactivate, reconfirm_token_hash: null, reconfirm_requested_at: null, updated_at: now,
+      }).eq("id", re.id);
+      if (upError) throw new Error("Não foi possível confirmar o alerta agora. Tente novamente.");
+      return { status: "confirmed", productId: re.product_id, productTitle: product?.title ?? re.product_title };
+    }
+    if (alert.status === "cancelled") return { status: "invalid" };
+    if (alert.status === "pending" && pendingAlertExpired(alert.confirmation_requested_at)) return { status: "invalid" };
     const { error: updateError } = await db.from("product_price_alerts").update({
       status: "active", confirm_token_hash: null, updated_at: now,
       ...(alert.status === "pending" ? { confirmed_at: now } : {}),
