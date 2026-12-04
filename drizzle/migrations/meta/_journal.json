@@ -484,6 +484,13 @@
       "when": 1796359874310,
       "tag": "0068_store_logo_background_color",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796390128907,
+      "tag": "0069_store_images_enabled",
+      "breakpoints": true
     }
   ]
 }

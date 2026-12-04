@@ -28,11 +28,20 @@ export function withListingFields<T extends { imageUrl?: string | null | undefin
 }
 
 /** Filter for listings whose counts must match what is shown; `freshOnly` applies the 48-hour rule. */
-export function listedFilter(freshOnly: boolean, now = Date.now()) {
+export function listedFilter(freshOnly: boolean, now = Date.now(), imageBlockedStores: readonly string[] = []) {
   // Rounded to the minute so cached queries share one cutoff.
   const cutoff = Math.floor((now - OFFER_FRESHNESS_HOURS * 3600_000) / 60_000) * 60;
-  return ['NOT image_missing:true', freshOnly ? `last_synced_ts >= ${cutoff}` : ''].filter(Boolean).join(' AND ');
+  return [photoFilter(imageBlockedStores), freshOnly ? `last_synced_ts >= ${cutoff}` : ''].filter(Boolean).join(' AND ');
 }
+
+/** Valid photo, or a store whose images are not authorized (listed with a neutral placeholder). */
+export function photoFilter(imageBlockedStores: readonly string[] = []) {
+  if (!imageBlockedStores.length) return 'NOT image_missing:true';
+  return `(NOT image_missing:true OR ${imageBlockedStores.map(store => `store:"${store.replace(/"/g, '\\"')}"`).join(' OR ')})`;
+}
+
+/** Default ordering: products with a photo always come before image-blocked stores' placeholders. */
+export const PHOTO_FIRST = ['image_missing:false'];
 
 /** Records that have neither image_missing value lack the listing fields (written by an older writer). */
 export const MISSING_LISTING_FIELDS = 'NOT image_missing:true AND NOT image_missing:false';

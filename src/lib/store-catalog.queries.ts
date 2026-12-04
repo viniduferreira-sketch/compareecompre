@@ -5,7 +5,8 @@ import { searchPublicProducts } from './public-product-search';
 import { relatedOffer } from './related-products';
 import { selectCatalog, uniqueCatalog } from './catalog-pages';
 import type { StorePageSearch } from './store-pages';
-import { listedFilter } from './listing-fields';
+import { listedFilter, PHOTO_FIRST } from './listing-fields';
+import { imageBlockedStores } from './image-blocked-stores';
 import { recentDropFilter } from './listing-price-range';
 import { recentDropIdsQuery } from './price-drops.queries';
 
@@ -21,10 +22,11 @@ export const storeCatalogMetadataQuery = (names: string[]) => queryOptions({
   queryKey: ['store-catalog-metadata-listed', names], staleTime: 300000,
   queryFn: async () => {
     const now = Date.now();
-    const fresh = listedFilter(true, now);
+    const blocked = await imageBlockedStores();
+    const fresh = listedFilter(true, now, blocked);
     const result = await searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS, filters: fresh });
     if (result.nbHits) return { ...result, listed: fresh };
-    const listed = listedFilter(false, now);
+    const listed = listedFilter(false, now, blocked);
     return { ...(await searchPublicProducts({ limit: 0, facetFilters: storeFacets(names), facets: FACETS, filters: listed })), listed };
   },
 });
@@ -61,7 +63,7 @@ export const pagedStoreCatalogQuery = (client: QueryClient, names: string[], sea
     })).facets?.[s.id] ?? {}] as const));
     const facets = { ...result.facets, ...Object.fromEntries(alternatives) };
     return {
-      offers: uniqueCatalog(selectCatalog(result.hits, false)).map(relatedOffer),
+      offers: uniqueCatalog(selectCatalog(result.hits, false, await imageBlockedStores())).map(relatedOffer),
       availableFilters: (['productType', 'audience', 'brand'] as const).flatMap(id => {
         if (id === 'brand' && Object.keys(metadata.facets?.['brand'] ?? {}).length <= 1) return [];
         const values = Object.entries(facets[id] ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))

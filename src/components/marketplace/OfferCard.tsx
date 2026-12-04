@@ -3,6 +3,8 @@ import { Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ProductImage } from "@/components/marketplace/ProductImage";
+import { UnavailablePhoto } from "@/components/marketplace/UnavailablePhoto";
+import { validProductImage } from "@/lib/rail-products";
 import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle, CompareWithLink } from "@/components/marketplace/CompareControls";
 import { compareTypeOf } from "@/lib/compare-products";
@@ -44,14 +46,14 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
   return (
     <>
       <div className="relative h-40 w-full overflow-hidden rounded-md">
-        <ProductImage
+        {!validProductImage(offer.imageUrl) ? <UnavailablePhoto department={offer.department ?? offer.category} /> : <ProductImage
           src={offer.imageUrl}
           alt={offer.title}
           loading="lazy"
           {...(onImageUnavailable ? {onUnavailable:onImageUnavailable} : {})}
           className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
           placeholderClassName="rounded-none bg-card"
-        />
+        />}
       </div>
 
       <CardBadgeRow rank={rank} discountPercent={offer.discountPercent} freeShipping={offer.freeShipping} />

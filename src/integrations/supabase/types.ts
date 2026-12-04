@@ -1366,6 +1366,7 @@ export type Database = {
           external_id: string
           group_variants: boolean
           id: string
+          images_enabled: boolean
           import_enabled: boolean
           logo_background_color: string | null
           logo_url: string | null
@@ -1384,6 +1385,7 @@ export type Database = {
           external_id: string
           group_variants?: boolean
           id?: string
+          images_enabled?: boolean
           import_enabled?: boolean
           logo_background_color?: string | null
           logo_url?: string | null
@@ -1401,6 +1403,7 @@ export type Database = {
           external_id?: string
           group_variants?: boolean
           id?: string
+          images_enabled?: boolean
           import_enabled?: boolean
           logo_background_color?: string | null
           logo_url?: string | null

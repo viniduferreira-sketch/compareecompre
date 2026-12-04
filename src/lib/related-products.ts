@@ -5,7 +5,7 @@ import { classifyStoreProduct } from './store-product-filters';
 export type RelatedHit = StorefrontRecord & {
   objectID: string; title: string; grouped_title?: string | null; price: number; imageUrl?: string | null;
   originalPrice?: number | null; discountPercent?: number | null; freeShipping?: boolean;
-  categoryName?: string | null; category?: string | null; group_key?: string | null;
+  categoryName?: string | null; category?: string | null; department?: string | null; group_key?: string | null;
   productType?: string | null; audience?: string[] | null;
   merchant_category?: string | null; category_name?: string | null; product_type?: string | null;
   category_path?: string | null; merchant_category_path?: string | null;
@@ -132,6 +132,6 @@ export function chooseCategoryBlock(sameType: RelatedHit[], category: RelatedHit
 export function relatedOffer(hit: RelatedHit): Offer {
   return { id: hit.objectID, title: hit.grouped_title || hit.title, price: hit.price, imageUrl: hit.imageUrl ?? null,
     ...storefrontIdentity(hit), originalPrice: hit.originalPrice ?? null, discountPercent: hit.discountPercent ?? null,
-    freeShipping: hit.freeShipping ?? false, category: hit.categoryName ?? hit.category ?? null,
+    freeShipping: hit.freeShipping ?? false, category: hit.categoryName ?? hit.category ?? null, department: hit.department ?? null,
     sellerCount: 0, source: hit.source, status: hit.status, last_synced_at: hit.last_synced_at };
 }

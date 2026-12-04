@@ -33,7 +33,7 @@ async function readPriceDrops(): Promise<PriceDrop[]> {
   for (let i = 0; i < rows.length; i += 100) {
     const ids = rows.slice(i, i + 100).map(r => `objectID:${JSON.stringify(r.object_id)}`);
     if (!ids.length) continue;
-    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')})`, limit: 100, extraAttributes: ['sellerCount', 'colour', 'site_type'] });
+    const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')}) AND NOT image_missing:true`, limit: 100, extraAttributes: ['sellerCount', 'colour', 'site_type'] });
     for (const hit of result.hits) hits.set(hit.objectID, hit);
   }
   const out: PriceDrop[] = [];

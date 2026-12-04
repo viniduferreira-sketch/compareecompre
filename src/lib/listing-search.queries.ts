@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import { publicSearchClient } from './algolia-public';
 import { RELATED_VISIBILITY, SEARCH_VISIBILITY, relatedOffer, type RelatedHit } from './related-products';
-import { listedFilter } from './listing-fields';
+import { listedFilter, PHOTO_FIRST } from './listing-fields';
+import { imageBlockedStores } from './image-blocked-stores';
 import { PUBLIC_PRODUCT_ATTRIBUTES, PUBLIC_PRODUCT_INDEX } from './public-product-search';
 import { categorySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
 import { actualDiscount } from './catalog-pages';
@@ -40,7 +41,7 @@ const join = (parts: Array<string | undefined>) => parts.filter(Boolean).join(' 
 const indexFor = (sort: ListingSort = 'relevance') => PUBLIC_PRODUCT_INDEX + (sort === 'price_asc' ? '_price_asc' : sort === 'price_desc' ? '_price_desc' : '');
 
 /** Visibility plus the listing rules (valid photo, 48-hour freshness), so counts equal what the list shows. */
-const baseFilter = (scope: ListingScope, fresh: boolean) => join([scope.includeUnavailable ? SEARCH_VISIBILITY : RELATED_VISIBILITY, listedFilter(fresh && !scope.includeUnavailable), scope.baseFilters, scopeFilter(scope.department, scope.type)]);
+const baseFilter = (scope: ListingScope, fresh: boolean, blocked: readonly string[] = []) => join([scope.includeUnavailable ? SEARCH_VISIBILITY : RELATED_VISIBILITY, listedFilter(fresh && !scope.includeUnavailable, Date.now(), blocked), scope.baseFilters, scopeFilter(scope.department, scope.type)]);
 
 /**
  * One multi-query: the page of products plus, for every chosen filter, the counts without that filter
@@ -54,10 +55,12 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
   const scope = recentDrop ? { ...input.scope, baseFilters: join([input.scope.baseFilters, recentDropFilter(ids)]) } : input.scope;
   const query = (scope.query ?? '').trim().slice(0, 120);
   const page = Math.max(1, search.pagina ?? 1);
+  // Stores without image authorization stay listed with a placeholder, after products with photos.
+  const blocked = await imageBlockedStores();
   let brand: string | undefined, store: string | undefined;
   if (search.marca || search.loja) {
     // URL slugs resolve to the real facet values, including accents and BR suffixes.
-    const [facets] = await run([{ indexName: PUBLIC_PRODUCT_INDEX, query, hitsPerPage: 0, distinct: 1, facets: ['brand', 'store'], maxValuesPerFacet: 1000, filters: baseFilter(scope, false) }]);
+    const [facets] = await run([{ indexName: PUBLIC_PRODUCT_INDEX, query, hitsPerPage: 0, distinct: 1, facets: ['brand', 'store'], maxValuesPerFacet: 1000, filters: baseFilter(scope, false, blocked) }]);
     if (search.marca) brand = Object.keys(facets?.facets?.['brand'] ?? {}).find(v => matchesSlug(v, search.marca!)) ?? search.marca;
     if (search.loja) store = Object.keys(facets?.facets?.['store'] ?? {}).find(v => matchesSlug(v, search.loja!)) ?? search.loja;
   }
@@ -78,14 +81,14 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
       ...attributeParts.filter(([key]) => key !== skip).map(([key, values]) => values.map(value => `${key}:${value}`))];
     return {
       indexName: PUBLIC_PRODUCT_INDEX, query, distinct: 1, facetingAfterDistinct: true, removeWordsIfNoResults: 'none', maxValuesPerFacet: 1000, hitsPerPage: 0,
-      filters: join([baseFilter(scope, fresh), skip !== 'price' ? parts.price : '', skip !== 'discount' ? parts.discount : '', extraFilter]),
+      filters: join([baseFilter(scope, fresh, blocked), skip !== 'price' ? parts.price : '', skip !== 'discount' ? parts.discount : '', extraFilter]),
       ...(facetFilters.length ? { facetFilters } : {}), ...extra,
     };
   };
   // Coverage base: the type's visible products (same scope and query, no visitor filters).
   const coverageRequest = (fresh: boolean): SearchRequest => ({
     indexName: PUBLIC_PRODUCT_INDEX, query, distinct: 1, facetingAfterDistinct: true, removeWordsIfNoResults: 'none', maxValuesPerFacet: 1000, hitsPerPage: 0,
-    filters: baseFilter(scope, fresh), facets: [...attributeKeys, 'attr_present'],
+    filters: baseFilter(scope, fresh, blocked), facets: [...attributeKeys, 'attr_present'],
     ...(single && !scope.type ? { facetFilters: [[`department_type:${departmentTypeValue(single.department, single.type)}`]] } : {}),
   });
   type Result = Awaited<ReturnType<typeof run>>[number];
@@ -106,7 +109,7 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
     const disjunctive = (['types', 'brand', 'store', 'freeShipping'] as const).filter(id => parts[id].length);
     const attributeDisjunctive = attributeParts.map(([key]) => key);
     const requests: SearchRequest[] = [
-      request(fresh, null, { indexName: indexFor(input.sort), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
+      request(fresh, null, { indexName: indexFor(input.sort), ...(blocked.length && (input.sort ?? 'relevance') === 'relevance' ? { optionalFilters: PHOTO_FIRST } : {}), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
       ...disjunctive.map(id => request(fresh, id, { facets: [id === 'types' ? 'department_type' : id] })),
       ...PRICE_SHORTCUTS.map(band => request(fresh, 'price', {}, join([band.min ? `price >= ${band.min}` : '', band.max ? `price <= ${band.max}` : '']))),
       ...DISCOUNT_OPTIONS.map(value => request(fresh, 'discount', {}, `discountPercent >= ${value}`)),
@@ -184,7 +187,8 @@ export const listingQuery = (input: { scope: ListingScope; search: CategorySearc
 
 /** Products per department and per type (same listing rules); drives the menu, home links, type pages and sitemap. */
 export async function fetchDepartmentTaxonomy(): Promise<DepartmentTaxonomy> {
-  const request = (department: string, fresh: boolean): SearchRequest => ({ indexName: PUBLIC_PRODUCT_INDEX, query: '', hitsPerPage: 0, distinct: 1, facetingAfterDistinct: true, facets: ['department_type'], maxValuesPerFacet: 1000, filters: baseFilter({ department }, fresh) });
+  const blocked = await imageBlockedStores();
+  const request = (department: string, fresh: boolean): SearchRequest => ({ indexName: PUBLIC_PRODUCT_INDEX, query: '', hitsPerPage: 0, distinct: 1, facetingAfterDistinct: true, facets: ['department_type'], maxValuesPerFacet: 1000, filters: baseFilter({ department }, fresh, blocked) });
   const results = await run(PRODUCT_CATEGORIES.map(c => request(c.name, true)));
   const stale: Array<string | null> = PRODUCT_CATEGORIES.map((c, i) => results[i]?.nbHits ? null : c.name);
   const retry = stale.filter((name): name is string => name !== null);
@@ -199,7 +203,7 @@ export const departmentTaxonomyQuery = () => queryOptions({ queryKey: ['departme
 
 /** Real numbers for a type page introduction: product count, price range, brands and stores. */
 export async function fetchTypeSummary(department: string, type: string) {
-  const filters = baseFilter({ department, type }, true);
+  const filters = baseFilter({ department, type }, true, await imageBlockedStores());
   const common = { query: '', distinct: 1, facetingAfterDistinct: true, filters };
   const [facets, cheapest, priciest] = await run([
     { indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 0, facets: ['brand', 'store'], maxValuesPerFacet: 1000 },

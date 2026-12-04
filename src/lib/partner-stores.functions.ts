@@ -16,6 +16,19 @@ export const getPublicStores = createServerFn({ method: "GET" }).handler(async (
   const {readPublicStoreIdentities}=await import('./public-store-identities.server');
   return readPublicStoreIdentities();
 });
+/** Public: feed store names whose product images are not authorized (listed with a placeholder). */
+export const getImageBlockedStores = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const result = await db.from("partner_stores").select("merchant_name").eq("images_enabled", false).eq("display_enabled", true);
+  if (result.error) throw new Error("Não foi possível ler as lojas.");
+  return (result.data ?? []).map((row) => row.merchant_name);
+});
+export const setStoreImages = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid(), enabled: z.boolean() })).handler(async ({ context, data }) => {
+  await admin(context);
+  const result = await context.supabase.from("partner_stores").update({ images_enabled: data.enabled, updated_at: new Date().toISOString() }).eq("id", data.id);
+  if (result.error) throw new Error(`Falha ao salvar: ${result.error.code} ${result.error.message}`);
+  return { saved: true };
+});
 export const getPartnerStores = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await admin(context);
   const [stores, allowed] = await Promise.all([context.supabase.from("partner_stores").select("*").order("name"), context.supabase.from("awin_allowed_merchants").select("merchant_name")]);
