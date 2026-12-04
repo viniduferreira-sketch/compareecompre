@@ -174,6 +174,7 @@ export function SearchResults({
   onClearFilters,
   breadcrumb,
   beforeResults,
+  afterResults,
   topBanner,
 }: {
   listingFilters?:ReactNode;
@@ -183,6 +184,8 @@ export function SearchResults({
   onClearFilters?:(()=>void)|undefined;
   breadcrumb?:Array<{label:string;href?:string|undefined}>;
   beforeResults?:ReactNode;
+  /** Rendered last, below the product list and the pagination. */
+  afterResults?:ReactNode;
   /** Rendered first, above the breadcrumb and title. */
   topBanner?:ReactNode;
   activeFilters: ActiveFilter[];
@@ -268,6 +271,7 @@ export function SearchResults({
           ) : null}
         </div>
       </div>
+      {afterResults}
     </section>
   );
 }
