@@ -1367,6 +1367,7 @@ export type Database = {
           group_variants: boolean
           id: string
           import_enabled: boolean
+          logo_background_color: string | null
           logo_url: string | null
           merchant_name: string
           metadata_origin: NonNullable<Json>
@@ -1384,6 +1385,7 @@ export type Database = {
           group_variants?: boolean
           id?: string
           import_enabled?: boolean
+          logo_background_color?: string | null
           logo_url?: string | null
           merchant_name?: string
           metadata_origin?: NonNullable<Json>
@@ -1400,6 +1402,7 @@ export type Database = {
           group_variants?: boolean
           id?: string
           import_enabled?: boolean
+          logo_background_color?: string | null
           logo_url?: string | null
           merchant_name?: string
           metadata_origin?: NonNullable<Json>

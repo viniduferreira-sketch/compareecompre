@@ -39,7 +39,7 @@ function CouponCard({ coupon }: { coupon: CouponRow }) {
   const [error, setError] = useState("");
   return <article className="flex h-full flex-col rounded-lg border border-border bg-card p-5 shadow-card">
     <div className="flex items-center justify-between gap-3">
-      <StoreLogo store={coupon.store} logoUrl={coupon.logo_url} className="h-10 w-28" />
+      <StoreLogo store={coupon.store} logoUrl={coupon.logo_url} className="size-12" />
       <span className="text-xs font-semibold text-muted-foreground">{coupon.store}</span>
     </div>
     <h2 className="mt-5 break-words text-lg font-bold leading-relaxed">{coupon.title}</h2>

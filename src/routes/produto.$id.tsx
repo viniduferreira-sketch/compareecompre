@@ -382,7 +382,7 @@ function ProductPage() {
                   </div>
 
                   <div className="flex shrink-0 flex-col gap-2 text-xs text-muted-foreground sm:items-end sm:text-right">
-                    <StoreLogo store={data.store} logoUrl={data.storeLogoUrl} className="h-10 w-28 rounded-md" />
+                    <StoreLogo store={data.store} logoUrl={data.storeLogoUrl} className="size-14" />
                     <p>Melhor oferta em: <Link to="/loja/$slug" params={{slug:storeSlug(data.store)}} className="font-semibold text-foreground hover:underline">{data.store}</Link></p>
                   </div>
                 </div>

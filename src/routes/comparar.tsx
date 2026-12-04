@@ -104,7 +104,7 @@ function ComparePage() {
               <tbody>
                 <tr className="border-b border-border">
                   <th scope="row" className={STICKY}>Loja</th>
-                  {kept.map(p => <td key={p.id} className="px-3 py-3 align-top"><span className="flex items-center gap-2"><StoreLogo store={p.store} logoUrl={p.storeLogoUrl} className="size-6" /><span className="text-xs">{p.store}</span></span></td>)}
+                  {kept.map(p => <td key={p.id} className="px-3 py-3 align-top"><span className="flex items-center gap-2"><StoreLogo store={p.store} logoUrl={p.storeLogoUrl} className="size-8" /><span className="text-xs">{p.store}</span></span></td>)}
                 </tr>
                 <tr className="border-b border-border">
                   <th scope="row" className={STICKY}>Preço</th>

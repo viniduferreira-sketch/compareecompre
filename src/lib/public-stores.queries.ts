@@ -7,10 +7,14 @@ export const publicStorePagesQuery = () => queryOptions({ queryKey: ['public-sto
 
 const normalize = (name: string) => name.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-/** Logo registered for a store (matched by feed merchant name or display name), the same one Lojas monitoradas shows. */
-export function registeredStoreLogo(identities: Record<string, PublicStoreIdentity> | undefined, store: string) {
+/** Public identity registered for a store (matched by feed merchant name or display name). */
+export function registeredStoreIdentity(identities: Record<string, PublicStoreIdentity> | undefined, store: string) {
   if (!identities) return null;
   const key = normalize(store);
-  const match = identities[store] ?? Object.entries(identities).find(([merchant, identity]) => normalize(merchant) === key || normalize(identity.name) === key)?.[1];
-  return match?.logo_url || null;
+  return identities[store] ?? Object.entries(identities).find(([merchant, identity]) => normalize(merchant) === key || normalize(identity.name) === key)?.[1] ?? null;
+}
+
+/** Logo registered for a store, the same one Lojas monitoradas shows. */
+export function registeredStoreLogo(identities: Record<string, PublicStoreIdentity> | undefined, store: string) {
+  return registeredStoreIdentity(identities, store)?.logo_url || null;
 }

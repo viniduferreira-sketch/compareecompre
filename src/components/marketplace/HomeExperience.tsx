@@ -52,9 +52,7 @@ export function MonitoredStores({ stores = [], onSelect }: { stores?: Array<{ na
             className="group flex h-auto w-full flex-col justify-start gap-1.5 whitespace-normal rounded-none p-1 text-center hover:bg-transparent"
           >
             <Link to="/loja/$slug" params={{slug:storeSlug(store.name)}} title={store.description || store.name} aria-label={`Ver ofertas de ${store.name}`}>
-            <span className="flex size-[88px] shrink-0 items-center justify-center rounded-full border border-border bg-card transition-colors duration-200 group-hover:border-primary/40 motion-reduce:transition-none">
-              <StoreLogo store={store.name} logoUrl={store.logoUrl} registryOnly={Boolean(store.registered)} className="h-11 w-[60px] rounded-sm text-[11px]" />
-            </span>
+            <StoreLogo store={store.name} logoUrl={store.logoUrl} registryOnly={Boolean(store.registered)} className="size-[88px] text-[11px] transition-colors duration-200 group-hover:border-primary/40 motion-reduce:transition-none" />
             <div className="w-full">
               <h3 className="w-full truncate text-xs font-medium leading-4 text-foreground">{store.name}</h3>
               <p className="text-[9px] leading-3 text-muted-foreground">

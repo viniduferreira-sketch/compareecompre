@@ -27,7 +27,7 @@ export const getPartnerStores = createServerFn({ method: "POST" }).middleware([r
 export const savePartnerStore = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(storeEditSchema).handler(async ({ context, data }) => {
   await admin(context);
   const { id, ...fields } = data;
-  const result = await context.supabase.from("partner_stores").update({ ...fields, logo_url: fields.logo_url || null, updated_at: new Date().toISOString(), metadata_origin: { name: "manual", logo: "manual", description: "manual" } }).eq("id", id);
+  const result = await context.supabase.from("partner_stores").update({ ...fields, logo_url: fields.logo_url || null, logo_background_color: fields.logo_background_color || null, updated_at: new Date().toISOString(), metadata_origin: { name: "manual", logo: "manual", logo_background_color: "manual", description: "manual" } }).eq("id", id);
   if (result.error) throw new Error(`Falha ao salvar: ${result.error.code} ${result.error.message}`);
   return { saved: true };
 });

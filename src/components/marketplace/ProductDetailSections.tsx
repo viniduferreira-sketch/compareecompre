@@ -63,7 +63,7 @@ export function CompareOffers({ product }: { product: { id: string; title: strin
           <tbody>{offers.map((offer, index) => (
             <tr key={offer.id} className={cn('border-b border-border', index === 0 && 'bg-deal-soft/60')}>
               <td className="px-3 py-3">
-                <StoreLogo store={offer.store} logoUrl={offer.storeLogoUrl ?? undefined} className="mb-1 h-8 w-24" />
+                <StoreLogo store={offer.store} logoUrl={offer.storeLogoUrl ?? undefined} className="mb-1 size-10" />
                 <Link to="/loja/$slug" params={{ slug: storeSlug(offer.store) }} className="font-medium hover:underline">{offer.store}</Link>
                 {offer.sellerName && <p className="text-xs text-muted-foreground">{offer.sellerName}</p>}
                 <PriceVerification verifiedAt={offer.last_synced_at} className="mt-1" />

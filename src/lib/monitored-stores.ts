@@ -1,5 +1,5 @@
 import {storeSlug} from './store-pages';
-export type PublicStoreIdentity = { name: string; logo_url: string | null; description: string | null };
+export type PublicStoreIdentity = { name: string; logo_url: string | null; logo_background_color?: string | null; description: string | null };
 
 export function storeHasProducts(count: number) { return Number.isFinite(count) && count > 0; }
 

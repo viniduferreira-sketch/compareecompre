@@ -54,7 +54,7 @@ function SlideBox({ slide, slug }: { slide: Slide; slug: string }) {
   return <div className="relative grid h-full items-center gap-6 overflow-hidden rounded-xl bg-partner-gradient px-6 py-8 text-foreground shadow-card md:grid-cols-[minmax(0,1fr)_18rem] md:px-14 md:py-10">
     <div className="relative z-10 min-w-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <StoreLogo store={slide.store} className="h-11 w-28 rounded-xl border border-border bg-card px-2 py-1 shadow-card" fallback={<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>} />
+        <StoreLogo store={slide.store} className="size-12 shadow-card" fallback={<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-bold text-ink" aria-hidden="true">{storeInitials(name)}</span>} />
         <span className="font-semibold">{name}</span>
         <span className="flex size-4 items-center justify-center rounded-full bg-verified text-verified-foreground" aria-label="verificado"><Check className="size-3" strokeWidth={3} /></span>
         <span className="text-muted-foreground">loja parceira oficial</span>

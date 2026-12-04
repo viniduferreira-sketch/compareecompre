@@ -47,7 +47,7 @@ export function PilotOffers({ product }: { product: OurOffer }) {
               {row.price === cheapest && <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-deal-strong">Menor preço entre as ofertas listadas</p>}
               {row.price === cheapest && !row.ours && savings && <p className="mb-1 text-[11px] font-semibold text-savings">{formatBRL(savings.diff)} ({savings.pct}%) a menos que a oferta principal</p>}
               <div className="flex items-center gap-2">
-                <StoreLogo store={row.store} logoUrl={row.logoUrl ?? undefined} className="h-7 w-20 shrink-0 rounded" />
+                <StoreLogo store={row.store} logoUrl={row.logoUrl ?? undefined} className="size-10 shrink-0" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground">{row.seller && !row.ours ? row.seller : row.store}</p>
                   <p className="text-xs text-muted-foreground">{row.ours ? 'Oferta principal desta página' : 'Vendido no Mercado Livre'}</p>
