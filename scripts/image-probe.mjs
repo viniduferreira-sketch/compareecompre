@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto';
  */
 export const MIN_PHOTO_SIDE = 100;
 export const PLACEHOLDER_MIN_PRODUCTS = 8;
+/** Different product kinds (first title word) needed: one real photo reused across sizes of one item is not a placeholder. */
+export const PLACEHOLDER_MIN_KINDS = 5;
 const READ_BYTES = 65536;
 const TIMEOUT = 15000;
 
@@ -69,21 +71,22 @@ export async function probePhoto(url, fetchImpl = fetch) {
   } catch { return null; }
 }
 
-const titleKey = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean).slice(0, 3).join(' ');
+const titleKey = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean).slice(0, 1).join(' ');
 
 /**
- * Same bytes shared by at least PLACEHOLDER_MIN_PRODUCTS products of one store whose titles start differently
- * is the store's "no photo" picture (size/colour variants of one product share titles and stay valid).
+ * Same bytes on at least PLACEHOLDER_MIN_PRODUCTS products of one store spanning PLACEHOLDER_MIN_KINDS product kinds
+ * (first title word) is the store's "no photo" picture; one photo reused for sizes of a socket or drill stays valid.
  */
 export function placeholderHashes(items) {
   const byKey = new Map();
   for (const { store, hash, title } of items) {
     if (!hash) continue;
     const key = `${store}\u0000${hash}`;
-    if (!byKey.has(key)) byKey.set(key, new Set());
-    byKey.get(key).add(titleKey(title));
+    const entry = byKey.get(key) ?? { count: 0, kinds: new Set() };
+    entry.count++; entry.kinds.add(titleKey(title));
+    byKey.set(key, entry);
   }
-  return new Set([...byKey].filter(([, titles]) => titles.size >= PLACEHOLDER_MIN_PRODUCTS).map(([key]) => key));
+  return new Set([...byKey].filter(([, e]) => e.count >= PLACEHOLDER_MIN_PRODUCTS && e.kinds.size >= PLACEHOLDER_MIN_KINDS).map(([key]) => key));
 }
 
 /** Runs probePhoto over unique URLs with bounded concurrency; returns Map url -> result (null = unknown). */

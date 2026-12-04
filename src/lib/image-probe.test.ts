@@ -11,9 +11,9 @@ describe('photo check', () => {
     expect(photoVerdict({ ...ok, size: { width: 100, height: 100 } })).toBeNull();
   });
   it('treats the same photo on 8 different products of one store as placeholder, not variants', () => {
-    const many = Array.from({ length: 8 }, (_, i) => ({ store: 'Loja', hash: 'h', title: `Produto${i} modelo x` }));
+    const many = Array.from({ length: 8 }, (_, i) => ({ store: 'Loja', hash: 'h', title: `${['Salgadinho','Perfume','Vaso','Panela','Sabonete'][i % 5]} ${i}` }));
     expect(placeholderHashes(many).has('Loja\u0000h')).toBe(true);
-    const variants = Array.from({ length: 20 }, () => ({ store: 'Loja', hash: 'v', title: 'Tenis Corrida X tamanho 40' }));
+    const variants = Array.from({ length: 20 }, (_, i) => ({ store: 'Loja', hash: 'v', title: `Soquete Estriado ${10 + i}mm` }));
     expect(placeholderHashes(variants).size).toBe(0);
   });
   it('network errors never mark a feed row', async () => {
