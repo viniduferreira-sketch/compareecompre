@@ -3,7 +3,7 @@ import { fetchListing } from './listing-search.queries';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 it('intersects department, type, price and real drop IDs in the paginated category search', async () => {
-  vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test');
+  vi.stubEnv('VITE_SEARCH_PROVIDER', 'algolia'); vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test');
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY', 'public');
   const requests: Array<Record<string, unknown>> = [];
   vi.stubGlobal('fetch', vi.fn(async (_url: unknown, init: { body: string }) => {

@@ -8,6 +8,7 @@ import { normalizeAwinMerchantName } from "./awin-allowlist";
 import { addDiscard, type DiscardReasons } from "./import-discards";
 import { addCurrencyDiagnostic, type CurrencyDiagnostics } from './awin-currency';
 import { getAlgoliaIndexingConfig, ensureIdentifierFacets } from "./algolia-indexing.server";
+import { algoliaEnabled } from "./search-provider";
 import { withAlgoliaConnectionRetry } from "./algolia-connection";
 import { applySizeGroupTitles, enrichPopularity } from "./popularity.server";
 import { withListingFields } from "./listing-fields";
@@ -105,6 +106,8 @@ async function splitAgainstStored(db: SupabaseClient<Database>, products: AwinPr
 async function touchUnchanged(db: SupabaseClient<Database>, ids: string[], syncedAt: string) {
   const touched = await db.rpc('touch_partner_catalog', { _ids: ids, _synced_at: syncedAt });
   if (touched.error) throw new Error('Não foi possível atualizar a data de verificação.');
+  // With the database as the search engine the touch above is all that is needed.
+  if (!algoliaEnabled()) return;
   const { listingFields } = await import('./listing-fields');
   const { last_synced_ts } = listingFields({ last_synced_at: syncedAt, imageUrl: 'x' });
   const { indexName } = getAlgoliaIndexingConfig();
@@ -221,14 +224,17 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     const products = changed;
     const { preserveGroupAttributes } = await import('./listing-fields.server');
     const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls))));
-    // Save the source of truth before indexing. A failed Algolia write retries these same IDs safely.
-    const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "awin", record, last_synced_at: record.last_synced_at })), { onConflict: "object_id" });
-    if (saved.error) throw new Error("Falha ao persistir produtos Awin.");
-    const { indexName } = getAlgoliaIndexingConfig();
-    // Compared with the index before it is overwritten.
+    // Compared with the stored records before they are overwritten.
     const { recordAttributeLoss } = await import('./attribute-audit.server');
     await recordAttributeLoss('awin', enriched, { importId: job.id, batch: input.batch });
-    await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
+    // The catalogue table is the source of truth; the search tables follow it by trigger.
+    const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "awin", record, last_synced_at: record.last_synced_at })), { onConflict: "object_id" });
+    if (saved.error) throw new Error("Falha ao persistir produtos Awin.");
+    // Only the optional Algolia provider needs a second write.
+    if (algoliaEnabled()) {
+      const { indexName } = getAlgoliaIndexingConfig();
+      await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
+    }
   }
   const counts = batchCounts(input.rows.length, products.length, duplicates);
   reasons['unchanged_refreshed'] = unchanged.length;

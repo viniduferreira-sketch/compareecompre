@@ -1,6 +1,7 @@
 import { refineSiteCategory } from "./partner-category";
 import type { SiteCategory } from "./storefront-mix";
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "@/lib/algolia-indexing.server";
+import { sourceBrowseFilter } from "@/lib/search-provider";
 import { mercadoLivreIdentifiers, mercadoLivreSpecs } from "./product-identifiers";
 import { fetchQA_MercadoLivre, type PartnerQA } from "@/lib/partner-qa.server";
 import { ADULT_CONTENT_REASON, getAdultContentMatch } from "./content-policy";
@@ -324,7 +325,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
       const existing: Array<{ objectID: string; source?: string; status?: string }> = [];
       await client.browseObjects<{ objectID: string; source?: string; status?: string }>({
         indexName,
-        browseParams: { query: "", attributesToRetrieve: ["objectID", "source", "status"], hitsPerPage: 1000 },
+        browseParams: { query: "", attributesToRetrieve: ["objectID", "source", "status"], hitsPerPage: 1000, ...sourceBrowseFilter("mercadolivre") },
         aggregator: (batch) => { existing.push(...batch.hits); },
       });
       const plan = planAbsentUnavailable(existing, new Set(enriched.map((r) => String(r.objectID))));

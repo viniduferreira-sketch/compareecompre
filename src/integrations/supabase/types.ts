@@ -439,6 +439,176 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_search: {
+        Row: {
+          attr_group_pending: boolean | null
+          attributes_version: number | null
+          attrs: NonNullable<Json>
+          brand: string | null
+          category_name: string | null
+          department: string | null
+          department_type: string | null
+          discount_percent: number | null
+          dkey: string
+          free_shipping: boolean | null
+          group_key: string | null
+          gtin: string | null
+          image_missing: boolean | null
+          last_synced_ts: number
+          medicine: boolean | null
+          model: string | null
+          object_id: string
+          popularity: number
+          price: number | null
+          price_review_status: string | null
+          product_type: string | null
+          quality_status: string | null
+          site_hidden: boolean | null
+          site_type: string | null
+          source: string
+          status: string | null
+          store: string | null
+          taxonomy_version: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          attr_group_pending?: boolean | null
+          attributes_version?: number | null
+          attrs?: NonNullable<Json>
+          brand?: string | null
+          category_name?: string | null
+          department?: string | null
+          department_type?: string | null
+          discount_percent?: number | null
+          dkey: string
+          free_shipping?: boolean | null
+          group_key?: string | null
+          gtin?: string | null
+          image_missing?: boolean | null
+          last_synced_ts: number
+          medicine?: boolean | null
+          model?: string | null
+          object_id: string
+          popularity?: number
+          price?: number | null
+          price_review_status?: string | null
+          product_type?: string | null
+          quality_status?: string | null
+          site_hidden?: boolean | null
+          site_type?: string | null
+          source: string
+          status?: string | null
+          store?: string | null
+          taxonomy_version?: number | null
+        }
+        Update: {
+          attr_group_pending?: boolean | null
+          attributes_version?: number | null
+          attrs?: NonNullable<Json>
+          brand?: string | null
+          category_name?: string | null
+          department?: string | null
+          department_type?: string | null
+          discount_percent?: number | null
+          dkey?: string
+          free_shipping?: boolean | null
+          group_key?: string | null
+          gtin?: string | null
+          image_missing?: boolean | null
+          last_synced_ts?: number
+          medicine?: boolean | null
+          model?: string | null
+          object_id?: string
+          popularity?: number
+          price?: number | null
+          price_review_status?: string | null
+          product_type?: string | null
+          quality_status?: string | null
+          site_hidden?: boolean | null
+          site_type?: string | null
+          source?: string
+          status?: string | null
+          store?: string | null
+          taxonomy_version?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_search_object_id_fkey"
+            columns: ["object_id"]
+            isOneToOne: true
+            referencedRelation: "partner_catalog"
+            referencedColumns: ["object_id"]
+          },
+        ]
+      }
+      catalog_search_backfill_state: {
+        Row: {
+          cursor: string
+          done: boolean
+          singleton: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cursor: string
+          done?: boolean
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          cursor?: string
+          done?: boolean
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalog_search_cache: {
+        Row: {
+          expires_at: string
+          key: string
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          key: string
+          result: NonNullable<Json>
+        }
+        Update: {
+          expires_at?: string
+          key?: string
+          result?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      catalog_search_text: {
+        Row: {
+          fts: unknown
+          object_id: string
+          title_norm: string
+        }
+        ComputedFields: never
+        Insert: {
+          fts: unknown
+          object_id: string
+          title_norm: string
+        }
+        Update: {
+          fts?: unknown
+          object_id?: string
+          title_norm?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_search_text_object_id_fkey"
+            columns: ["object_id"]
+            isOneToOne: true
+            referencedRelation: "partner_catalog"
+            referencedColumns: ["object_id"]
+          },
+        ]
+      }
       categorias: {
         Row: {
           id: string
@@ -2404,6 +2574,11 @@ export type Database = {
         Args: { _id: string; _record: Json; _source: string }
         Returns: undefined
       }
+      catalog_browse: {
+        Args: { _after: string; _attrs: string[]; _limit: number; _where: Json }
+        Returns: Json
+      }
+      catalog_filter_sql: { Args: { _n: Json }; Returns: string }
       catalog_group_variants: {
         Args: { _group_key: string; _source: string }
         Returns: {
@@ -2415,6 +2590,51 @@ export type Database = {
           site_hidden: string
           size: string
         }[]
+      }
+      catalog_search: { Args: { _req: Json }; Returns: Json }
+      catalog_search_backfill_step: { Args: { _n: number }; Returns: number }
+      catalog_search_multi: {
+        Args: { _fresh?: boolean; _requests: Json }
+        Returns: Json
+      }
+      catalog_search_row: {
+        Args: { _id: string; _lsa: string; _source: string; r: Json }
+        Returns: {
+          attr_group_pending: boolean | null
+          attributes_version: number | null
+          attrs: NonNullable<Json>
+          brand: string | null
+          category_name: string | null
+          department: string | null
+          department_type: string | null
+          discount_percent: number | null
+          dkey: string
+          free_shipping: boolean | null
+          group_key: string | null
+          gtin: string | null
+          image_missing: boolean | null
+          last_synced_ts: number
+          medicine: boolean | null
+          model: string | null
+          object_id: string
+          popularity: number
+          price: number | null
+          price_review_status: string | null
+          product_type: string | null
+          quality_status: string | null
+          site_hidden: boolean | null
+          site_type: string | null
+          source: string
+          status: string | null
+          store: string | null
+          taxonomy_version: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "catalog_search"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       catalog_size_group_members: {
         Args: { _keys: string[] }
@@ -2545,6 +2765,7 @@ export type Database = {
       }
       patch_catalog_popularity: { Args: { _updates: Json }; Returns: number }
       patch_catalog_price_review: { Args: { _updates: Json }; Returns: number }
+      patch_catalog_records: { Args: { _updates: Json }; Returns: number }
       patch_store_display: {
         Args: { _hidden: boolean; _ids: string[]; _network: string }
         Returns: number

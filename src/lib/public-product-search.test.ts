@@ -5,7 +5,7 @@ import { fetchListing } from './listing-search.queries';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 function setup(results: unknown[]) {
-  vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test-app');
+  vi.stubEnv('VITE_SEARCH_PROVIDER', 'algolia'); vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test-app');
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY', 'search-only');
   const fetch = vi.fn().mockImplementation(async (_url: string, init: { body: string }) => {
     const count = JSON.parse(init.body).requests.length;

@@ -9,6 +9,7 @@
  */
 import { getMeliToken } from './search-offers.functions';
 import { getAlgoliaIndexingConfig } from './algolia-indexing.server';
+import { algoliaEnabled } from './search-provider';
 import { pacedCallsPerSecond } from './ml-pilot-expansion';
 import { planExpansion } from './ml-pilot-expansion.server';
 import { ML_PILOT_CONFIG, gtinCandidates, newOffers, selectPilotOffers, validGtin, type MlCatalogItem, type MlSeller } from './ml-pilot';
@@ -62,8 +63,10 @@ async function rosterStep(settings: Settings, departments: string[]) {
   const db = await admin();
   const { client, indexName } = getAlgoliaIndexingConfig();
   const startedAt = settings.roster_started_at ?? new Date().toISOString();
+  // A continuation saved by another search provider cannot be resumed: the roster restarts from its first page.
+  const cursor = settings.roster_cursor && (algoliaEnabled() || settings.roster_cursor.startsWith('{')) ? settings.roster_cursor : null;
   const page = await client.browse<Record<string, unknown>>({ indexName, browseParams: {
-    ...(settings.roster_cursor ? { cursor: settings.roster_cursor } : { query: '', filters: rosterFilter(departments), hitsPerPage: 1000,
+    ...(cursor ? { cursor } : { query: '', filters: rosterFilter(departments), hitsPerPage: 1000,
       attributesToRetrieve: ['objectID', 'gtin', 'department', 'source', 'title', 'itemId', 'popularity_score', 'price'] }),
   } });
   const rows = page.hits.flatMap(hit => {

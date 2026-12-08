@@ -1,4 +1,4 @@
-import { publicSearchClient } from './algolia-public';
+import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { z } from "zod";
 import { selectVisibleOffers } from "./offer-freshness";
 import { interleaveByStore } from "./storefront-mix";
@@ -33,10 +33,8 @@ const RESULTS_PER_PAGE = 40;
 const PUBLIC_OFFER_FILTER = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
 
 function getAlgoliaConfig() {
-  const applicationId = import.meta.env["VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID"];
-  const apiKey = import.meta.env["VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY"];
-  if (!applicationId || !apiKey) throw new Error("A busca inteligente não está configurada.");
-  const client = publicSearchClient(applicationId, apiKey);
+  const { app, key } = publicSearchKeys();
+  const client = publicSearchClient(app, key);
   return {
     indexName: INDEX_NAME,
     client: {

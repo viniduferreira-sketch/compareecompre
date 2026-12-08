@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { publicSearchClient } from './algolia-public';
+import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { getPublicStores } from './partner-stores.functions';
 import { listedStoreCounts, monitoredStores } from './monitored-stores';
 import { listedFilter } from './listing-fields';
@@ -11,9 +11,7 @@ const VISIBLE = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"
 export const monitoredStoresQuery = (listedOnly = false) => queryOptions({
   queryKey: ['monitored-stores-directory', listedOnly], staleTime: 5 * 60 * 1000, gcTime: 15 * 60 * 1000,
   queryFn: async () => {
-    const appId = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
-    const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
-    if (!appId || !key) throw new Error('A contagem de produtos está indisponível.');
+    const { app: appId, key } = publicSearchKeys();
     const now = Date.now();
     const blocked = listedOnly ? await imageBlockedStores() : [];
     const filters = listedOnly ? [`${VISIBLE} AND ${listedFilter(true, now, blocked)}`, `${VISIBLE} AND ${listedFilter(false, now, blocked)}`] : [VISIBLE];

@@ -1,4 +1,5 @@
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "./algolia-indexing.server";
+import { sourceBrowseFilter } from "./search-provider";
 import { mercadoLivreIdentifiers, type CatalogAttribute } from "./product-identifiers";
 import { classifyMeliItemsList, classifyMeliProduct, shouldAbortRevalidation } from "./ml-revalidate";
 import { enrichPopularity } from "./popularity.server";
@@ -189,6 +190,7 @@ export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; 
         query: "",
         attributesToRetrieve: ["objectID", "itemId", "last_synced_at", "source", "title", "imageUrl", "store", "category", "categoryName", "affiliateUrl", "gtin", "brand", "model", "comparison_variant", "site_hidden", "quality_status", "price_review_status", "price", "inStock"],
         hitsPerPage: 1000,
+        ...sourceBrowseFilter("mercadolivre"),
       },
       aggregator: (batch) => {
         for (const hit of batch.hits) {

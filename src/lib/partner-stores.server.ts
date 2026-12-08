@@ -1,5 +1,6 @@
 import { lomadeeRequests } from "./lomadee-client.server";
 import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
+import { algoliaEnabled } from "./search-provider";
 import type { LomadeeBrand } from "./lomadee-catalog";
 import { storeMatches, type StoreControl } from "./partner-stores";
 import { productGroupId, type PopularityRecord } from "./popularity";
@@ -40,6 +41,14 @@ export async function readNetworkStores() {
 export async function readStoreCounts() {
   const { client, indexName } = getAlgoliaIndexingConfig();
   const counts: Record<string, number> = {};
+  if (!algoliaEnabled()) {
+    // One grouped count per partner instead of walking every record.
+    for (const source of ["awin", "lomadee", "mercadolivre"]) {
+      const result = await client.searchSingleIndex({ indexName, searchParams: { query: "", hitsPerPage: 0, distinct: false, facets: ["store"], maxValuesPerFacet: 1000, filters: `source:"${source}"` } });
+      for (const [store, count] of Object.entries(result.facets?.["store"] ?? {})) counts[`${source}:${store}`] = count;
+    }
+    return counts;
+  }
   await client.browseObjects<{ source?: string; store?: string }>({ indexName, browseParams: { attributesToRetrieve: ["source", "store"], hitsPerPage: 1000 }, aggregator: (batch) => { for (const record of batch.hits) { const key = `${record.source ?? "legacy"}:${record.store ?? ""}`; counts[key] = (counts[key] ?? 0) + 1; } } });
   return counts;
 }

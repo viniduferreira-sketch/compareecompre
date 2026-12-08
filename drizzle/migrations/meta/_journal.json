@@ -505,6 +505,27 @@
       "when": 1796412907538,
       "tag": "0071_price_alert_pending_reconfirm",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796770652284,
+      "tag": "0072_catalog_search_postgres",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796771584063,
+      "tag": "0073_catalog_search_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796771801737,
+      "tag": "0074_catalog_search_tuning",
+      "breakpoints": true
     }
   ]
 }

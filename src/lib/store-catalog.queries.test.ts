@@ -5,7 +5,7 @@ vi.mock('./price-drops.functions', () => ({ getPriceDrops: vi.fn(async () => [{ 
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 function setup() {
-  vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'store-test');
+  vi.stubEnv('VITE_SEARCH_PROVIDER', 'algolia'); vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'store-test');
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY', 'public');
   const fetch = vi.fn(async () => new Response(JSON.stringify({ results: [{ hits: [], nbHits: 50000,
     facets: { productType: { 'Tênis': 3000, Camisetas: 1000 }, audience: { Feminino: 2000 }, brand: { Nike: 50000 }, categoryName: { Moda: 49000, Games: 1000 } } }] }), { status: 200 }));

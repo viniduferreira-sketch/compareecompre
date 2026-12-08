@@ -1,23 +1,20 @@
 import { queryOptions } from '@tanstack/react-query';
-import { publicSearchClient } from './algolia-public';
+import { getPublicProduct, publicSearchClient, publicSearchKeys } from './algolia-public';
 import { getPublicStores } from './partner-stores.functions';
 import { selectVisibleOffers } from './offer-freshness';
 import { RELATED_CONFIG, RELATED_VISIBILITY, selectRelated, alternativeProductType, typeSearchTerm, chooseCategoryBlock, type RelatedHit } from './related-products';
 
 const indexName = 'produtos_mercado_livre';
 function config() {
-  const appId = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
-  const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
-  if (!appId || !key) throw new Error('Produtos relacionados indisponíveis.');
+  const { app: appId, key } = publicSearchKeys();
   return { appId, key, client: publicSearchClient(appId, key) };
 }
 export const relatedCurrentQuery = (id: string) => queryOptions({
   queryKey: ['related-current', id], staleTime: 300000,
   queryFn: async (): Promise<RelatedHit> => {
-    const { appId, key } = config();
-    const response = await fetch(`https://${appId}-dsn.algolia.net/1/indexes/${indexName}/${encodeURIComponent(id)}`, { headers: { 'X-Algolia-Application-Id': appId, 'X-Algolia-API-Key': key } });
-    if (!response.ok) throw new Error('Produto relacionado indisponível.');
-    return response.json();
+    const hit = await getPublicProduct<RelatedHit>(id, indexName);
+    if (!hit) throw new Error('Produto relacionado indisponível.');
+    return hit;
   },
 });
 

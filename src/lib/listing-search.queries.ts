@@ -1,9 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
-import { publicSearchClient } from './algolia-public';
+import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { RELATED_VISIBILITY, SEARCH_VISIBILITY, relatedOffer, type RelatedHit } from './related-products';
 import { listedFilter, PHOTO_FIRST } from './listing-fields';
 import { imageBlockedStores } from './image-blocked-stores';
 import { PUBLIC_PRODUCT_ATTRIBUTES, PUBLIC_PRODUCT_INDEX } from './public-product-search';
+import { algoliaEnabled } from './search-provider';
 import { categorySlug, PRODUCT_CATEGORIES, type CategorySearch } from './category-pages';
 import { actualDiscount } from './catalog-pages';
 import type { Offer } from './search-offers';
@@ -26,9 +27,7 @@ type Facets = Record<string, Record<string, number>> | undefined;
 type SearchRequest = Record<string, unknown> & { indexName: string };
 
 function searchClient() {
-  const app = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
-  const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
-  if (!app || !key) throw new Error('A busca não está configurada.');
+  const { app, key } = publicSearchKeys();
   return publicSearchClient(app, key);
 }
 async function run(requests: SearchRequest[]) {
@@ -92,6 +91,9 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
     ...(single && !scope.type ? { facetFilters: [[`department_type:${departmentTypeValue(single.department, single.type)}`]] } : {}),
   });
   type Result = Awaited<ReturnType<typeof run>>[number];
+  const grouped = !algoliaEnabled();
+  const priceBands = PRICE_SHORTCUTS.map(band => join([band.min ? `price >= ${band.min}` : '', band.max ? `price <= ${band.max}` : '']));
+  const discountBands = DISCOUNT_OPTIONS.map(value => `discountPercent >= ${value}`);
   const execute = async (fresh: boolean) => {
     let coverage: Result | null = null;
     attributeParts = [];
@@ -111,14 +113,16 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
     const requests: SearchRequest[] = [
       request(fresh, null, { indexName: indexFor(input.sort), ...(blocked.length && (input.sort ?? 'relevance') === 'relevance' ? { optionalFilters: PHOTO_FIRST } : {}), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
       ...disjunctive.map(id => request(fresh, id, { facets: [id === 'types' ? 'department_type' : id] })),
-      ...PRICE_SHORTCUTS.map(band => request(fresh, 'price', {}, join([band.min ? `price >= ${band.min}` : '', band.max ? `price <= ${band.max}` : '']))),
-      ...DISCOUNT_OPTIONS.map(value => request(fresh, 'discount', {}, `discountPercent >= ${value}`)),
+      // The database counts every price band (and every discount threshold) in one reading; Algolia needs one request each.
+      ...(grouped ? [request(fresh, 'price', { counts: priceBands })] : priceBands.map(band => request(fresh, 'price', {}, band))),
+      ...(grouped ? [request(fresh, 'discount', { counts: discountBands })] : discountBands.map(band => request(fresh, 'discount', {}, band))),
       ...attributeDisjunctive.map(key => request(fresh, key, { facets: [key] })),
       ...(attributeKeys.length && !coverage ? [coverageRequest(fresh)] : []),
     ];
     const results = await run(requests);
     const main = results[0]!;
-    const attributeOffset = 1 + disjunctive.length + PRICE_SHORTCUTS.length + DISCOUNT_OPTIONS.length;
+    const priceSize = grouped ? 1 : priceBands.length, discountSize = grouped ? 1 : discountBands.length;
+    const attributeOffset = 1 + disjunctive.length + priceSize + discountSize;
     coverage ??= attributeKeys.length ? results[attributeOffset + attributeDisjunctive.length] ?? null : null;
     const facetsOf = (id: (typeof disjunctive)[number]): Facets => (results[1 + disjunctive.indexOf(id)] ?? main).facets as Facets;
     const pick = (id: (typeof disjunctive)[number]) => (disjunctive.includes(id) ? facetsOf(id) : main.facets as Facets);
@@ -128,8 +132,8 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
       brands: facetCounts(pick('brand')?.['brand']),
       stores: facetCounts(pick('store')?.['store']),
       freeShipping: pick('freeShipping')?.['freeShipping']?.['true'] ?? 0,
-      prices: PRICE_SHORTCUTS.map((band, i) => ({ label: band.label, min: band.min, max: band.max, count: results[offset + i]?.nbHits ?? 0 })),
-      discounts: DISCOUNT_OPTIONS.map((value, i) => ({ value, count: results[offset + PRICE_SHORTCUTS.length + i]?.nbHits ?? 0 })),
+      prices: PRICE_SHORTCUTS.map((band, i) => ({ label: band.label, min: band.min, max: band.max, count: (grouped ? results[offset]?.counts?.[i] : results[offset + i]?.nbHits) ?? 0 })),
+      discounts: DISCOUNT_OPTIONS.map((value, i) => ({ value, count: (grouped ? results[offset + priceSize]?.counts?.[i] : results[offset + priceSize + i]?.nbHits) ?? 0 })),
       attributes: attributeFacets(attributeKeys, coverage, key => {
         const index = attributeDisjunctive.indexOf(key);
         return ((index >= 0 ? results[attributeOffset + index] : main)?.facets as Facets)?.[key];
@@ -188,15 +192,18 @@ export const listingQuery = (input: { scope: ListingScope; search: CategorySearc
 /** Products per department and per type (same listing rules); drives the menu, home links, type pages and sitemap. */
 export async function fetchDepartmentTaxonomy(): Promise<DepartmentTaxonomy> {
   const blocked = await imageBlockedStores();
-  const request = (department: string, fresh: boolean): SearchRequest => ({ indexName: PUBLIC_PRODUCT_INDEX, query: '', hitsPerPage: 0, distinct: 1, facetingAfterDistinct: true, facets: ['department_type'], maxValuesPerFacet: 1000, filters: baseFilter({ department }, fresh, blocked) });
-  const results = await run(PRODUCT_CATEGORIES.map(c => request(c.name, true)));
-  const stale: Array<string | null> = PRODUCT_CATEGORIES.map((c, i) => results[i]?.nbHits ? null : c.name);
-  const retry = stale.filter((name): name is string => name !== null);
-  const retried = retry.length ? await run(retry.map(name => request(name, false))) : [];
-  return PRODUCT_CATEGORIES.map((c, i) => {
-    const result = stale[i] ? retried[retry.indexOf(c.name)] : results[i];
+  const common = { indexName: PUBLIC_PRODUCT_INDEX, query: '', hitsPerPage: 0, distinct: 1, facetingAfterDistinct: true, maxValuesPerFacet: 1000 };
+  // One reading of the listed catalogue gives every department total and every type count.
+  const [all] = await run([{ ...common, facets: ['department', 'department_type'], filters: baseFilter({}, true, blocked) }]);
+  const totals = all?.facets?.['department'] ?? {};
+  // Departments with nothing synchronized recently show (and count) their older offers instead.
+  const retry = PRODUCT_CATEGORIES.filter(c => !totals[c.name]).map(c => c.name);
+  const retried = retry.length ? await run(retry.map(name => ({ ...common, facets: ['department_type'], filters: baseFilter({ department: name }, false, blocked) }))) : [];
+  return PRODUCT_CATEGORIES.map(c => {
+    const stale = retry.indexOf(c.name);
+    const result = stale >= 0 ? retried[stale] : all;
     const types = typeCounts(result?.facets?.['department_type']).filter(t => t.department === c.name);
-    return { department: c.name, slug: c.slug, total: result?.nbHits ?? 0, types: types.map(t => ({ type: t.type, slug: typeSlug(t.type), count: t.count, page: hasTypePage(t.type, t.count) })) };
+    return { department: c.name, slug: c.slug, total: stale >= 0 ? result?.nbHits ?? 0 : totals[c.name] ?? 0, types: types.map(t => ({ type: t.type, slug: typeSlug(t.type), count: t.count, page: hasTypePage(t.type, t.count) })) };
   });
 }
 export const departmentTaxonomyQuery = () => queryOptions({ queryKey: ['department-taxonomy'], staleTime: 5 * 60_000, queryFn: fetchDepartmentTaxonomy });

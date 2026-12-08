@@ -1,4 +1,4 @@
-import { publicSearchClient } from './algolia-public';
+import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { RELATED_VISIBILITY, type RelatedHit } from './related-products';
 
 export const PUBLIC_PRODUCT_INDEX = 'produtos_mercado_livre';
@@ -9,9 +9,7 @@ export async function searchPublicProducts(options: {
   query?: string; page?: number; limit?: number; priceOrder?: boolean; priceDescending?: boolean;
   filters?: string; facetFilters?: string[][]; facets?: string[]; extraAttributes?: string[];
 }) {
-  const app = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
-  const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
-  if (!app || !key) throw new Error('A busca não está configurada.');
+  const { app, key } = publicSearchKeys();
   const { results } = await publicSearchClient(app, key).searchForHits<RelatedHit>({ requests: [{
     indexName: PUBLIC_PRODUCT_INDEX + (options.priceDescending ? '_price_desc' : options.priceOrder ? '_price_asc' : ''),
     query: (options.query ?? '').trim().slice(0, 120),

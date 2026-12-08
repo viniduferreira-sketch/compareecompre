@@ -1,4 +1,5 @@
 import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
+import { sourceBrowseFilter } from "./search-provider";
 import {
   ML_QUALITY_CONFIG,
   groupKeyOf,
@@ -94,6 +95,7 @@ export async function evaluateMercadoLivreQuality(options: { limit?: number } = 
     browseParams: {
       attributesToRetrieve: ["objectID", "title", "price", "brand", "categoryName", "imageUrl", "affiliateUrl", "source", "status"],
       hitsPerPage: 1000,
+      ...sourceBrowseFilter("mercadolivre"),
     },
     aggregator: (batch) => {
       for (const hit of batch.hits) {

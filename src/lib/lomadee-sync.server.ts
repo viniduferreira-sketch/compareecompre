@@ -1,4 +1,5 @@
 import { getAlgoliaIndexingConfig, ensureIdentifierFacets } from "./algolia-indexing.server";
+import { algoliaEnabled } from "./search-provider";
 import { withAlgoliaConnectionRetry } from "./algolia-connection";
 import { lomadeeObjectId, normalizeLomadeeProduct, lomadeeDiscardReason, type LomadeeBrand, type LomadeeProduct, type NormalizedLomadeeProduct } from "./lomadee-catalog";
 import { addDiscard, type DiscardReasons } from "./import-discards";
@@ -96,12 +97,14 @@ export async function runLomadeeSync(options: { couponsOnly?: boolean } = {}): P
         if (ready.length) {
           const { preserveGroupAttributes } = await import('./listing-fields.server');
           const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(ready)), controls.data ?? []))));
-          const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "lomadee", record, last_synced_at: now })), { onConflict: "object_id" });
-          if (saved.error) throw new Error("Falha ao salvar produtos da Lomadee.");
-          // Compared with the index before it is overwritten.
+          // Compared with the stored records before they are overwritten.
           const { recordAttributeLoss } = await import('./attribute-audit.server');
           await recordAttributeLoss('lomadee', enriched, { importId: job.id });
-          await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
+          // The catalogue table is the source of truth; the search tables follow it by trigger.
+          const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "lomadee", record, last_synced_at: now })), { onConflict: "object_id" });
+          if (saved.error) throw new Error("Falha ao salvar produtos da Lomadee.");
+          // Only the optional Algolia provider needs a second write.
+          if (algoliaEnabled()) await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
           indexed += ready.length;
         }
         const pages = json.meta?.totalPages ?? json.pagination?.totalPages;

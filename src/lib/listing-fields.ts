@@ -29,8 +29,8 @@ export function withListingFields<T extends { imageUrl?: string | null | undefin
 
 /** Filter for listings whose counts must match what is shown; `freshOnly` applies the 48-hour rule. */
 export function listedFilter(freshOnly: boolean, now = Date.now(), imageBlockedStores: readonly string[] = []) {
-  // Rounded to the minute so cached queries share one cutoff.
-  const cutoff = Math.floor((now - OFFER_FRESHNESS_HOURS * 3600_000) / 60_000) * 60;
+  // Rounded to ten minutes so repeated listings share one cutoff (and one cached database answer).
+  const cutoff = Math.floor((now - OFFER_FRESHNESS_HOURS * 3600_000) / 600_000) * 600;
   return [photoFilter(imageBlockedStores), freshOnly ? `last_synced_ts >= ${cutoff}` : ''].filter(Boolean).join(' AND ');
 }
 
