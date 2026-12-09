@@ -3,7 +3,7 @@ import type { Database, Json } from '@/integrations/supabase/types';
 import { toCatalogRequest, toCatalogResponse, type CatalogRequest, type CatalogResponse } from './catalog-filter';
 
 /** Requests per database call: small groups run side by side, so no single call adds up to the database time limit. */
-const CHUNK = 2;
+const CHUNK = 3;
 
 function publicClient() {
   const url = process.env['SUPABASE_URL'], key = process.env['SUPABASE_PUBLISHABLE_KEY'];
@@ -25,9 +25,12 @@ export async function runCatalogRequests<T>(requests: CatalogRequest[], options:
   const db = options.privileged ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : publicClient();
   const chunks: CatalogRequest[][] = [];
   for (let i = 0; i < requests.length; i += CHUNK) chunks.push(requests.slice(i, i + CHUNK));
-  const answers = await Promise.all(chunks.map(async chunk => {
+  const execute = async (chunk: CatalogRequest[]) => {
     const started = Date.now();
-    const { data, error } = await db.rpc('catalog_search_multi', { _requests: chunk as unknown as Json, _fresh: options.privileged === true });
+    const call = () => db.rpc('catalog_search_multi', { _requests: chunk as unknown as Json, _fresh: options.privileged === true });
+    let { data, error } = await call();
+    // A reading that hit the database time limit is tried once more: the first attempt leaves its data in memory.
+    if (error?.code === '57014') ({ data, error } = await call());
     const elapsed = Date.now() - started;
     // Slow or failed database searches are logged with their shape (never visitor data) so they can be tuned.
     if (error || elapsed > 1500) console.warn('Catalog search slow', elapsed, JSON.stringify(chunk.map(r => ({ q: r.q, limit: r.limit, facets: r.facets, counts: r.counts?.length, where: JSON.stringify(r.where).slice(0, 160) }))).slice(0, 900));
@@ -36,6 +39,12 @@ export async function runCatalogRequests<T>(requests: CatalogRequest[], options:
       throw new Error('Não foi possível carregar os produtos.');
     }
     return Array.isArray(data) ? data : [];
+  };
+  // At most two database calls at a time: more only compete with each other on a small database.
+  const answers: unknown[][] = new Array(chunks.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(2, chunks.length) }, async () => {
+    for (let index = next++; index < chunks.length; index = next++) answers[index] = await execute(chunks[index]!);
   }));
   return answers.flat().map(raw => toCatalogResponse<T>(raw));
 }

@@ -547,6 +547,13 @@
       "when": 1796774808805,
       "tag": "0077_catalog_search_per_store",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796775069662,
+      "tag": "0078_catalog_search_attrs_join",
+      "breakpoints": true
     }
   ]
 }

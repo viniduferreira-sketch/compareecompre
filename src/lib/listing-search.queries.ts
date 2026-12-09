@@ -110,33 +110,37 @@ export async function fetchListing(input: { scope: ListingScope; search: Categor
     }
     const disjunctive = (['types', 'brand', 'store', 'freeShipping'] as const).filter(id => parts[id].length);
     const attributeDisjunctive = attributeParts.map(([key]) => key);
+    // The database answers several questions in one reading: when no price (or discount) is chosen, the band counts
+    // ride on the main request, and with no filter chosen at all the main request also gives the attribute coverage.
+    const priceOnMain = grouped && !parts.price, discountOnMain = grouped && !parts.discount;
+    const coverageOnMain = grouped && attributeKeys.length > 0 && !coverage && !disjunctive.length && !attributeDisjunctive.length && priceOnMain && discountOnMain;
+    const mainCounts = [...(priceOnMain ? priceBands : []), ...(discountOnMain ? discountBands : [])];
     const requests: SearchRequest[] = [
-      request(fresh, null, { indexName: indexFor(input.sort), ...(blocked.length && (input.sort ?? 'relevance') === 'relevance' ? { optionalFilters: PHOTO_FIRST } : {}), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'] }),
-      ...disjunctive.map(id => request(fresh, id, { facets: [id === 'types' ? 'department_type' : id] })),
-      // The database counts every price band (and every discount threshold) in one reading; Algolia needs one request each.
-      ...(grouped ? [request(fresh, 'price', { counts: priceBands })] : priceBands.map(band => request(fresh, 'price', {}, band))),
-      ...(grouped ? [request(fresh, 'discount', { counts: discountBands })] : discountBands.map(band => request(fresh, 'discount', {}, band))),
-      ...attributeDisjunctive.map(key => request(fresh, key, { facets: [key] })),
-      ...(attributeKeys.length && !coverage ? [coverageRequest(fresh)] : []),
+      request(fresh, null, { indexName: indexFor(input.sort), ...(blocked.length && (input.sort ?? 'relevance') === 'relevance' ? { optionalFilters: PHOTO_FIRST } : {}), page: page - 1, hitsPerPage: pageSize, facets: ['department_type', 'brand', 'store', 'freeShipping', ...attributeKeys, ...(coverageOnMain ? ['attr_present'] : [])], attributesToRetrieve: [...PUBLIC_PRODUCT_ATTRIBUTES, 'department', 'site_type'], ...(mainCounts.length ? { counts: mainCounts } : {}) }),
     ];
+    const add = (...items: SearchRequest[]) => { const at = requests.length; requests.push(...items); return at; };
+    const disjunctiveAt = add(...disjunctive.map(id => request(fresh, id, { facets: [id === 'types' ? 'department_type' : id] })));
+    const priceAt = priceOnMain ? -1 : add(...(grouped ? [request(fresh, 'price', { counts: priceBands })] : priceBands.map(band => request(fresh, 'price', {}, band))));
+    const discountAt = discountOnMain ? -1 : add(...(grouped ? [request(fresh, 'discount', { counts: discountBands })] : discountBands.map(band => request(fresh, 'discount', {}, band))));
+    const attributeAt = add(...attributeDisjunctive.map(key => request(fresh, key, { facets: [key] })));
+    const coverageAt = attributeKeys.length && !coverage && !coverageOnMain ? add(coverageRequest(fresh)) : -1;
     const results = await run(requests);
     const main = results[0]!;
-    const priceSize = grouped ? 1 : priceBands.length, discountSize = grouped ? 1 : discountBands.length;
-    const attributeOffset = 1 + disjunctive.length + priceSize + discountSize;
-    coverage ??= attributeKeys.length ? results[attributeOffset + attributeDisjunctive.length] ?? null : null;
-    const facetsOf = (id: (typeof disjunctive)[number]): Facets => (results[1 + disjunctive.indexOf(id)] ?? main).facets as Facets;
+    coverage ??= coverageOnMain ? main : coverageAt >= 0 ? results[coverageAt] ?? null : null;
+    const facetsOf = (id: (typeof disjunctive)[number]): Facets => (results[disjunctiveAt + disjunctive.indexOf(id)] ?? main).facets as Facets;
     const pick = (id: (typeof disjunctive)[number]) => (disjunctive.includes(id) ? facetsOf(id) : main.facets as Facets);
-    const offset = 1 + disjunctive.length;
+    const priceCount = (index: number) => (priceOnMain ? main.counts?.[index] : grouped ? results[priceAt]?.counts?.[index] : results[priceAt + index]?.nbHits) ?? 0;
+    const discountCount = (index: number) => (discountOnMain ? main.counts?.[(priceOnMain ? priceBands.length : 0) + index] : grouped ? results[discountAt]?.counts?.[index] : results[discountAt + index]?.nbHits) ?? 0;
     const facets: ListingFacets = {
       types: typeCounts(pick('types')?.['department_type']),
       brands: facetCounts(pick('brand')?.['brand']),
       stores: facetCounts(pick('store')?.['store']),
       freeShipping: pick('freeShipping')?.['freeShipping']?.['true'] ?? 0,
-      prices: PRICE_SHORTCUTS.map((band, i) => ({ label: band.label, min: band.min, max: band.max, count: (grouped ? results[offset]?.counts?.[i] : results[offset + i]?.nbHits) ?? 0 })),
-      discounts: DISCOUNT_OPTIONS.map((value, i) => ({ value, count: (grouped ? results[offset + priceSize]?.counts?.[i] : results[offset + priceSize + i]?.nbHits) ?? 0 })),
+      prices: PRICE_SHORTCUTS.map((band, index) => ({ label: band.label, min: band.min, max: band.max, count: priceCount(index) })),
+      discounts: DISCOUNT_OPTIONS.map((value, index) => ({ value, count: discountCount(index) })),
       attributes: attributeFacets(attributeKeys, coverage, key => {
         const index = attributeDisjunctive.indexOf(key);
-        return ((index >= 0 ? results[attributeOffset + index] : main)?.facets as Facets)?.[key];
+        return ((index >= 0 ? results[attributeAt + index] : main)?.facets as Facets)?.[key];
       }, { numericSizes: single?.type === 'Tênis' }),
     };
     return { main, facets };
