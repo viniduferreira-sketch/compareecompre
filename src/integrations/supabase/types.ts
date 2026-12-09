@@ -36,6 +36,25 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_catalog_snapshot: {
+        Row: {
+          id: boolean
+          refreshed_at: string
+          summary: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          refreshed_at: string
+          summary: NonNullable<Json>
+        }
+        Update: {
+          id?: boolean
+          refreshed_at?: string
+          summary?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       affiliate_settings: {
         Row: {
           monthly_goal: number
@@ -2631,6 +2650,7 @@ export type Database = {
     }
     Functions: {
       admin_add_admin: { Args: { _email: string }; Returns: undefined }
+      admin_catalog_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_dashboard_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2912,6 +2932,10 @@ export type Database = {
       record_telegram_visit: {
         Args: { _device: string; _post_id: string }
         Returns: boolean
+      }
+      refresh_admin_catalog_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       refresh_price_drops_cache: {
         Args: Record<PropertyKey, never>

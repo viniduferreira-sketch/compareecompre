@@ -52,3 +52,5 @@
 - Image-blocked stores (partner_stores.images_enabled=false) are exempted from the photo rule only via photoFilter/listedFilter's store list (image-blocked-stores.ts, 5-min cache) and ranked last with optionalFilters PHOTO_FIRST; rails, banners, drops and blog keep the plain photo filter.
 
 - Product search runs on PostgreSQL by default (src/lib/search-provider.ts; only SEARCH_PROVIDER/VITE_SEARCH_PROVIDER="algolia" reactivates Algolia). partner_catalog is the source of truth for every partner, Mercado Livre included; catalog_search tables follow it by trigger and are read through the catalog_search RPCs. This supersedes earlier rules sending search or indexing to Algolia; details in src/lib/AGENTS.md.
+
+- The admin overview reads the admin-only catalog snapshot, refreshed hourly in SQL; opening or refreshing the dashboard must never invoke catalog search or enumerate product rows.
