@@ -1,28 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
-import type { Database, Json } from '@/integrations/supabase/types';
+import type { Json } from '@/integrations/supabase/types';
 import { toCatalogRequest, toCatalogResponse, type CatalogRequest, type CatalogResponse } from './catalog-filter';
 
 /** Requests per database call: small groups run side by side, so no single call adds up to the database time limit. */
 const CHUNK = 3;
 
-function publicClient() {
-  const url = process.env['SUPABASE_URL'], key = process.env['SUPABASE_PUBLISHABLE_KEY'];
-  if (!url || !key) throw new Error('A busca não está configurada.');
-  return createClient<Database>(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: { fetch: (input, init) => {
-      const headers = new Headers(init?.headers);
-      if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
-      headers.set('apikey', key);
-      return fetch(input, { ...init, headers });
-    } },
-  });
-}
-
 /** Runs already-translated requests in the database search function, keeping their order. */
 export async function runCatalogRequests<T>(requests: CatalogRequest[], options: { privileged?: boolean } = {}): Promise<Array<CatalogResponse<T>>> {
   if (!requests.length) return [];
-  const db = options.privileged ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : publicClient();
+  // The database search functions accept calls from the server only; visitors reach them through the validated server function.
+  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
   const chunks: CatalogRequest[][] = [];
   for (let i = 0; i < requests.length; i += CHUNK) chunks.push(requests.slice(i, i + CHUNK));
   const execute = async (chunk: CatalogRequest[]) => {
