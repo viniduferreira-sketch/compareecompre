@@ -232,7 +232,7 @@ export async function fetchCategoryStoreBanners(department: string): Promise<Sto
   const stores = qualifyingStores(facetCounts(facets?.facets?.['store']));
   if (!stores.length) return [];
   const quoted = (value: string) => `store:"${value.replace(/"/g, '\\"')}"`;
-  const results = await run(stores.map(store => ({ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 500, facets: ['department_type'], filters: join([baseFilter({ department }, true), quoted(store.value)]), attributesToRetrieve: ['imageUrl', 'title', 'price', 'originalPrice', 'last_synced_at'] })));
+  const results = await run(stores.map(store => ({ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: algoliaEnabled() ? 500 : 60, facets: ['department_type'], filters: join([baseFilter({ department }, true), quoted(store.value)]), attributesToRetrieve: ['imageUrl', 'title', 'price', 'originalPrice', 'last_synced_at'] })));
   const topTypes = stores.map((_, i) => typeCounts(results[i]?.facets?.['department_type']).filter(t => t.department === department).sort((a, b) => b.count - a.count)[0]?.type ?? null);
   // The photo comes from the store's strongest type, so the picture matches the banner title.
   const photos = await run(stores.map((store, i) => ({ indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 6, filters: join([baseFilter({ department }, true), quoted(store.value), topTypes[i] ? `department_type:"${departmentTypeValue(department, topTypes[i]!).replace(/"/g, '\\"')}"` : undefined]), attributesToRetrieve: ['imageUrl', 'title'] })));

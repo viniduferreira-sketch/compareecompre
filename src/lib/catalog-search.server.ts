@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { toCatalogRequest, toCatalogResponse, type CatalogRequest, type CatalogResponse } from './catalog-filter';
 
-/** Requests per database call; a listing sends a handful, so most pages need a single call. */
-const CHUNK = 6;
+/** Requests per database call: small groups run side by side, so no single call adds up to the database time limit. */
+const CHUNK = 2;
 
 function publicClient() {
   const url = process.env['SUPABASE_URL'], key = process.env['SUPABASE_PUBLISHABLE_KEY'];
@@ -26,7 +26,11 @@ export async function runCatalogRequests<T>(requests: CatalogRequest[], options:
   const chunks: CatalogRequest[][] = [];
   for (let i = 0; i < requests.length; i += CHUNK) chunks.push(requests.slice(i, i + CHUNK));
   const answers = await Promise.all(chunks.map(async chunk => {
+    const started = Date.now();
     const { data, error } = await db.rpc('catalog_search_multi', { _requests: chunk as unknown as Json, _fresh: options.privileged === true });
+    const elapsed = Date.now() - started;
+    // Slow or failed database searches are logged with their shape (never visitor data) so they can be tuned.
+    if (error || elapsed > 1500) console.warn('Catalog search slow', elapsed, JSON.stringify(chunk.map(r => ({ q: r.q, limit: r.limit, facets: r.facets, counts: r.counts?.length, where: JSON.stringify(r.where).slice(0, 160) }))).slice(0, 900));
     if (error) {
       console.error('Catalog search failed', error.code, error.message);
       throw new Error('Não foi possível carregar os produtos.');

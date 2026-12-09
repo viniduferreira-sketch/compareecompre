@@ -14,7 +14,7 @@ const request = z.object({
   order: z.enum(['relevance', 'price_asc', 'price_desc']).optional(),
   page: z.number().int().min(0).max(1000).optional(), limit: z.number().int().min(0).max(1000).optional(),
   distinct: z.boolean().optional(), facets: z.array(z.string().max(60)).max(40).optional(), maxValues: z.number().int().min(1).max(1000).optional(),
-  attrs: z.array(z.string().max(60)).max(80).optional(), typo: z.boolean().optional(), counts: z.array(node).max(20).optional(),
+  attrs: z.array(z.string().max(60)).max(80).optional(), typo: z.boolean().optional(), counts: z.array(node).max(20).optional(), per: z.number().int().min(1).max(100).optional(),
 }).strict();
 
 /** Public product search: reads only the public catalogue from the site's own database. */

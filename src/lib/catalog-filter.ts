@@ -13,6 +13,8 @@ export type CatalogRequest = {
   page?: number; limit?: number; distinct?: boolean; facets?: string[]; maxValues?: number; attrs?: string[]; typo?: boolean;
   /** Extra counts over the same matches (price bands, discount thresholds); PostgreSQL provider only. */
   counts?: FilterNode[];
+  /** Only the best N hits of each store (PostgreSQL provider only). */
+  per?: number;
 };
 export type CatalogResponse<T> = {
   hits: T[]; nbHits: number; page: number; nbPages: number; hitsPerPage: number;
@@ -142,7 +144,7 @@ export function toCatalogRequest(request: Record<string, unknown>): CatalogReque
   const facets = strings(request['facets']);
   const q = typeof request['query'] === 'string' ? request['query'].trim().slice(0, 120) : '';
   const number = (key: string) => (typeof request[key] === 'number' && Number.isFinite(request[key]) ? Math.max(0, Math.floor(request[key] as number)) : undefined);
-  const limit = number('hitsPerPage'), page = number('page'), maxValues = number('maxValuesPerFacet');
+  const limit = number('hitsPerPage'), page = number('page'), maxValues = number('maxValuesPerFacet'), per = number('perStore');
   return {
     ...(q ? { q } : {}),
     ...(parts.length ? { where: parts.length === 1 ? parts[0]! : { and: parts } } : {}),
@@ -154,6 +156,7 @@ export function toCatalogRequest(request: Record<string, unknown>): CatalogReque
     ...(attrs.length && !attrs.includes('*') ? { attrs: attrs.includes('objectID') ? attrs : ['objectID', ...attrs] } : {}),
     ...(request['typoTolerance'] === false ? { typo: false } : {}),
     ...(counts.length ? { counts } : {}),
+    ...(per ? { per: Math.min(100, per) } : {}),
   };
 }
 

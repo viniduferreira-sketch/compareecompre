@@ -2687,7 +2687,6 @@ export type Database = {
         }[]
       }
       catalog_search: { Args: { _req: Json }; Returns: Json }
-      catalog_search_backfill_step: { Args: { _n: number }; Returns: number }
       catalog_search_multi: {
         Args: { _fresh?: boolean; _requests: Json }
         Returns: Json

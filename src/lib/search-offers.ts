@@ -1,4 +1,5 @@
 import { publicSearchClient, publicSearchKeys } from './algolia-public';
+import { algoliaEnabled } from './search-provider';
 import { z } from "zod";
 import { selectVisibleOffers } from "./offer-freshness";
 import { interleaveByStore } from "./storefront-mix";
@@ -184,7 +185,13 @@ export async function getHomeOffers(): Promise<{
       const storeNames = Object.keys(storesResponse?.facets?.["store"] ?? {}).filter((name) => name && name !== "null");
       const storeGroups = storeNames.length > 0 ? storeNames.map((name) => [[`store:${name}`]]) : [[]];
       // Each rail asks every active store separately, then interleaves, so one big catalog never fills a rail alone.
-      const perStore = (index: string, params: Record<string, unknown>) => client.searchMany<AlgoliaOffer>(storeGroups.map((facetFilters) => ({
+      const perStore = async (index: string, params: Record<string, unknown>): Promise<Array<{ hits: AlgoliaOffer[] }>> => {
+        if (algoliaEnabled()) return perStoreRequests(index, params);
+        // The database returns the best products of every store in one reading.
+        const all = await client.searchSingleIndex<AlgoliaOffer>({ indexName: index, searchParams: { query: "", hitsPerPage: 800, perStore: 10, distinct: 1, attributesToRetrieve: ATTRS, ...params } });
+        return storeNames.length ? storeNames.map((name) => ({ hits: all.hits.filter((hit) => hit.store === name) })) : [{ hits: all.hits }];
+      };
+      const perStoreRequests = (index: string, params: Record<string, unknown>) => client.searchMany<AlgoliaOffer>(storeGroups.map((facetFilters) => ({
           indexName: index,
           searchParams: { query: "", hitsPerPage: 42, distinct: 1, attributesToRetrieve: ATTRS, ...params, ...(facetFilters.length ? { facetFilters } : {}) },
         })));
