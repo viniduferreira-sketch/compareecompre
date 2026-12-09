@@ -439,6 +439,101 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_item_attrs: {
+        Row: {
+          attrs: NonNullable<Json>
+          object_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attrs: NonNullable<Json>
+          object_id: string
+        }
+        Update: {
+          attrs?: NonNullable<Json>
+          object_id?: string
+        }
+        Relationships: []
+      }
+      catalog_items: {
+        Row: {
+          attr_group_pending: boolean | null
+          attributes_version: number | null
+          brand: string | null
+          category_name: string | null
+          department: string | null
+          discount_percent: number | null
+          dk: number
+          free_shipping: boolean | null
+          image_missing: boolean | null
+          last_synced_ts: number
+          medicine: boolean | null
+          object_id: string
+          popularity: number
+          price: number | null
+          price_review_status: string | null
+          product_type: string | null
+          quality_status: string | null
+          site_hidden: boolean | null
+          site_type: string | null
+          source: string
+          status: string | null
+          store: string | null
+          taxonomy_version: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          attr_group_pending?: boolean | null
+          attributes_version?: number | null
+          brand?: string | null
+          category_name?: string | null
+          department?: string | null
+          discount_percent?: number | null
+          dk: number
+          free_shipping?: boolean | null
+          image_missing?: boolean | null
+          last_synced_ts: number
+          medicine?: boolean | null
+          object_id: string
+          popularity?: number
+          price?: number | null
+          price_review_status?: string | null
+          product_type?: string | null
+          quality_status?: string | null
+          site_hidden?: boolean | null
+          site_type?: string | null
+          source: string
+          status?: string | null
+          store?: string | null
+          taxonomy_version?: number | null
+        }
+        Update: {
+          attr_group_pending?: boolean | null
+          attributes_version?: number | null
+          brand?: string | null
+          category_name?: string | null
+          department?: string | null
+          discount_percent?: number | null
+          dk?: number
+          free_shipping?: boolean | null
+          image_missing?: boolean | null
+          last_synced_ts?: number
+          medicine?: boolean | null
+          object_id?: string
+          popularity?: number
+          price?: number | null
+          price_review_status?: string | null
+          product_type?: string | null
+          quality_status?: string | null
+          site_hidden?: boolean | null
+          site_type?: string | null
+          source?: string
+          status?: string | null
+          store?: string | null
+          taxonomy_version?: number | null
+        }
+        Relationships: []
+      }
       catalog_search: {
         Row: {
           attr_group_pending: boolean | null
