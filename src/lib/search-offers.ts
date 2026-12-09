@@ -1,7 +1,9 @@
 import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { algoliaEnabled } from './search-provider';
 import { z } from "zod";
-import { selectVisibleOffers } from "./offer-freshness";
+import { HOME_FRESHNESS_DAYS, selectVisibleOffers } from "./offer-freshness";
+
+const HOME_FRESH = { requireVerifiedWithinDays: HOME_FRESHNESS_DAYS };
 import { interleaveByStore } from "./storefront-mix";
 import { storefrontIdentity, type StorefrontRecord } from "./storefront-record";
 import { getPublicStores } from "./partner-stores.functions";
@@ -258,9 +260,9 @@ export async function getHomeOffers(): Promise<{
       }
 
       return {
-        urgent: interleaveByStore(urgentResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 14, seed),
-        priceDrops: interleaveByStore(priceDropsResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 14, seed + 1),
-        popular: interleaveByStore(popularResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 24, seed + 2),
+        urgent: interleaveByStore(urgentResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 14, seed),
+        priceDrops: interleaveByStore(priceDropsResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 14, seed + 1),
+        popular: interleaveByStore(popularResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 24, seed + 2),
         categoryCovers,
         stores: Object.entries(storesResponse?.facets?.["store"] ?? {})
           .filter(([name]) => name && name !== "null")

@@ -19,10 +19,12 @@ import { Route as ComoComparamosRouteImport } from './routes/como-comparamos'
 import { Route as CompararRouteImport } from './routes/comparar'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as CuponsRouteImport } from './routes/cupons'
+import { Route as FaleConoscoRouteImport } from './routes/fale-conosco'
 import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as QuedasDePrecoRouteImport } from './routes/quedas-de-preco'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
@@ -127,6 +129,11 @@ const CuponsRoute = CuponsRouteImport.update({
   path: '/cupons',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaleConoscoRoute = FaleConoscoRouteImport.update({
+  id: '/fale-conosco',
+  path: '/fale-conosco',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LojasMonitoradasRoute = LojasMonitoradasRouteImport.update({
   id: '/lojas-monitoradas',
   path: '/lojas-monitoradas',
@@ -145,6 +152,11 @@ const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
 const QuedasDePrecoRoute = QuedasDePrecoRouteImport.update({
   id: '/quedas-de-preco',
   path: '/quedas-de-preco',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -455,10 +467,12 @@ export interface FileRoutesByFullPath {
   '/comparar': typeof CompararRoute
   '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -523,10 +537,12 @@ export interface FileRoutesByTo {
   '/comparar': typeof CompararRoute
   '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -592,10 +608,12 @@ export interface FileRoutesById {
   '/comparar': typeof CompararRoute
   '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -663,10 +681,12 @@ export interface FileRouteTypes {
     | '/comparar'
     | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -731,10 +751,12 @@ export interface FileRouteTypes {
     | '/comparar'
     | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -799,10 +821,12 @@ export interface FileRouteTypes {
     | '/comparar'
     | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
     | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
@@ -870,10 +894,12 @@ export interface RootRouteChildren {
   CompararRoute: typeof CompararRoute
   ContatoRoute: typeof ContatoRoute
   CuponsRoute: typeof CuponsRoute
+  FaleConoscoRoute: typeof FaleConoscoRoute
   LojasMonitoradasRoute: typeof LojasMonitoradasRoute
   OfertasRoute: typeof OfertasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   QuedasDePrecoRoute: typeof QuedasDePrecoRoute
+  QuemSomosRoute: typeof QuemSomosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreNosRoute: typeof SobreNosRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
@@ -975,6 +1001,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CuponsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fale-conosco': {
+      id: '/fale-conosco'
+      path: '/fale-conosco'
+      fullPath: '/fale-conosco'
+      preLoaderRoute: typeof FaleConoscoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lojas-monitoradas': {
       id: '/lojas-monitoradas'
       path: '/lojas-monitoradas'
@@ -1001,6 +1034,13 @@ declare module '@tanstack/react-router' {
       path: '/quedas-de-preco'
       fullPath: '/quedas-de-preco'
       preLoaderRoute: typeof QuedasDePrecoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1489,10 +1529,12 @@ const rootRouteChildren: RootRouteChildren = {
   CompararRoute: CompararRoute,
   ContatoRoute: ContatoRoute,
   CuponsRoute: CuponsRoute,
+  FaleConoscoRoute: FaleConoscoRoute,
   LojasMonitoradasRoute: LojasMonitoradasRoute,
   OfertasRoute: OfertasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   QuedasDePrecoRoute: QuedasDePrecoRoute,
+  QuemSomosRoute: QuemSomosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreNosRoute: SobreNosRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,

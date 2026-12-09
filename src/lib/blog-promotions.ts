@@ -12,6 +12,8 @@ export type BlogPromotionArticle = {
   imagem_alt: string;
   publicado_em: string | null;
   category: { nome: string; slug: string } | null;
+  /** Author name, filled only where the block shows it (homepage). */
+  author?: string | null;
 };
 
 export type BlogPromotionCandidate = {

@@ -5,7 +5,7 @@ import { publicShowcases } from './home-showcases.functions';
 import { categoryBySlug } from './category-pages';
 import { GAMES_EXCLUDED_TERMS, selectShowcase } from './home-showcases';
 import { RELATED_VISIBILITY, type RelatedHit } from './related-products';
-import { selectVisibleOffers } from './offer-freshness';
+import { HOME_FRESHNESS_DAYS, selectVisibleOffers } from './offer-freshness';
 import { getPublicStores } from './partner-stores.functions';
 import { normalizeRailText } from './rail-products';
 
@@ -62,7 +62,7 @@ export const homeShowcasesQuery = () => queryOptions({
         queries = storeQueries;
       }
       return showcases.map(showcase => {
-        const hits = results.flatMap((result, index) => queries[index]?.showcase.id === showcase.id ? selectVisibleOffers(result.hits) : []);
+        const hits = results.flatMap((result, index) => queries[index]?.showcase.id === showcase.id ? selectVisibleOffers(result.hits, { requireVerifiedWithinDays: HOME_FRESHNESS_DAYS }) : []);
         const publicHits = hits.filter(hit => Object.hasOwn(stores, hit.store ?? hit.merchant_name ?? hit.loja ?? '') || hit.store === 'Mercado Livre');
         const exclude_terms = showcase.label === 'GAMES' ? GAMES_EXCLUDED_TERMS : [];
         return { ...showcase, hits: selectShowcase(publicHits, categoryBySlug(showcase.category_slug)?.name ?? '', { ...showcase, exclude_terms }) };

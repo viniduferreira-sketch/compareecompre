@@ -28,10 +28,12 @@ function PromotionCard({ post, compact }: { post: BlogPromotionArticle; compact:
             {post.titulo}
           </h3>
           {post.resumo ? <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">{post.resumo}</p> : null}
-          {post.publicado_em ? (
-            <time dateTime={post.publicado_em} className="mt-auto block pt-1 text-xs text-muted-foreground">
-              {blogDate(post.publicado_em)}
-            </time>
+          {post.publicado_em || post.author ? (
+            <p className="mt-auto pt-1 text-xs text-muted-foreground">
+              {post.author ? <span className="font-semibold text-foreground">Por {post.author}</span> : null}
+              {post.author && post.publicado_em ? <span aria-hidden="true"> · </span> : null}
+              {post.publicado_em ? <time dateTime={post.publicado_em}>{blogDate(post.publicado_em)}</time> : null}
+            </p>
           ) : null}
         </div>
       </a>
@@ -58,8 +60,9 @@ export function BlogPromotions({
           <div>
             {isHome ? <p className="mb-1 text-xs font-bold uppercase text-primary">Blog Compare e Compre</p> : null}
             <h2 id={isHome ? "home-blog-title" : "product-blog-title"} className="font-display text-2xl font-extrabold text-foreground">
-              {isHome ? "Dicas para comprar melhor" : "Antes de comprar, leia"}
+              {isHome ? "Guias e Análises do Blog" : "Antes de comprar, leia"}
             </h2>
+            {isHome ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Artigos escritos pela nossa equipe para ajudar você a escolher bem antes de ir à loja.</p> : null}
           </div>
           {isHome ? (
             <a href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
@@ -67,8 +70,8 @@ export function BlogPromotions({
             </a>
           ) : null}
         </div>
-        <div className={cn("grid gap-5", isHome ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-3")}>
-          {posts.map((post) => <PromotionCard key={post.id} post={post} compact={!isHome} />)}
+        <div className={cn("grid gap-5", isHome ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
+          {posts.map((post) => <PromotionCard key={post.id} post={post} compact />)}
         </div>
       </div>
     </section>

@@ -7,10 +7,15 @@ const toArticle = (post: DistributionRow): BlogPromotionArticle => ({
   imagem_alt: post.imagem_alt, publicado_em: post.publicado_em, category: post.category,
 });
 
-/** Homepage "Guias de compra": the six most recent articles, each from a different category. */
+/** Homepage "Guias e Análises do Blog": the four most recent articles, each from a different category, with the author's name. */
 export async function listHomeBlogPromotions() {
-  const { posts } = await publishedPosts();
-  return latestByCategory(posts, 6).map(toArticle);
+  const { db, posts } = await publishedPosts();
+  const chosen = latestByCategory(posts, 4);
+  const authorIds = [...new Set(chosen.flatMap(post => post.autor_id ? [post.autor_id] : []))];
+  const authors = authorIds.length ? await db.from('autores').select('id,nome').in('id', authorIds) : { data: [], error: null };
+  // A failed author read only leaves the name out; the articles still show.
+  if (authors.error) console.error('Home blog authors unavailable', authors.error.message);
+  return chosen.map(post => ({ ...toArticle(post), author: authors.data?.find(author => author.id === post.autor_id)?.nome ?? null }));
 }
 
 /** Product pages: the product's subcategory, else its department (never words of the product title). */

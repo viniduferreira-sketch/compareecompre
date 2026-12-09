@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getHomeBlogPromotions, getProductBlogPromotions } from "./blog-promotions.functions";
 
 export const homeBlogPromotionsQuery = () => queryOptions({
-  queryKey: ["blog-promotions", "home-v2"],
+  queryKey: ["blog-promotions", "home-v3"],
   queryFn: () => getHomeBlogPromotions(),
   staleTime: 5 * 60 * 1000,
 });
