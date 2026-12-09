@@ -91,8 +91,9 @@ export const postgresIndexClient = {
   /** Partial changes merged into stored records; ids that are not in the catalogue are ignored. */
   async partialUpdateObjects(input: { objects: Array<Record<string, unknown>> }) {
     const db = await admin();
-    for (let i = 0; i < input.objects.length; i += 500) {
-      const { error } = await db.rpc('patch_catalog_records', { _updates: input.objects.slice(i, i + 500) as Json });
+    // Small batches: each changed row also refreshes its search and comparison rows inside the same database call.
+    for (let i = 0; i < input.objects.length; i += 200) {
+      const { error } = await db.rpc('patch_catalog_records', { _updates: input.objects.slice(i, i + 200) as Json });
       if (error) throw new Error(`Falha ao atualizar o catálogo: ${error.code} ${error.message}`);
     }
     return [done];

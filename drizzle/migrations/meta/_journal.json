@@ -561,6 +561,13 @@
       "when": 1796775436917,
       "tag": "0079_catalog_search_dedupe_once",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796775718157,
+      "tag": "0080_catalog_search_attr_facets",
+      "breakpoints": true
     }
   ]
 }

@@ -35,7 +35,6 @@ export async function runCatalogRequests<T>(requests: CatalogRequest[], options:
     // Slow or failed database searches are logged with their shape (never visitor data) so they can be tuned.
     if (error || elapsed > 1500) console.warn('Catalog search slow', elapsed, JSON.stringify(chunk.map(r => ({ q: r.q, limit: r.limit, facets: r.facets, counts: r.counts?.length, where: JSON.stringify(r.where).slice(0, 160) }))).slice(0, 900));
     if (error) {
-      (await import('node:fs')).writeFileSync('/tmp/w/slow.json', JSON.stringify(chunk)); // TEMP-DEBUG
       console.error('Catalog search failed', error.code, error.message);
       throw new Error('Não foi possível carregar os produtos.');
     }

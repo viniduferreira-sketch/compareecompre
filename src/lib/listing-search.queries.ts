@@ -214,13 +214,18 @@ export const departmentTaxonomyQuery = () => queryOptions({ queryKey: ['departme
 
 /** Real numbers for a type page introduction: product count, price range, brands and stores. */
 export async function fetchTypeSummary(department: string, type: string) {
-  const filters = baseFilter({ department, type }, true, await imageBlockedStores());
-  const common = { query: '', distinct: 1, facetingAfterDistinct: true, filters };
-  const [facets, cheapest, priciest] = await run([
-    { indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 0, facets: ['brand', 'store'], maxValuesPerFacet: 1000 },
-    { indexName: indexFor('price_asc'), ...common, hitsPerPage: 1, attributesToRetrieve: ['price'] },
-    { indexName: indexFor('price_desc'), ...common, hitsPerPage: 1, attributesToRetrieve: ['price'] },
-  ]);
+  const blocked = await imageBlockedStores();
+  const read = (fresh: boolean) => {
+    const common = { query: '', distinct: 1, facetingAfterDistinct: true, filters: baseFilter({ department, type }, fresh, blocked) };
+    return run([
+      { indexName: PUBLIC_PRODUCT_INDEX, ...common, hitsPerPage: 0, facets: ['brand', 'store'], maxValuesPerFacet: 1000 },
+      { indexName: indexFor('price_asc'), ...common, hitsPerPage: 1, attributesToRetrieve: ['price'] },
+      { indexName: indexFor('price_desc'), ...common, hitsPerPage: 1, attributesToRetrieve: ['price'] },
+    ]);
+  };
+  let [facets, cheapest, priciest] = await read(true);
+  // Same fallback as the list below it: with nothing synchronized recently, describe the older offers it shows.
+  if (!facets?.nbHits) [facets, cheapest, priciest] = await read(false);
   return {
     total: facets?.nbHits ?? 0,
     brands: facetCounts(facets?.facets?.['brand']), stores: facetCounts(facets?.facets?.['store']),
