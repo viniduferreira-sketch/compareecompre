@@ -91,7 +91,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "author", content: "Compare e Compre" },
       { name: "google-site-verification", content: "qTf2cTMkU4LUCRYiH1fddjNLL2PoiQdLVQoXHDViUXM" },
-      { name: "lomadee", content: "2324685" },
       { property: "og:title", content: "Compare e Compre | Preços e ofertas no Brasil" },
       {
         property: "og:description",

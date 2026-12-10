@@ -11,9 +11,9 @@ describe("faturamento", () => {
   });
   it("conversion ignores networks without clicks", () => {
     const stats: StatRow[] = [{ network: "awin", account: "3171077", store: "Nike", period_month: "2026-12-01", clicks: 100, sales: 2, pending_commission: 10, approved_commission: 0, declined_commission: 0, origin: "api" }];
-    const txs: TxRow[] = [{ network: "lomadee", account: "", external_id: "1", store: "Loja", transaction_date: "2026-12-03T12:00:00Z", sale_amount: 50, commission: 5, status: "approved", origin: "api" }];
+    const txs: TxRow[] = [{ network: "mercadolivre", account: "", external_id: "1", store: "Loja", transaction_date: "2026-12-03T12:00:00Z", sale_amount: 50, commission: 5, status: "approved", origin: "api" }];
     const lines = storeLines(stats, txs, "2026-12-01", f);
-    expect(lines.find((l) => l.network === "lomadee")?.clicks).toBeNull();
+    expect(lines.find((l) => l.network === "mercadolivre")?.clicks).toBeNull();
     const t = totals(lines);
     expect(t.sales).toBe(3);
     expect(t.conversion).toBe(0.02);

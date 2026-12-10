@@ -18,11 +18,10 @@ describe('attribute loss per import', () => {
     const now = Date.parse('2026-11-18T12:00:00Z');
     const rows = [
       { source: 'awin', import_id: 'x', checked: 100, without_attributes: 10, lost: 6, lost_examples: [], created_at: '2026-11-18T10:00:00Z' },
-      { source: 'lomadee', import_id: 'y', checked: 100, without_attributes: 10, lost: 5, lost_examples: [], created_at: '2026-11-18T10:00:00Z' },
+      { source: 'mercadolivre', import_id: 'y', checked: 100, without_attributes: 10, lost: 5, lost_examples: [], created_at: '2026-11-18T10:00:00Z' },
     ];
-    const [awin, lomadee, ml] = summarizeAttributeChecks(rows, now);
+    const [awin, ml] = summarizeAttributeChecks(rows, now);
     expect(awin?.alert).toBe(true);
-    expect(lomadee?.alert).toBe(false);
-    expect(ml?.latestAt).toBeNull();
+    expect(ml?.alert).toBe(false);
   });
 });

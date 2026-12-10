@@ -1,7 +1,5 @@
-import { lomadeeRequests } from "./lomadee-client.server";
 import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
 import { algoliaEnabled } from "./search-provider";
-import type { LomadeeBrand } from "./lomadee-catalog";
 import { storeMatches, type StoreControl } from "./partner-stores";
 import { productGroupId, type PopularityRecord } from "./popularity";
 import { applySizeGroupTitles, saveSizeGroupTitles } from "./popularity.server";
@@ -26,24 +24,12 @@ export async function groupingPage(store: StoreControl & { group_variants: boole
   return { count: updates.length, cursor: page.cursor ?? null };
 }
 
-export async function readNetworkStores() {
-  const requests = lomadeeRequests(30);
-  const brands: Array<LomadeeBrand & { id: string; description?: string }> = [];
-  for (let page = 1; page <= 30; page++) {
-    const response = await requests.call<{ data?: Array<LomadeeBrand & { id: string; description?: string }>; meta?: { totalPages?: number }; pagination?: { totalPages?: number } }>(`/affiliate/brands?limit=20&page=${page}`);
-    brands.push(...response.data ?? []);
-    const pages = response.meta?.totalPages ?? response.pagination?.totalPages;
-    if (pages ? page >= pages : (response.data ?? []).length < 20) return brands;
-  }
-  throw new Error("A leitura da rede ultrapassou 30 páginas; nenhum cadastro foi atualizado.");
-}
-
 export async function readStoreCounts() {
   const { client, indexName } = getAlgoliaIndexingConfig();
   const counts: Record<string, number> = {};
   if (!algoliaEnabled()) {
     // One grouped count per partner instead of walking every record.
-    for (const source of ["awin", "lomadee", "mercadolivre"]) {
+    for (const source of ["awin", "mercadolivre"]) {
       const result = await client.searchSingleIndex({ indexName, searchParams: { query: "", hitsPerPage: 0, distinct: false, facets: ["store"], maxValuesPerFacet: 1000, filters: `source:"${source}"` } });
       for (const [store, count] of Object.entries(result.facets?.["store"] ?? {})) counts[`${source}:${store}`] = count;
     }

@@ -38,7 +38,7 @@ function Faturamento() {
 
   return <div className="space-y-8">
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="text-2xl font-bold">Faturamento</h1><p className="text-sm text-muted-foreground">Comissões da Awin, Lomadee e Mercado Livre. Só administradores veem estes dados.</p></div>
+      <div><h1 className="text-2xl font-bold">Faturamento</h1><p className="text-sm text-muted-foreground">Comissões da Awin e do Mercado Livre. Só administradores veem estes dados.</p></div>
       <div className="flex flex-wrap items-center gap-2">
         <select aria-label="Mês" className={select} value={month} onChange={(e) => setMonth(e.target.value)}>{months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}</select>
         <select aria-label="Rede" className={select} value={filters.network} onChange={(e) => setFilters({ network: e.target.value as Network | "all", account: "all" })}><option value="all">Todas as redes</option>{(Object.keys(NETWORK_LABEL) as Network[]).map((n) => <option key={n} value={n}>{NETWORK_LABEL[n]}</option>)}</select>
@@ -47,7 +47,7 @@ function Faturamento() {
     </header>
 
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-      {([["Pendente", brl(t.pending)], ["Aprovado", brl(t.approved)], ["Recusado", brl(t.declined)], ["Cliques", `${t.clicks.toLocaleString("pt-BR")}`], ["Vendas", t.sales.toLocaleString("pt-BR")]] as const).map(([l, v]) => <article key={l} className="rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{l}</p><strong className="mt-2 block text-2xl">{v}</strong>{l === "Cliques" && <p className="mt-1 text-xs text-muted-foreground">Sem a Lomadee, que não informa cliques. Conversão: {pct(t.conversion)}</p>}</article>)}
+      {([["Pendente", brl(t.pending)], ["Aprovado", brl(t.approved)], ["Recusado", brl(t.declined)], ["Cliques", `${t.clicks.toLocaleString("pt-BR")}`], ["Vendas", t.sales.toLocaleString("pt-BR")]] as const).map(([l, v]) => <article key={l} className="rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{l}</p><strong className="mt-2 block text-2xl">{v}</strong>{l === "Cliques" && <p className="mt-1 text-xs text-muted-foreground">Só redes que informam cliques. Conversão: {pct(t.conversion)}</p>}</article>)}
     </section>
 
     <section className="rounded-lg border border-border p-4">
@@ -74,7 +74,7 @@ function Faturamento() {
       <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Comissão por dia</h2>
         <select aria-label="Período do gráfico" className={select} value={days} onChange={(e) => setDays(Number(e.target.value) as 30 | 90)}><option value={30}>30 dias</option><option value={90}>90 dias</option></select></div>
       <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={daily}><CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} /><Tooltip formatter={(v) => brl(Number(v))} /><Bar name="Comissão" dataKey="value" fill="var(--primary)" radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer></div>
-      <p className="text-xs text-muted-foreground">Usa as transações (Awin, Lomadee e CSV do Mercado Livre). Lançamentos mensais não têm dia e ficam fora do gráfico.</p>
+      <p className="text-xs text-muted-foreground">Usa as transações (Awin e CSV do Mercado Livre). Lançamentos mensais não têm dia e ficam fora do gráfico.</p>
     </section>
 
     <section className="overflow-x-auto">
@@ -91,7 +91,7 @@ function Faturamento() {
 
     <section>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3"><h2 className="text-sm font-semibold">Última atualização de cada fonte</h2>
-        <AdminAction size="sm" variant="outline" description="Busca agora as duas contas Awin e a Lomadee (últimos 90 dias). Roda sozinho 4 vezes por dia." onClick={async () => { const r = await runEarningsSyncNow(); const bad = r.results.filter((x) => !x.ok); bad.length ? toast.error(`Falhou: ${bad.map((b) => b.key).join(", ")}`) : toast.success("Fontes atualizadas."); await refresh(); }}>Atualizar agora</AdminAction></div>
+        <AdminAction size="sm" variant="outline" description="Busca agora as duas contas Awin (últimos 90 dias). Roda sozinho 4 vezes por dia." onClick={async () => { const r = await runEarningsSyncNow(); const bad = r.results.filter((x) => !x.ok); bad.length ? toast.error(`Falhou: ${bad.map((b) => b.key).join(", ")}`) : toast.success("Fontes atualizadas."); await refresh(); }}>Atualizar agora</AdminAction></div>
       <ul className="divide-y divide-border rounded-lg border border-border text-sm">{data.sources.map((s) => <li key={s.key} className="flex flex-wrap justify-between gap-2 p-3"><span>{s.label}</span><span className="text-muted-foreground">{when(s.last_success_at)}{s.last_error && <span className="ml-2 text-destructive">Última tentativa falhou: {s.last_error}</span>}</span></li>)}</ul>
     </section>
   </div>;

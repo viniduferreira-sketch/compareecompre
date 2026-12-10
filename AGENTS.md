@@ -19,7 +19,7 @@
 - Use a native required checkbox for waiting-list consent to preserve browser validation without introducing the Radix checkbox dependency into the homepage runtime.
 - Server-side Algolia access (sync, product Q&A, sitemap) goes through getAlgoliaIndexingConfig in src/lib/algolia-indexing.server.ts with the fixed index name; the connection key is gateway-only and fails as a direct Algolia key.
 - Run Awin streaming ingestion in GitHub Actions, posting bounded batches to OIDC-verified server routes; persist before indexing and qualify Awin IDs to avoid collisions with other partners.
-- Lomadee sync uses one shared per-run request budget for brands, coupons and products, persisting merchant/page/item cursors and visiting authorized stores round-robin so large catalogs cannot starve other stores; product Custom links are reused only while the destination is unchanged.
+- Lomadee was removed as a partner (2026-12-10): no importer, schedule, admin control or stored rows remain; do not reintroduce it without an explicit request.
 - Coupons live separately from product search and retain partner source, official merchant identity, exact code, validity and provider-issued tracked links; only currently valid, authorized coupons are publicly readable.
 - Use the shared BrandLogo home link for all visual brand placements, with a separate contrast asset for dark surfaces; browser icons are global root-head links to actual public files.
 - Compare via cached public database projection by GTIN or complete structured brand/model variant evidence, never titles; sync persists comparison_key separately from store group_key. Ratings stay real.

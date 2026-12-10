@@ -14,7 +14,7 @@ import {storeSlug} from '@/lib/store-pages';
 import { DESCRIPTION_SUMMARY_BLOCKS, descriptionBlocks, type DescriptionBlock } from '@/lib/product-description';
 import { useMemo, useState } from 'react';
 
-const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "Awin", lomadee: "Lomadee" };
+const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "Awin" };
 
 export function RatingStars({ rating }: { rating: { value: number; count: number; source: string } }) {
   const label = `${rating.value.toFixed(1).replace(".", ",")} de 5 estrelas, ${rating.count} avaliações`;

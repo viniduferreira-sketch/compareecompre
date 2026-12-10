@@ -1,7 +1,7 @@
 // Pure rules for the Faturamento panel: status mapping, CSV parsing and monthly aggregation.
-export type Network = "awin" | "lomadee" | "mercadolivre";
+export type Network = "awin" | "mercadolivre";
 export type EarningStatus = "pending" | "approved" | "declined";
-export const NETWORK_LABEL: Record<Network, string> = { awin: "Awin", lomadee: "Lomadee", mercadolivre: "Mercado Livre" };
+export const NETWORK_LABEL: Record<Network, string> = { awin: "Awin", mercadolivre: "Mercado Livre" };
 export const DEFAULT_MONTHLY_GOAL = 1621;
 export const AWIN_ACCOUNTS = [{ id: "3171077", label: "3171077 (CNPJ)" }, { id: "3122101", label: "3122101 (PF)" }] as const;
 
@@ -81,7 +81,7 @@ const matches = (r: { network: Network; account: string }, f: Filters) => (f.net
 export type StoreLine = { network: Network; store: string; clicks: number | null; sales: number; pending: number; approved: number; declined: number; commission: number; conversion: number | null; approval: number | null };
 
 /**
- * Builds month rows per store. Awin uses its advertiser report; Lomadee and Mercado Livre CSV are
+ * Builds month rows per store. Awin uses its advertiser report; Mercado Livre CSV rows are
  * summed from transactions; a manual Mercado Livre month replaces its CSV rows for that month.
  */
 export function storeLines(stats: StatRow[], txs: TxRow[], month: string, f: Filters): StoreLine[] {

@@ -1,6 +1,5 @@
 // Per-network adapters for the Faturamento panel. Tokens are read only here, on the server.
 import { AWIN_ACCOUNTS, monthKey, normalizeStatus, type StatRow, type TxRow } from "./affiliate-earnings";
-import { lomadeeRequests } from "./lomadee-client.server";
 
 const DAY = 86400_000;
 async function db() { return (await import("@/integrations/supabase/client.server")).supabaseAdmin; }
@@ -52,26 +51,6 @@ async function syncAwinAccount(accountId: string, get: ReturnType<typeof awinBud
   return { stats: stats.length, transactions: txs.length };
 }
 
-type LomadeeOrder = Record<string, any>;
-const pick = (o: LomadeeOrder, keys: string[]) => { for (const k of keys) { const v = k.split(".").reduce<any>((a, p) => a?.[p], o); if (v !== undefined && v !== null && v !== "") return v; } return undefined; };
-
-async function syncLomadee(now: Date) {
-  const api = lomadeeRequests(30);
-  const from = new Date(now.getTime() - 89 * DAY).toISOString(), to = now.toISOString();
-  const txs: TxRow[] = [];
-  for (let page = 1; page <= 25; page++) {
-    const res = await api.call<{ data: LomadeeOrder[]; meta?: { totalPages?: number } }>(`/affiliate/orders?page=${page}&limit=100&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
-    for (const o of res.data ?? []) {
-      const id = pick(o, ["id", "orderId", "code"]); const date = pick(o, ["createdAt", "date", "orderDate"]);
-      if (!id || !date) continue;
-      txs.push({ network: "lomadee", account: "", external_id: String(id), store: String(pick(o, ["organization.name", "brand.name", "store.name", "organizationName", "brandName", "storeName"]) ?? "Lomadee"), transaction_date: String(date), sale_amount: Number(pick(o, ["amount", "total", "value", "orderValue"]) ?? 0) || 0, commission: Number(pick(o, ["commission", "commissionValue", "commission.amount", "commissionAmount"]) ?? 0) || 0, status: normalizeStatus(pick(o, ["commissionStatus", "status"])), origin: "api" });
-    }
-    if (!res.meta?.totalPages || page >= res.meta.totalPages) break;
-  }
-  if (txs.length) { const r = await (await db()).from("affiliate_transactions").upsert(txs.map((t) => ({ ...t, updated_at: now.toISOString() })), { onConflict: "network,account,external_id" }); if (r.error) throw r.error; }
-  return { transactions: txs.length };
-}
-
 async function track<T>(key: string, run: () => Promise<T>) {
   const client = await db(); const at = new Date().toISOString();
   await client.from("affiliate_sources").update({ last_attempt_at: at }).eq("key", key);
@@ -82,7 +61,6 @@ async function track<T>(key: string, run: () => Promise<T>) {
 export async function syncAffiliateEarnings() {
   const now = new Date(); const get = awinBudget(); const results = [];
   for (const a of AWIN_ACCOUNTS) results.push(await track(`awin:${a.id}`, () => syncAwinAccount(a.id, get, now)));
-  results.push(await track("lomadee", () => syncLomadee(now)));
   return results;
 }
 export { monthKey };

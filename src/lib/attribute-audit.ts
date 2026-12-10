@@ -1,8 +1,8 @@
 /** Attribute-loss counting and the admin summary per source (pure, shared by importers, admin and tests). */
 import { ATTRIBUTES_VERSION, typeAttributeKeys } from './product-attributes';
 
-export type AttributeSource = 'awin' | 'lomadee' | 'mercadolivre';
-export const ATTRIBUTE_SOURCES: AttributeSource[] = ['awin', 'lomadee', 'mercadolivre'];
+export type AttributeSource = 'awin' | 'mercadolivre';
+export const ATTRIBUTE_SOURCES: AttributeSource[] = ['awin', 'mercadolivre'];
 /** Share of a source's checked products that may lose their attributes before the panel warns. */
 export const ATTRIBUTE_LOSS_ALERT = 0.05;
 type IndexRecord = Record<string, unknown> & { objectID: string };

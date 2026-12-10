@@ -74,7 +74,6 @@ import { Route as ApiPublicHooksFacebookRouteImport } from './routes/api/public/
 import { Route as ApiPublicHooksMlPilotRouteImport } from './routes/api/public/hooks/ml-pilot'
 import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/public/hooks/price-alerts'
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
-import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
 import { Route as ApiPublicHooksTelegramRouteImport } from './routes/api/public/hooks/telegram'
 import { Route as ApiPublicJobsSyncAffiliateEarningsRouteImport } from './routes/api/public/jobs/sync-affiliate-earnings'
 import { Route as ApiPublicWebhooksFacebookRouteImport } from './routes/api/public/webhooks/facebook'
@@ -427,12 +426,6 @@ const ApiPublicHooksSyncAlgoliaRoute =
     path: '/api/public/hooks/sync-algolia',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncLomadeeRoute =
-  ApiPublicHooksSyncLomadeeRouteImport.update({
-    id: '/api/public/hooks/sync-lomadee',
-    path: '/api/public/hooks/sync-lomadee',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksTelegramRoute = ApiPublicHooksTelegramRouteImport.update({
   id: '/api/public/hooks/telegram',
   path: '/api/public/hooks/telegram',
@@ -521,7 +514,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
@@ -589,7 +581,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
@@ -662,7 +653,6 @@ export interface FileRoutesById {
   '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
   '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
   '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
   '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
   '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
@@ -735,7 +725,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
     | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
@@ -803,7 +792,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
     | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
@@ -875,7 +863,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ml-pilot'
     | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
     | '/api/public/hooks/telegram'
     | '/api/public/jobs/sync-affiliate-earnings'
     | '/api/public/webhooks/facebook'
@@ -922,7 +909,6 @@ export interface RootRouteChildren {
   ApiPublicHooksMlPilotRoute: typeof ApiPublicHooksMlPilotRoute
   ApiPublicHooksPriceAlertsRoute: typeof ApiPublicHooksPriceAlertsRoute
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
-  ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
   ApiPublicHooksTelegramRoute: typeof ApiPublicHooksTelegramRoute
   ApiPublicJobsSyncAffiliateEarningsRoute: typeof ApiPublicJobsSyncAffiliateEarningsRoute
   ApiPublicWebhooksFacebookRoute: typeof ApiPublicWebhooksFacebookRoute
@@ -1386,13 +1372,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncAlgoliaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/sync-lomadee': {
-      id: '/api/public/hooks/sync-lomadee'
-      path: '/api/public/hooks/sync-lomadee'
-      fullPath: '/api/public/hooks/sync-lomadee'
-      preLoaderRoute: typeof ApiPublicHooksSyncLomadeeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/telegram': {
       id: '/api/public/hooks/telegram'
       path: '/api/public/hooks/telegram'
@@ -1557,7 +1536,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksMlPilotRoute: ApiPublicHooksMlPilotRoute,
   ApiPublicHooksPriceAlertsRoute: ApiPublicHooksPriceAlertsRoute,
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
-  ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
   ApiPublicHooksTelegramRoute: ApiPublicHooksTelegramRoute,
   ApiPublicJobsSyncAffiliateEarningsRoute:
     ApiPublicJobsSyncAffiliateEarningsRoute,

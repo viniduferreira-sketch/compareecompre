@@ -8,7 +8,7 @@ export const getAdminDashboard = createServerFn({ method: "POST" }).middleware([
   setResponseHeader("Cache-Control", "private, no-store");
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).eq("role", "admin").maybeSingle();
   if (role.error || !role.data) throw new Error("Acesso restrito ao administrador.");
-  const [metrics, ...histories] = await Promise.all([context.supabase.rpc("admin_dashboard_metrics"), ...["awin", "lomadee", "mercadolivre"].map((source) => context.supabase.from("catalog_imports").select("id,source,status,created_at,catalog_import_batches(indexed,skipped)").eq("source", source).order("created_at", { ascending: false }).limit(20))]);
+  const [metrics, ...histories] = await Promise.all([context.supabase.rpc("admin_dashboard_metrics"), ...["awin", "mercadolivre"].map((source) => context.supabase.from("catalog_imports").select("id,source,status,created_at,catalog_import_batches(indexed,skipped)").eq("source", source).order("created_at", { ascending: false }).limit(20))]);
   if (metrics.error || histories.some((result) => result.error)) throw new Error("Não foi possível ler os indicadores.");
   const catalog = await context.supabase.rpc("admin_catalog_summary");
   if (catalog.error) throw new Error("Não foi possível ler o resumo do catálogo.");

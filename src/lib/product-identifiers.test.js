@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeGtin, mercadoLivreIdentifiers, countIdentifiers } from "./product-identifiers";
 import { normalizeAwinProduct } from "./awin-catalog";
-import { normalizeLomadeeProduct } from "./lomadee-catalog";
 
 describe("identificadores reais dos parceiros", () => {
   it("aceita 8 a 14 dígitos e preenche até 14", () => {
@@ -24,10 +23,6 @@ describe("identificadores reais dos parceiros", () => {
   it("usa product_GTIN e model_number quando os primeiros faltam ou são inválidos", () => {
     const p = normalizeAwinProduct({ ...awin, ean: "inválido", product_GTIN: "12345678", model_number: "X100" }, "2026-11-07T00:00:00Z");
     expect(p.gtin).toBe("00000012345678"); expect(p.model).toBe("X100");
-  });
-  it("preserva metadata ean da Lomadee sem inventar modelo", () => {
-    const p = normalizeLomadeeProduct({ id: "1", organizationId: "2", name: "Telefone", url: "https://loja.com/p", metadata: [{ key: "ean", value: "7891234567890" }], options: [{ pricing: [{ price: 100 }] }] }, { name: "Loja" }, "https://lmdee.link/p", "2026-11-07T00:00:00Z");
-    expect(p.gtin).toBe("07891234567890"); expect(p.model).toBeNull();
   });
   it("conta por source sem atribuir registros legados a outro parceiro", () => {
     expect(countIdentifiers([{ source: "awin", gtin: "12345678", brand: "Marca", model: "X" }, { source: "lomadee", gtin: null }, { store: "Mercado Livre" }])).toEqual({ awin: { total: 1, gtin: 1, brand: 1, model: 1 }, lomadee: { total: 1, gtin: 0, brand: 0, model: 0 }, unknown: { total: 1, gtin: 0, brand: 0, model: 0 } });

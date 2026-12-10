@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { getAttributeLossSummary } from "@/lib/admin-import.functions";
 
-const names: Record<string, string> = { awin: "Awin", lomadee: "Lomadee", mercadolivre: "Mercado Livre" };
+const names: Record<string, string> = { awin: "Awin", mercadolivre: "Mercado Livre" };
 const pct = (value: number) => `${(value * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
 /** Per source: products of types with attribute filters checked on the latest import, how many came without attributes and how many lost them. */
