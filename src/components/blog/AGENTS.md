@@ -1,2 +1,3 @@
 - Public blog reads use anonymous RLS clients and explicit due-publication filters; protected previews use the same article component through an authenticated admin-only route to keep drafts out of public SSR and caches.
 - View counting uses one atomic database function restricted to visible posts; it never touches the editorial update timestamp or collects visitor identifiers.
+- Comments (blog-comments.ts rules) are read and sent as the anonymous role: column grants hide author_email from visitors, a database trigger forces every new row to pending and applies the spam limits, and only user_roles admins moderate; never read comments for a public page with an admin client.

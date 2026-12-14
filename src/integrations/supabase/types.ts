@@ -385,6 +385,73 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_comment_budget: {
+        Row: {
+          minute: string
+          singleton: boolean
+          used: number
+        }
+        ComputedFields: never
+        Insert: {
+          minute: string
+          singleton?: boolean
+          used: number
+        }
+        Update: {
+          minute?: string
+          singleton?: boolean
+          used?: number
+        }
+        Relationships: []
+      }
+      blog_comments: {
+        Row: {
+          admin_replied_at: string | null
+          admin_reply: string | null
+          approved_at: string | null
+          author_email: string | null
+          author_name: string
+          content: string
+          created_at: string
+          id: string
+          post_slug: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_replied_at?: string | null
+          admin_reply?: string | null
+          approved_at?: string | null
+          author_email?: string | null
+          author_name: string
+          content: string
+          created_at?: string
+          id?: string
+          post_slug: string
+          status?: string
+        }
+        Update: {
+          admin_replied_at?: string | null
+          admin_reply?: string | null
+          approved_at?: string | null
+          author_email?: string | null
+          author_name?: string
+          content?: string
+          created_at?: string
+          id?: string
+          post_slug?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_comments_post_slug_fkey"
+            columns: ["post_slug"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       catalog_import_batches: {
         Row: {
           batch: number

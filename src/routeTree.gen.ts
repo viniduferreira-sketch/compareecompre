@@ -43,6 +43,7 @@ import { Route as AuthenticatedAdminAlertasRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
 import { Route as AuthenticatedAdminCliquesRouteImport } from './routes/_authenticated/admin.cliques'
+import { Route as AuthenticatedAdminComentariosRouteImport } from './routes/_authenticated/admin.comentarios'
 import { Route as AuthenticatedAdminContatoRouteImport } from './routes/_authenticated/admin.contato'
 import { Route as AuthenticatedAdminCuponsRouteImport } from './routes/_authenticated/admin.cupons'
 import { Route as AuthenticatedAdminFaturamentoRouteImport } from './routes/_authenticated/admin.faturamento'
@@ -249,6 +250,12 @@ const AuthenticatedAdminCliquesRoute =
   AuthenticatedAdminCliquesRouteImport.update({
     id: '/cliques',
     path: '/cliques',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminComentariosRoute =
+  AuthenticatedAdminComentariosRouteImport.update({
+    id: '/comentarios',
+    path: '/comentarios',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminContatoRoute =
@@ -483,6 +490,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
   '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
@@ -550,6 +558,7 @@ export interface FileRoutesByTo {
   '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
   '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
@@ -622,6 +631,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/_authenticated/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/_authenticated/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
   '/_authenticated/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/_authenticated/admin/cupons': typeof AuthenticatedAdminCuponsRoute
   '/_authenticated/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
@@ -694,6 +704,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/comentarios'
     | '/admin/contato'
     | '/admin/cupons'
     | '/admin/faturamento'
@@ -761,6 +772,7 @@ export interface FileRouteTypes {
     | '/admin/alertas'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/comentarios'
     | '/admin/contato'
     | '/admin/cupons'
     | '/admin/faturamento'
@@ -832,6 +844,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/busca'
     | '/_authenticated/admin/cliques'
+    | '/_authenticated/admin/comentarios'
     | '/_authenticated/admin/contato'
     | '/_authenticated/admin/cupons'
     | '/_authenticated/admin/faturamento'
@@ -1155,6 +1168,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCliquesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/comentarios': {
+      id: '/_authenticated/admin/comentarios'
+      path: '/comentarios'
+      fullPath: '/admin/comentarios'
+      preLoaderRoute: typeof AuthenticatedAdminComentariosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/contato': {
       id: '/_authenticated/admin/contato'
       path: '/contato'
@@ -1434,6 +1454,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
   AuthenticatedAdminCliquesRoute: typeof AuthenticatedAdminCliquesRoute
+  AuthenticatedAdminComentariosRoute: typeof AuthenticatedAdminComentariosRoute
   AuthenticatedAdminContatoRoute: typeof AuthenticatedAdminContatoRoute
   AuthenticatedAdminCuponsRoute: typeof AuthenticatedAdminCuponsRoute
   AuthenticatedAdminFaturamentoRoute: typeof AuthenticatedAdminFaturamentoRoute
@@ -1453,6 +1474,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,
   AuthenticatedAdminCliquesRoute: AuthenticatedAdminCliquesRoute,
+  AuthenticatedAdminComentariosRoute: AuthenticatedAdminComentariosRoute,
   AuthenticatedAdminContatoRoute: AuthenticatedAdminContatoRoute,
   AuthenticatedAdminCuponsRoute: AuthenticatedAdminCuponsRoute,
   AuthenticatedAdminFaturamentoRoute: AuthenticatedAdminFaturamentoRoute,

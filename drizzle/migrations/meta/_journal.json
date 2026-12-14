@@ -596,6 +596,20 @@
       "when": 1796780794686,
       "tag": "0084_admin_catalog_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797267811335,
+      "tag": "0085_blog_comments",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797267979194,
+      "tag": "0086_blog_comments_tighten_grants",
+      "breakpoints": true
     }
   ]
 }
