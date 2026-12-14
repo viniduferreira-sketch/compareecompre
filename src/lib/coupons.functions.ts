@@ -6,3 +6,8 @@ export const getActiveCoupons = createServerFn({ method: "GET" }).handler(async 
   const { readVisibleCoupons } = await import("./coupons.server");
   return readVisibleCoupons();
 });
+
+export const getCouponsAvailable = createServerFn({ method: "GET" }).handler(async () => {
+  const { hasVisibleCoupons } = await import("./coupons.server");
+  return hasVisibleCoupons();
+});

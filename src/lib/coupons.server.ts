@@ -20,3 +20,15 @@ export async function readVisibleCoupons() {
     return [{ ...coupon, store_slug: store ? storeSlug(store.name) : null }];
   });
 }
+
+/** True while at least one coupon is valid and shown; one cheap count when there is none. */
+export async function hasVisibleCoupons() {
+  const { blogPublicClient } = await import('./blog-public.server');
+  const supabase = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
+  const now = new Date().toISOString();
+  const { count, error } = await supabase.from('partner_coupons').select('id', { count: 'exact', head: true })
+    .eq('status', 'active').or(`starts_at.is.null,starts_at.lte.${now}`).or(`expires_at.is.null,expires_at.gt.${now}`);
+  if (error) throw new Error('Não foi possível conferir os cupons.');
+  if (!count) return false;
+  return (await readVisibleCoupons()).length > 0;
+}

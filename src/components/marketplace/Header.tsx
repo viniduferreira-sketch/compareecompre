@@ -1,12 +1,14 @@
 import { BookOpen, Search, Ticket, Tags, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
 import { CategoryMegaMenu } from "./CategoryMegaMenu";
 import { safeAnalyticsText, trackEvent } from '@/lib/analytics';
+import { couponsAvailableQuery } from '@/lib/coupons.queries';
 
 export function Header({
   onSearch,
@@ -17,6 +19,7 @@ export function Header({
 }) {
   const [term, setTerm] = useState(initialTerm);
   const navigate = useNavigate();
+  const { data: hasCoupons = false } = useQuery(couponsAvailableQuery);
   useEffect(()=>setTerm(initialTerm),[initialTerm]);
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchHidden, setSearchHidden] = useState(false);
@@ -127,9 +130,9 @@ export function Header({
           <CategoryMegaMenu />
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-lg:size-10 max-lg:px-0 sm:text-sm"><Link to="/ofertas" title="Ofertas"><Tags className="size-4" aria-hidden="true"/><span className="max-lg:sr-only">Ofertas</span></Link></Button>
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-lg:size-10 max-lg:px-0 sm:text-sm"><Link to="/quedas-de-preco" title="Quedas de preço"><TrendingDown className="size-4" aria-hidden="true"/><span className="max-lg:sr-only">Quedas</span></Link></Button>
-          <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-lg:size-10 max-lg:px-0 sm:text-sm">
+          {hasCoupons && <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-lg:size-10 max-lg:px-0 sm:text-sm">
             <Link to="/cupons" title="Cupons"><Ticket className="size-4" aria-hidden="true" /><span className="max-lg:sr-only">Cupons</span></Link>
-          </Button>
+          </Button>}
           <Button asChild variant="ghost" className="px-2 text-xs font-semibold max-lg:size-10 max-lg:px-0 sm:text-sm">
             <Link to="/blog" title="Blog"><BookOpen className="size-4" aria-hidden="true" /><span className="max-lg:sr-only">Blog</span></Link>
           </Button>

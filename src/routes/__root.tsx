@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { couponsAvailableQuery } from "@/lib/coupons.queries";
 import {
   Outlet,
   Link,
@@ -127,6 +128,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  // Tells the header, in the first HTML, whether the Cupons link has anything to show.
+  loader: ({ context }) => context.queryClient.ensureQueryData(couponsAvailableQuery).catch(() => false),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

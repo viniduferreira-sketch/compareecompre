@@ -21,6 +21,10 @@ async function buildSitemap(): Promise<SitemapResult> {
   const {listEditorialPages}=await import('@/lib/editorial-pages.server');
   for(const page of await listEditorialPages())if(page.indexable)entries.push({path:page.path});
 
+  // The coupons page enters only while it has coupons; a failed check leaves it out.
+  const {hasVisibleCoupons}=await import('@/lib/coupons.server');
+  if(await hasVisibleCoupons().catch(()=>false))entries.push({path:'/cupons'});
+
   // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
 
   const {blogPublicClient}=await import('@/lib/blog-public.server');

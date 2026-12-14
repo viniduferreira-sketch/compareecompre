@@ -15,20 +15,22 @@ import guideIcon from "@/assets/help/guide.webp.asset.json";
 import questionIcon from "@/assets/help/question.webp.asset.json";
 import { COUPONS_COPY } from "@/lib/category-copy";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
+import { couponsPageIndexable } from "@/lib/coupons-page";
 
 const couponsQuery = queryOptions({ queryKey: ["active-coupons"], queryFn: () => getActiveCoupons(), staleTime: 60_000 });
 export const Route = createFileRoute("/cupons")({
-  staticData: { sitemap: true },
+  // Listed in the sitemap by the sitemap route itself, only while coupons exist.
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { loja?: string | undefined } => ({ loja: typeof s["loja"] === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s["loja"]) ? s["loja"] : undefined }),
-  head: ({ match }) => ({ links: [{ rel: "canonical", href: "https://compareecompre.com/cupons" }], meta: [
-    ...(match.search.loja ? [{ name: "robots", content: "noindex, follow" }] : []),
+  loader: ({ context }) => context.queryClient.ensureQueryData(couponsQuery),
+  head: ({ match, loaderData }) => ({ links: [{ rel: "canonical", href: "https://compareecompre.com/cupons" }], meta: [
+    ...(couponsPageIndexable(loaderData?.length ?? 0, match.search.loja) ? [] : [{ name: "robots", content: "noindex, follow" }]),
     { title: "Cupons de Desconto | Compare e Compre" },
     { name: "description", content: "Cupons ativos das lojas parceiras do Compare e Compre, com códigos de desconto, validade e links de afiliado." },
     { property: "og:title", content: "Cupons de Desconto | Compare e Compre" },
     { property: "og:description", content: "Encontre códigos de desconto reais das lojas parceiras e confira a validade antes de comprar." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(couponsQuery),
   component: CouponsPage,
   errorComponent: ({ reset }) => <main className="mx-auto max-w-7xl px-5 py-12"><h1 className="text-2xl font-bold">Cupons de Desconto</h1><p className="my-5 text-muted-foreground">Não foi possível carregar os cupons.</p><Button onClick={reset}>Tentar novamente</Button></main>,
 });
