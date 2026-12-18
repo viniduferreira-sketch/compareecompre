@@ -364,7 +364,7 @@ export function classifyProduct(input: ProductTaxonomyInput): { department: Site
 }
 
 /** Bump when the rules change so the scheduled healer reclassifies every record. */
-export const TAXONOMY_VERSION = 6;
+export const TAXONOMY_VERSION = 7;
 export const departmentTypeValue = (department: string, type: string) => `${department} > ${type}`;
 /** Records written by an older writer or under older rules. */
 export const OUTDATED_TAXONOMY = `NOT taxonomy_version:${TAXONOMY_VERSION}`;
