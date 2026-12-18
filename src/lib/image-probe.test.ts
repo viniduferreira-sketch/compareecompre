@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { photoVerdict, placeholderHashes, markMissingFeedPhotos } from '../../scripts/image-probe.mjs';
+import { photoVerdict, placeholderHashes, markMissingFeedPhotos, usablePhotos, photoSource } from '../../scripts/image-probe.mjs';
 
 const ok = { status: 200, contentType: 'image/jpeg', finalUrl: 'https://x.com/a.jpg', size: { width: 200, height: 200 } };
 describe('photo check', () => {
@@ -29,5 +29,32 @@ describe('photo check', () => {
     const r = await markMissingFeedPhotos([row], { fetchImpl });
     expect(r.missing).toBe(1);
     expect(row['page_image_url']).toBe('');
+  });
+  it('a placeholder main photo gives way to the first valid extra photo and leaves the gallery', () => {
+    const state: Record<string, 'ok' | 'bad' | 'unverified'> = { main: 'bad', b: 'unverified', c: 'ok', d: 'bad' };
+    expect(usablePhotos(['main', 'b', 'c', 'd'], url => state[url] ?? 'bad')).toEqual(['c', 'b']);
+  });
+  it('a product is without photo only when no image is valid', () => {
+    expect(usablePhotos(['main', 'd'], () => 'bad')).toEqual([]);
+  });
+  it('the import rewrites the feed row: valid extra photo first, placeholder removed', async () => {
+    const gif = new Uint8Array([0x47, 0x49, 0x46, 0, 0, 0, 70, 0, 70, 0]);
+    const png = new Uint8Array(24); png.set([0x89, 0x50, 0x4e, 0x47]); png[18] = 3; png[22] = 3; // 768 x 768
+    const row: Record<string, string | undefined> = { aw_image_url: 'https://proxy.example/?p=1', merchant_image_url: 'https://shop.example/empty.gif', alternate_image: 'https://shop.example/2.png', alternate_image_two: 'https://shop.example/refused.jpg', merchant_name: 'Loja' };
+    const fetchImpl = async (url: string) => {
+      const res = url.includes('refused') ? new Response('no', { status: 403, headers: { 'content-type': 'text/html' } })
+        : url.endsWith('.png') ? new Response(png, { headers: { 'content-type': 'image/png' } }) : new Response(gif, { headers: { 'content-type': 'image/gif' } });
+      Object.defineProperty(res, 'url', { value: url });
+      return res;
+    };
+    const r = await markMissingFeedPhotos([row], { fetchImpl });
+    expect(r).toMatchObject({ missing: 0, reordered: 1 });
+    expect(row['aw_image_url']).toBe('https://shop.example/2.png');
+    expect(row['merchant_image_url']).toBe('https://shop.example/refused.jpg');
+    expect(row['alternate_image']).toBeUndefined();
+    expect(row['page_image_url']).toBeUndefined();
+  });
+  it('a proxy copy and the store file it copies are the same photo', () => {
+    expect(photoSource('https://images2.productserve.com/?w=200&url=ssl%3Ashop.example%2Fa%2Fbox.jpg%3Fv%3D1&feedId=1')).toBe(photoSource('https://shop.example/a/box.jpg?v=2'));
   });
 });

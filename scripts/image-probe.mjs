@@ -99,28 +99,57 @@ export async function probeMany(urls, { fetchImpl = fetch, concurrency = 24, onP
   return results;
 }
 
+/** host/path of the store photo an Awin proxy URL (images2.productserve.com/?url=ssl:host/path) copies, or of the URL itself. */
+export function photoSource(url) {
+  try {
+    const parsed = new URL(url);
+    const inner = parsed.hostname === 'images2.productserve.com' ? parsed.searchParams.get('url') : null;
+    const target = inner ? new URL(`https://${inner.replace(/^(?:ssl|https?):(?:\/\/)?/, '')}`) : parsed;
+    return `${target.hostname}${target.pathname}`.toLowerCase();
+  } catch { return url; }
+}
+
+/** A store that answers robots 401/403 may still serve the photo to browsers: unverifiable, not proof that it is missing. */
+export const refusedRobot = reason => reason === 'http_401' || reason === 'http_403';
+
 /**
- * Workflow step: checks each feed row's first photo. When it is missing, the next working feed photo is used;
- * when none works the row gets page_image_url = '' (awinImages then returns no photo, so the record is stored
- * with image_missing). Rows already repaired from the product page keep that photo; unknown answers change nothing.
+ * Photos a product keeps, main photo first. `stateOf(url)` answers 'ok' (checked and fine), 'bad' (placeholder,
+ * noimage, tiny, broken) or 'unverified' (network error, or the store refuses robots). Bad photos leave the list,
+ * checked photos come before unverified ones, and the original order is kept inside each group.
+ * An empty list is the only case that means "no photo".
+ */
+export function usablePhotos(urls, stateOf) {
+  const ok = [], unverified = [];
+  for (const url of urls) { const state = stateOf(url); if (state === 'ok') ok.push(url); else if (state !== 'bad') unverified.push(url); }
+  return [...ok, ...unverified];
+}
+
+/**
+ * Workflow step: checks each feed row's first photo. When it is a placeholder, noimage, tiny or broken, every other
+ * feed photo of that row is checked and the row's image columns are rewritten: first valid photo as main, bad ones
+ * removed. Only a row with no usable photo gets page_image_url = '' (stored with image_missing).
+ * Rows already repaired from the product page keep that photo; unknown answers change nothing.
  */
 export async function markMissingFeedPhotos(rows, { fetchImpl = fetch, concurrency = 24 } = {}) {
-  const { awinImages } = await import('./awin-images.mjs');
+  const { awinImages, setAwinImages } = await import('./awin-images.mjs');
   const pending = rows.filter(r => typeof r.page_image_url !== 'string').map(row => ({ row, urls: awinImages(row) })).filter(x => x.urls.length);
   const results = await probeMany(pending.map(x => x.urls[0]), { fetchImpl, concurrency });
-  const placeholders = placeholderHashes(pending.map(({ row, urls }) => ({ store: String(row.merchant_name ?? ''), hash: results.get(urls[0])?.hash ?? null, title: row.product_name })));
-  const reasonOf = (row, url, r) => r?.reason ?? (r?.hash && placeholders.has(`${row.merchant_name ?? ''}\u0000${r.hash}`) ? 'store_placeholder' : null);
-  const reasons = {}; let missing = 0;
-  for (const { row, urls } of pending) {
-    const reason = reasonOf(row, urls[0], results.get(urls[0]));
-    if (!reason) continue;
-    let replacement = '';
-    for (const alt of urls.slice(1, 3)) {
-      const r = await probePhoto(alt, fetchImpl);
-      if (r && !reasonOf(row, alt, r)) { replacement = alt; break; }
-    }
-    row.page_image_url = replacement;
-    if (!replacement) { missing++; reasons[reason] = (reasons[reason] ?? 0) + 1; }
+  const hashItems = (list, pick) => list.flatMap(({ row, urls }) => pick(urls).map(url => ({ store: String(row.merchant_name ?? ''), hash: results.get(url)?.hash ?? null, title: row.product_name })));
+  let placeholders = placeholderHashes(hashItems(pending, urls => urls.slice(0, 1)));
+  const reasonOf = (row, r) => r?.reason ?? (r?.hash && placeholders.has(`${row.merchant_name ?? ''}\u0000${r.hash}`) ? 'store_placeholder' : null);
+  const flagged = pending.filter(({ row, urls }) => reasonOf(row, results.get(urls[0])));
+  for (const [url, result] of await probeMany(flagged.flatMap(x => x.urls.slice(1)).filter(url => !results.has(url)), { fetchImpl, concurrency })) results.set(url, result);
+  // An extra photo can be the store's generic picture too (a pharmacy's "no image" box): count those the same way.
+  placeholders = placeholderHashes([...hashItems(pending, urls => urls.slice(0, 1)), ...hashItems(flagged, urls => urls.slice(1))]);
+  const reasons = {}; let missing = 0, reordered = 0;
+  for (const { row, urls } of flagged) {
+    const reason = reasonOf(row, results.get(urls[0]));
+    // The store's own file behind a proxy copy that showed the generic picture is that same generic picture.
+    const generic = new Set(urls.filter(url => reasonOf(row, results.get(url)) === 'store_placeholder').map(photoSource));
+    const kept = usablePhotos(urls, url => { const r = results.get(url); if (generic.has(photoSource(url))) return 'bad'; if (!r) return 'unverified'; const why = reasonOf(row, r); return !why ? 'ok' : refusedRobot(why) ? 'unverified' : 'bad'; });
+    if (kept.length === urls.length && kept.every((url, index) => url === urls[index])) continue;
+    setAwinImages(row, kept);
+    if (kept.length) reordered++; else { missing++; reasons[reason] = (reasons[reason] ?? 0) + 1; }
   }
-  return { checked: pending.length, missing, reasons };
+  return { checked: pending.length, missing, reordered, reasons };
 }

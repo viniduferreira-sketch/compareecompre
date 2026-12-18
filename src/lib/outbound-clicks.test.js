@@ -5,6 +5,7 @@ const click = { offer_id: "awin:123", source: "awin", store_name: "Kabum", categ
 describe("anonymous outbound clicks", () => {
   it("accepts each partner source", () => { for (const source of ["mercadolivre", "lomadee", "awin"]) expect(outboundClickSchema.parse({ ...click, source }).source).toBe(source); });
   it("rejects personal data fields", () => { for (const field of ["ip", "email", "user_agent", "visitor_id"]) expect(outboundClickSchema.safeParse({ ...click, [field]: "private" }).success).toBe(false); });
+  it("accepts the Telegram invitation banner of the product page", () => { expect(outboundClickSchema.parse({ ...click, source: "telegram", store_name: "Telegram", placement: "banner-telegram-produto" }).placement).toBe("banner-telegram-produto"); });
   it("rejects unknown sources", () => { expect(outboundClickSchema.safeParse({ ...click, source: "other" }).success).toBe(false); });
   it("bounds identifiers and merchant names", () => { expect(outboundClickSchema.safeParse({ ...click, offer_id: "a".repeat(161) }).success).toBe(false); expect(outboundClickSchema.safeParse({ ...click, store_name: "a".repeat(101) }).success).toBe(false); });
   it("stores referrer hostname only", () => { expect(clickContext("https://compareecompre.com/?utm_source=telegram", "https://example.com/private?email=user", false).referrer_host).toBe("example.com"); expect(outboundClickSchema.safeParse({ ...click, referrer_host: "https://example.com/private" }).success).toBe(false); });

@@ -56,10 +56,10 @@ try {
       const noPageImages = r => /^fast ?shop/i.test(String(r.merchant_name ?? '').trim());
       const images = await repairDeadFeedImages(all.filter(r => !noPageImages(r)));
       if (images.checked) console.info(`Feed images unavailable; product page photos: ${images.repaired}, without photo: ${images.missing}, no longer sold: ${images.unavailable}.`);
-      // Every remaining feed photo is fetched once: broken, tiny, noimage.gif or store-wide placeholder photos are stored as missing.
+      // Every remaining feed photo is fetched once: a broken, tiny, noimage.gif or store-wide placeholder main photo gives way to the row's first valid photo; rows with none are stored as missing.
       progress({ stage: 'conferindo as fotos do feed' });
       const photos = await markMissingFeedPhotos(all);
-      console.info(`Feed photos checked: ${photos.checked}, without photo: ${photos.missing} ${JSON.stringify(photos.reasons)}.`);
+      console.info(`Feed photos checked: ${photos.checked}, main photo replaced by another feed photo: ${photos.reordered}, without photo: ${photos.missing} ${JSON.stringify(photos.reasons)}.`);
       const gtin = v => /^\d{8,14}$/.test(String(v ?? '').replace(/\D/g,'')) && /[1-9]/.test(String(v ?? ''));
       const off = v => ['0','false','no','n','out of stock','out_of_stock','unavailable'].includes(String(v ?? '').trim().toLowerCase());
       const score = r => (gtin(r.ean)||gtin(r.product_GTIN)?4:0)+(!off(r.in_stock)&&!off(r.stock_status)?2:0)+(awinImages(r).length?1:0);

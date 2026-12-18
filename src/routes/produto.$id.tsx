@@ -55,6 +55,7 @@ import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
+import { TelegramProductCard } from '@/components/marketplace/TelegramProductCard';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 import { presentationSpecs } from '@/lib/product-presentation-specs';
 import { historyContext } from '@/lib/product-insights';
@@ -240,14 +241,16 @@ function ProductPage() {
       return true;
     }).map(point => point.ts);
   }, [history]);
-  // Store-page photos that fail to load leave the gallery; the feed photo always stays (placeholder when broken).
+  // Photos that fail to load (or are placeholders) leave the gallery, the main one included: the next valid photo
+  // takes its place. Only when none is left does the first stay, shown as the "no photo" placeholder.
   const [brokenImages, setBrokenImages] = useState<string[]>([]);
-  const gallery = useMemo(
-    () => productGalleryImages([...(data?.images ?? []), ...(data?.pageImages ?? [])]).filter((image, index) => index === 0 || !brokenImages.includes(image)),
-    [data?.images, data?.pageImages, brokenImages],
-  );
-  const dropBroken = (image: string | undefined, index: number) => {
-    if (!image || index === 0 || gallery[0] === image) return;
+  const gallery = useMemo(() => {
+    const all = productGalleryImages([...(data?.images ?? []), ...(data?.pageImages ?? [])]);
+    const working = all.filter((image) => !brokenImages.includes(image));
+    return working.length ? working : all.slice(0, 1);
+  }, [data?.images, data?.pageImages, brokenImages]);
+  const dropBroken = (image: string | undefined, _index: number) => {
+    if (!image) return;
     setBrokenImages((current) => (current.includes(image) ? current : [...current, image]));
     setActiveImage(0);
   };
@@ -366,13 +369,14 @@ function ProductPage() {
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-border bg-card p-3">
-                <div className="mx-auto flex aspect-square max-w-[320px] items-center justify-center overflow-hidden rounded-lg bg-muted/40">
+              {/* The photo area fills the card edge to edge, so the card starts on the same vertical line as the title. */}
+              <div className="overflow-hidden rounded-xl border border-border bg-card">
+                <div className="flex aspect-square max-h-[420px] w-full items-center justify-center overflow-hidden bg-muted/40">
                   <ProductImage src={gallery[activeImage] ?? gallery[0]} alt={data.title} className="h-full w-full object-contain p-4" onUnavailable={() => dropBroken(gallery[activeImage], activeImage)} />
                 </div>
 
                 {gallery.length > 1 ? (
-                  <div className="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
+                  <div className="flex justify-center gap-2 overflow-x-auto p-3">
                     {gallery.map((image, index) => (
                       <button
                         key={image}
@@ -391,6 +395,7 @@ function ProductPage() {
                 ) : null}
               </div>
 
+              <div className="flex min-w-0 flex-col gap-5">
               <div className="rounded-xl border border-border bg-card p-4">
                 <div className="flex flex-wrap gap-1.5">
                   {data.discountPercent && data.discountPercent > 0 ? (
@@ -462,6 +467,8 @@ function ProductPage() {
 
                 {data.sellerCount > 0 && <p className="mt-2 text-center text-[11px] text-muted-foreground">{data.sellerCount} vendedor(es) anunciando este produto</p>}
                 {hasRealPriceHistory(data.priceHistory) && <p className="mt-2 text-center text-[11px] text-muted-foreground">Histórico com preços registrados para esta oferta.</p>}
+              </div>
+              <TelegramProductCard productId={data.id} category={data.categoryName} />
               </div>
             </section>
 

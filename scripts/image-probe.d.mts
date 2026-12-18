@@ -6,4 +6,8 @@ export function photoVerdict(input: { status: number; contentType: string | null
 export function probePhoto(url: string, fetchImpl?: FetchLike): Promise<{ reason: string | null; hash: string | null } | null>;
 export function placeholderHashes(items: Array<{ store: string; hash: string | null; title?: string | null }>): Set<string>;
 export function probeMany(urls: string[], options?: { fetchImpl?: FetchLike; concurrency?: number; onProgress?: (done: number, total: number) => void }): Promise<Map<string, { reason: string | null; hash: string | null } | null>>;
-export function markMissingFeedPhotos(rows: Array<Record<string, string | undefined>>, options?: { fetchImpl?: FetchLike; concurrency?: number }): Promise<{ checked: number; missing: number; reasons: Record<string, number> }>;
+export function markMissingFeedPhotos(rows: Array<Record<string, string | undefined>>, options?: { fetchImpl?: FetchLike; concurrency?: number }): Promise<{ checked: number; missing: number; reordered: number; reasons: Record<string, number> }>;
+export function refusedRobot(reason: string | null): boolean;
+export function usablePhotos(urls: string[], stateOf: (url: string) => 'ok' | 'bad' | 'unverified'): string[];
+
+export function photoSource(url: string): string;

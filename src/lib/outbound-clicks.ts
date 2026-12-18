@@ -4,11 +4,12 @@ import { trackOutbound } from './analytics';
 const campaignToken = z.string().max(80).regex(/^[a-zA-Z0-9_-]+$/).nullable();
 export const outboundClickSchema = z.object({
   offer_id: z.string().min(1).max(160).regex(/^[a-zA-Z0-9_:.-]+$/),
-  source: z.enum(["mercadolivre", "lomadee", "awin"]),
+  // "telegram" is the site's own group invitation, recorded next to partner clicks.
+  source: z.enum(["mercadolivre", "lomadee", "awin", "telegram"]),
   store_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u),
   category: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u).nullable(),
   page_type: z.enum(["produto", "home", "cupom", "busca", "blog", "loja"]),
-  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers", "loja_cupom"]),
+  placement: z.enum(["best_offer", "compare_store", "compare_dialog_best", "compare_dialog_alternative", "coupon_store", "blog_card", "compare_offers", "loja_cupom", "banner-telegram-produto"]),
   article_slug: z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable().optional(),
   referrer_host: z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/).nullable(),
   utm_source: campaignToken, utm_medium: campaignToken, utm_campaign: campaignToken, utm_content: campaignToken.optional(),

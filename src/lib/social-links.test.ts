@@ -25,3 +25,10 @@ describe("social links shown in the footer", () => {
     }
   });
 });
+
+describe("Telegram invitation banners", () => {
+  it("tags the product-page banner link with its campaign", async () => {
+    const { telegramInviteUrl } = await import("./social-links");
+    expect(telegramInviteUrl("telegram_produto")).toBe("https://t.me/compareecompre_ofertas?utm_source=site&utm_medium=banner&utm_campaign=telegram_produto");
+  });
+});

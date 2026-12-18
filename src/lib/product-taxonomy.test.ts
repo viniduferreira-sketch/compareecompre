@@ -127,4 +127,8 @@ describe('stores with a narrow assortment', () => {
     expect(c('Livro O Poder Do Agora Coleção De Leitura Premium', { store: 'Carrefour BR' })).toEqual({ department: 'Livros e Papelaria', type: 'Livros' });
     expect(c('Kit 2 Pneus Westlake Aro 14 175/75R14', { store: 'Carrefour BR' }).department).toBe('Automotivo');
   });
+  it('frozen food sold for the air fryer is food, the appliance stays an appliance', () => {
+    expect(c('Lasanha À Bolonhesa Congelada Air Fryer Seara Caixa 300G', { store: 'Carrefour BR' })).toEqual({ department: 'Alimentos e Bebidas', type: 'Alimentos' });
+    expect(c('Fritadeira Air Fryer Mondial 4L', { store: 'Carrefour BR' }).type).toBe('Air fryers');
+  });
 });

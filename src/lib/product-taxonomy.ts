@@ -288,6 +288,8 @@ const TITLE_OVERRIDES: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bjogos? eletronicos?\b/, 'Jogos'],
   // Keyboard switches (Kit de Switches Ktt, switches mecânicos) are keyboard parts, not network switches.
   [/^kits? de switches\b|\bswitches? (?:mecanicos?|para teclados?)\b/, 'Teclados'],
+  // Frozen or ready food sold "for the air fryer" (Lasanha Congelada Air Fryer Seara) is food, not the appliance.
+  [/^(?:lasanhas?|pizzas?|nuggets?|empanados?|hamburguer(?:es)?|batatas?|salgados?|coxinhas?|steaks?|tirinhas?|iscas?|pao|paes|pratos? prontos?|refeicoes?)\b.*\bair ?fryers?\b|\bcongelad[oa]s?\b.*\bair ?fryers?\b|\bair ?fryers?\b.*\bcongelad[oa]s?\b/, 'Alimentos'],
 ];
 // A console name followed by "para/p/compatível com" another console is an accessory for it (Virtual Boy p/ Nintendo Switch).
 const FOR_CONSOLE = /\b(?:p|para|compativel com)\s+(?:nintendo switch|ps[45]|playstation|xbox)\b/;
@@ -364,7 +366,7 @@ export function classifyProduct(input: ProductTaxonomyInput): { department: Site
 }
 
 /** Bump when the rules change so the scheduled healer reclassifies every record. */
-export const TAXONOMY_VERSION = 7;
+export const TAXONOMY_VERSION = 8;
 export const departmentTypeValue = (department: string, type: string) => `${department} > ${type}`;
 /** Records written by an older writer or under older rules. */
 export const OUTDATED_TAXONOMY = `NOT taxonomy_version:${TAXONOMY_VERSION}`;

@@ -1,0 +1,2 @@
+ALTER TABLE public.outbound_clicks DROP CONSTRAINT outbound_clicks_source_check;
+ALTER TABLE public.outbound_clicks ADD CONSTRAINT outbound_clicks_source_check CHECK (source = ANY (ARRAY['mercadolivre'::text, 'lomadee'::text, 'awin'::text, 'telegram'::text]));
