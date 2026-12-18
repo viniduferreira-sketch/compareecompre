@@ -35,19 +35,11 @@ const headLink = 'relative inline-flex shrink-0 items-center gap-0.5 text-xs fon
 
 /** Native promo block between the store header and its product list; rendered in the initial HTML. */
 export function StorePromoBlock({ promo, slug, storeName }: { promo: StorePromo; slug: string; storeName: string }) {
-  if (promo.kind === 'none') return null;
-  if (promo.kind === 'generic') return <section aria-label="Cupons em outras lojas" className="mx-auto max-w-7xl px-5 pt-5 lg:px-8">
-    <p className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-primary/25 bg-primary/5 px-4 py-2 text-sm">
-      <Ticket className="size-4 shrink-0 text-primary" aria-hidden />
-      <span className="font-semibold">{promo.otherCoupons.toLocaleString('pt-BR')} {promo.otherCoupons === 1 ? 'cupom ativo' : 'cupons ativos'} em outras lojas</span>
-      <Link to="/cupons" onClick={() => recordStorePromoClick('loja_generico', slug, 'ver_cupons_outras')} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline">Ver cupons<ArrowRight className="size-4" /></Link>
-    </p>
-  </section>;
+  if (promo.kind === 'none' || promo.kind === 'generic') return null;
   if (promo.kind === 'coupons') return <section aria-labelledby="store-promo-heading" className="mx-auto max-w-7xl px-5 pt-4 lg:px-8">
     <div className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2.5">
       <div className="flex items-center justify-between gap-3">
         <h2 id="store-promo-heading" className="flex min-w-0 items-center gap-1.5 text-sm font-bold"><Ticket className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">Cupons da {storeName}</span></h2>
-        <Link to="/cupons" search={{ loja: slug }} onClick={() => recordStorePromoClick('loja_cupom', slug, 'ver_cupons')} className={headLink}>Ver todos ({promo.total})<ArrowRight className="size-3.5" /></Link>
       </div>
       <ul className="mt-1.5 grid grid-cols-2 gap-1.5 md:mt-2 md:grid-cols-3">{promo.coupons.map(c => <PromoCoupon key={c.id} coupon={c} slug={slug} />)}</ul>
       <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground md:truncate"><span className="hidden md:inline">Clique para copiar o código e abrir a loja · </span>Links de afiliado: podemos receber comissão<span className="hidden md:inline">, sem custo para você</span>.</p>

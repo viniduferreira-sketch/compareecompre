@@ -411,7 +411,6 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
   "checklist": [
    "Filtre pela categoria que interessa para não comparar produtos diferentes.",
    "Abra a página da loja e confirme o preço final, o frete e o prazo de entrega.",
-   "Veja os [cupons](/cupons) das lojas parceiras e leia as condições de cada um.",
    "Para saber se o desconto é verdadeiro, use o guia [Como saber se o desconto é real](/blog/como-saber-se-o-desconto-e-real).",
    "Antes da Black Friday, veja o plano em [Como comprar na Black Friday 2026](/blog/como-comprar-na-black-friday-2026)."
   ],

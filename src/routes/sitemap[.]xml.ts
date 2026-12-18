@@ -38,16 +38,7 @@ async function buildSitemap(): Promise<SitemapResult> {
   const lastImport=await supabaseAdmin.from('catalog_imports').select('finished_at').eq('status','completed').not('finished_at','is',null).order('finished_at',{ascending:false}).limit(1).maybeSingle();
   const catalogUpdated=lastImport.error?undefined:lastImport.data?.finished_at;
 
-  // The coupons page enters only while it has coupons; a failed check leaves it out.
-  const {hasVisibleCoupons}=await import('@/lib/coupons.server');
-  let couponsUpdated:string|undefined;
-  if(await hasVisibleCoupons().catch(()=>false)){
-    const lastCoupon=await db.from('partner_coupons').select('last_synced_at').eq('status','active').order('last_synced_at',{ascending:false}).limit(1).maybeSingle();
-    couponsUpdated=lastCoupon.data?.last_synced_at;
-    add('/cupons',staticPageLastmod('/cupons',{coupons:couponsUpdated}));
-  }
-
-  const sources={catalog:catalogUpdated,blog:blogUpdated,coupons:couponsUpdated};
+  const sources={catalog:catalogUpdated,blog:blogUpdated};
   for(const path of sitemapStaticPaths(router))add(path,staticPageLastmod(path,sources));
 
   // Category, subcategory and store pages enter only with an editorial text of 150+ words; the date is the text's.

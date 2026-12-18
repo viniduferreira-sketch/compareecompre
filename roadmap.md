@@ -18,3 +18,5 @@
 - [x] Cache das páginas publicado e medido sem cookies em 18/12/2026: home 2,834 → 0,869 s; blog 2,315 → 1,021 s; sobre-nos 1,349 → 0,962 s. Em todas, miss → fresh; oito redirecionamentos 301 e produto inexistente 404 confirmados ao vivo.
 - [ ] Cabeçalho HTTP Cache-Control: continua no-cache, must-revalidate, max-age=0 no site publicado, mesmo em respostas fresh. A cópia interna funciona; não foi confirmada uma configuração da hospedagem que permita alterar esse cabeçalho.
 
+
+- [x] Remover página pública e links de Cupons; /cupons redireciona 301 para /ofertas (não publicado).
