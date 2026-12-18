@@ -302,24 +302,24 @@ function ProductPage() {
           </>
         ) : (
           <>
-            <nav aria-label="Trilha de navegação" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-              <Link to="/" className="hover:text-foreground">
-                Home
-              </Link>
-              <ChevronRight className="size-3" />
-              {data.categoryLinks.length ? [...data.categoryLinks].reverse().map((link, index) => (
-                <span key={link.href} className="contents">
-                  {index > 0 && <ChevronRight className="size-3" />}
-                  <a href={link.href} className="hover:text-foreground hover:underline">{link.label}</a>
-                </span>
-              )) : <span>{productCategoryLabel(data)}</span>}
-              <ChevronRight className="size-3" />
-              <span className="text-foreground/70">{data.title.split(" ").slice(0, 4).join(" ")}</span>
-            </nav>
-
-            <header className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 lg:flex lg:items-center lg:justify-between">
+            <header className="grid items-start gap-3 lg:grid-cols-2 lg:gap-5">
               <div className="min-w-0">
-                <h1 className="font-display text-lg font-bold leading-tight text-graphite sm:text-xl">
+                <nav aria-label="Trilha de navegação" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                  <Link to="/" className="hover:text-foreground">
+                    Home
+                  </Link>
+                  <ChevronRight className="size-3" />
+                  {data.categoryLinks.length ? [...data.categoryLinks].reverse().map((link, index) => (
+                    <span key={link.href} className="contents">
+                      {index > 0 && <ChevronRight className="size-3" />}
+                      <a href={link.href} className="hover:text-foreground hover:underline">{link.label}</a>
+                    </span>
+                  )) : <span>{productCategoryLabel(data)}</span>}
+                  <ChevronRight className="size-3" />
+                  <span className="text-foreground/70">{data.title.split(" ").slice(0, 4).join(" ")}</span>
+                </nav>
+
+                <h1 className="mt-2 font-display text-lg font-bold leading-tight text-graphite sm:text-xl">
                   {data.title}
                 </h1>
                 {data.rating ? <RatingStars rating={data.rating} /> : null}
@@ -334,7 +334,14 @@ function ProductPage() {
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5 lg:order-2">
+              <div className="flex w-full flex-wrap items-center justify-between gap-1.5">
+                {data.price && data.status !== "unavailable" ? (
+                  <>
+                    <CompareToggle size="page" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
+                      extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
+                    <PriceAlertButton productId={data.id} title={data.title} />
+                  </>
+                ) : null}
                 <Button
                   variant="outline"
                   size="icon"
@@ -361,11 +368,6 @@ function ProductPage() {
                   <Share2 className="size-3.5" />
                 </Button>
               </div>
-              {data.price && data.status !== "unavailable" ? <div className="col-span-2 flex flex-wrap gap-1.5 lg:order-1 lg:ml-auto">
-                <CompareToggle size="page" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
-                  extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
-                <PriceAlertButton productId={data.id} title={data.title} />
-              </div> : null}
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
