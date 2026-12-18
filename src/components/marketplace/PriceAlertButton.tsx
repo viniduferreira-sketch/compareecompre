@@ -5,10 +5,11 @@ import { BellRing, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { productPriceAlertSchema } from "@/lib/product-price-alerts";
 import { createProductPriceAlert } from "@/lib/product-price-alerts.functions";
 
-export function PriceAlertButton({ productId, title }: { productId: string; title: string }) {
+export function PriceAlertButton({ productId, title, className }: { productId: string; title: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -33,7 +34,7 @@ export function PriceAlertButton({ productId, title }: { productId: string; titl
   return (
     <Dialog open={open} onOpenChange={(value) => { setOpen(value); if (!value) { setDone(false); setError(null); } }}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 rounded-full px-3 text-xs">
+        <Button variant="outline" size="sm" className={cn("h-8 rounded-full px-3 text-xs", className)}>
           <BellRing className="size-3.5" /> Avise-me quando o preço baixar
         </Button>
       </DialogTrigger>

@@ -334,40 +334,6 @@ function ProductPage() {
                 ) : null}
               </div>
 
-              <div className="flex w-full flex-wrap items-center justify-between gap-1.5">
-                {data.price && data.status !== "unavailable" ? (
-                  <>
-                    <CompareToggle size="page" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
-                      extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
-                    <PriceAlertButton productId={data.id} title={data.title} />
-                  </>
-                ) : null}
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8 rounded-full"
-                  aria-pressed={favorite}
-                  aria-label="Favoritar"
-                  onClick={() => setFavorite((value) => !value)}
-                >
-                  <Heart className={cn("size-3.5", favorite && "fill-destructive text-destructive")} />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8 rounded-full"
-                  aria-label="Compartilhar"
-                  onClick={() => {
-                    if (typeof navigator !== "undefined" && navigator.share) {
-                      void navigator.share({ title: data.title, url: window.location.href });
-                    } else if (typeof navigator !== "undefined") {
-                      void navigator.clipboard?.writeText(window.location.href);
-                    }
-                  }}
-                >
-                  <Share2 className="size-3.5" />
-                </Button>
-              </div>
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
@@ -461,12 +427,44 @@ function ProductPage() {
                 ) : null}
 
                 <ProductValue product={data} />
+                <CompareToggle size="page" className="mt-4 w-full" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
+                  extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
                 <Button className="mt-4 h-10 w-full rounded-md bg-brand text-sm text-brand-foreground hover:bg-brand/90" asChild>
                   <a href={data.affiliateUrl} onClick={() => recordOutboundClick(data, "best_offer")} target="_blank" rel="noopener noreferrer sponsored">
                     Ver melhor oferta <ExternalLink className="size-3.5" />
                   </a>
                 </Button>
 
+                <div className="mt-3 flex w-full items-center justify-end gap-2">
+                  {data.price && data.status !== "unavailable" ? (
+                    <PriceAlertButton productId={data.id} title={data.title} className="min-w-0 flex-1 rounded-md" />
+                  ) : null}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8 shrink-0 rounded-md"
+                    aria-pressed={favorite}
+                    aria-label="Favoritar"
+                    onClick={() => setFavorite((value) => !value)}
+                  >
+                    <Heart className={cn("size-3.5", favorite && "fill-destructive text-destructive")} />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8 shrink-0 rounded-md"
+                    aria-label="Compartilhar"
+                    onClick={() => {
+                      if (typeof navigator !== "undefined" && navigator.share) {
+                        void navigator.share({ title: data.title, url: window.location.href });
+                      } else if (typeof navigator !== "undefined") {
+                        void navigator.clipboard?.writeText(window.location.href);
+                      }
+                    }}
+                  >
+                    <Share2 className="size-3.5" />
+                  </Button>
+                </div>
                 {data.sellerCount > 0 && <p className="mt-2 text-center text-[11px] text-muted-foreground">{data.sellerCount} vendedor(es) anunciando este produto</p>}
                 {hasRealPriceHistory(data.priceHistory) && <p className="mt-2 text-center text-[11px] text-muted-foreground">Histórico com preços registrados para esta oferta.</p>}
               </div>
