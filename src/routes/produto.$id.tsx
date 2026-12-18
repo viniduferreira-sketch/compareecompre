@@ -56,7 +56,7 @@ import { withNetworkRetry } from '@/lib/network-retry';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { TelegramProductCard } from '@/components/marketplace/TelegramProductCard';
-import { ProductReviews } from '@/components/marketplace/ProductReviews';
+import { ProductReviews, ProductReviewsLink } from '@/components/marketplace/ProductReviews';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 import { presentationSpecs } from '@/lib/product-presentation-specs';
 import { historyContext } from '@/lib/product-insights';
@@ -323,6 +323,7 @@ function ProductPage() {
                 <h1 className="mt-2 font-display text-lg font-bold leading-tight text-graphite sm:text-xl">
                   {data.title}
                 </h1>
+                <p><ProductReviewsLink productId={data.id} /></p>
                 {data.rating ? <RatingStars rating={data.rating} /> : null}
                 {data.officialStore ? (
                   <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-seal-border bg-seal-soft px-3 py-1.5 text-xs font-semibold text-seal-foreground">
@@ -338,8 +339,6 @@ function ProductPage() {
             </header>
 
             <section className="mt-5 grid items-start gap-5 lg:grid-cols-2">
-              {/* Left column: gallery, then buyer reviews. On phones the wrapper dissolves so the reviews come after the price column and the Telegram card. */}
-              <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
               {/* The photo area fills the card edge to edge, so the card starts on the same vertical line as the title. */}
               <div className="overflow-hidden rounded-xl border border-border bg-card">
                 <div className="flex aspect-square max-h-[420px] w-full items-center justify-center overflow-hidden bg-muted/40">
@@ -364,8 +363,6 @@ function ProductPage() {
                     ))}
                   </div>
                 ) : null}
-              </div>
-              <ProductReviews key={data.id} productId={data.id} className="order-last lg:order-none" />
               </div>
 
               <div className="flex min-w-0 flex-col gap-5">
@@ -484,6 +481,8 @@ function ProductPage() {
                 {data.categoryLinks.map((link, index) => <span key={link.href}>{index > 0 ? ' e em ' : ''}<a href={link.href} className="font-semibold text-primary underline">{link.label}</a></span>)}.
               </p>}
             </section>}
+
+            <ProductReviews key={data.id} productId={data.id} />
 
             <PilotOffers product={data} />
             <StorePrices product={data} offers={comparedOffers} />
