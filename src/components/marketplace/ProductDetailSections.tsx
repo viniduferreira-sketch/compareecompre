@@ -62,7 +62,7 @@ export function StorePrices({ product, offers }: { product: PricedProduct; offer
                 <StoreLogo store={offer.store} logoUrl={offer.storeLogoUrl ?? undefined} className="mb-1 size-10" />
                 <Link to="/loja/$slug" params={{ slug: storeSlug(offer.store) }} className="font-medium hover:underline">{offer.store}</Link>
                 {offer.sellerName && <p className="text-xs text-muted-foreground">{offer.sellerName}</p>}
-                <PriceVerification verifiedAt={offer.last_synced_at} className="mt-1" />
+                <PriceVerification verifiedAt={offer.last_synced_at} className="ml-2" />
               </td>
               <td className="whitespace-nowrap px-3 py-3 font-semibold">{formatBRL(offer.price)}</td>
               <td className="px-3 py-3">{offer.freeShipping || offer.shippingCost === 0 ? 'Grátis' : offer.shippingCost != null ? formatBRL(offer.shippingCost) : 'Consultar na loja'}</td>
