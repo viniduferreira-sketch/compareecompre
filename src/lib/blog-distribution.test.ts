@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { latestByCategory, postType, postsForStore, postsForTarget, storeTargets, type DistributablePost } from './blog-distribution';
+import { departmentMatch, latestByCategory, postType, postsForStore, postsForTarget, storeTargets, type DistributablePost } from './blog-distribution';
 import { classifyProduct } from './product-taxonomy';
 import { isExternalHref, sanitizeArticle } from './blog-sanitize';
 
@@ -25,6 +25,21 @@ describe('blog distribution', () => {
     expect(postsForTarget(all, { department: 'Casa', type: 'Geladeiras e freezers' }).map(p => p.id)).toEqual([pet.id, sofa.id, fryer.id]);
     expect(postsForTarget(all, { department: 'Automotivo', type: 'Som automotivo' })).toEqual([]);
     expect(postsForTarget([...Array(6)].map((_, i) => post('Tênis casual: como escolher', 'moda', i + 1)), { department: 'Moda', type: 'Tênis' })).toHaveLength(4);
+  });
+  it('blog categories map to site departments: Moda e esporte → Moda and Esportes, Áudio → Eletrônicos, Beleza e Saúde → Beleza', () => {
+    const tips = post('Rotina de cuidados: por onde começar', 'beleza-e-saude', 7), sound = post('Som em casa: por onde começar', 'audio', 7);
+    expect(postsForTarget([...all, tips, sound], { department: 'Esportes' }).map(p => p.id)).toEqual([ball.id, running.id]);
+    expect(postsForTarget([...all, tips, sound], { department: 'Moda' }).map(p => p.id)).toEqual([running.id]);
+    expect(postsForTarget([...all, tips, sound], { department: 'Beleza' })).toEqual([tips]);
+    expect(postsForTarget([...all, tips, sound], { department: 'Eletrônicos' })).toEqual([sound]);
+  });
+  it('general articles (Dicas de economia, Comparativos) reach a department only through their tags', () => {
+    const tip = post('À vista ou parcelado sem juros: qual vale mais', 'dicas-de-economia', 8);
+    const versus: DistributablePost = { ...post('Qual vale mais a pena em 2026', 'comparativos', 9), tags: ['furadeira de impacto', 'parafusadeira'] };
+    expect(departmentMatch(tip, 'Casa')).toBe(0);
+    expect(postsForTarget([tip, versus], { department: 'Ferramentas e Construção' })).toEqual([versus]);
+    expect(postsForTarget([tip, versus], { department: 'Ferramentas e Construção', type: 'Ferramentas' })).toEqual([versus]);
+    expect(postsForTarget([tip, versus], { department: 'Beleza' })).toEqual([]);
   });
   it('a store gets articles of the subcategories it stocks most (pet store → pet)', () => {
     const targets = storeTargets({ 'Casa > Pets': 900, 'Casa > Decoração': 20 });

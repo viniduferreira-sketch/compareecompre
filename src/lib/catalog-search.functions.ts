@@ -10,7 +10,7 @@ const node: z.ZodType<FilterNode> = z.lazy(() => z.union([
 ])) as z.ZodType<FilterNode>;
 
 const request = z.object({
-  q: z.string().max(120).optional(), where: node.optional(), boost: node.optional(),
+  q: z.string().max(120).optional(), where: node.optional(), boost: node.optional(), prefer: node.optional(), demote: node.optional(),
   order: z.enum(['relevance', 'price_asc', 'price_desc']).optional(),
   page: z.number().int().min(0).max(1000).optional(), limit: z.number().int().min(0).max(1000).optional(),
   distinct: z.boolean().optional(), facets: z.array(z.string().max(60)).max(40).optional(), maxValues: z.number().int().min(1).max(1000).optional(),

@@ -12,15 +12,16 @@ export async function publishedPosts(): Promise<{ db: ReturnType<typeof blogPubl
   const db = blogPublicClient(url, key);
   const now = new Date().toISOString();
   const [posts, categories] = await Promise.all([
-    db.from('posts').select('*').eq('status', 'publicado').not('publicado_em', 'is', null).lte('publicado_em', now).order('publicado_em', { ascending: false }).limit(1000),
+    db.from('posts').select('*,post_tags(tags(nome))').eq('status', 'publicado').not('publicado_em', 'is', null).lte('publicado_em', now).order('publicado_em', { ascending: false }).limit(1000),
     db.from('categorias').select('id,nome,slug'),
   ]);
   if (posts.error || categories.error) throw new Error('Não foi possível carregar os artigos.');
-  return { db, posts: (posts.data ?? []).map(p => {
+  return { db, posts: (posts.data ?? []).map(({ post_tags, ...p }) => {
     const category = categories.data?.find(c => c.id === p.categoria_id) ?? null;
-    return { ...p, categorySlug: category?.slug ?? null, category: category ? { nome: category.nome, slug: category.slug } : null };
+    const tags = (post_tags ?? []).flatMap(link => link.tags?.nome ? [link.tags.nome] : []);
+    return { ...p, tags, categorySlug: category?.slug ?? null, category: category ? { nome: category.nome, slug: category.slug } : null };
   }) };
 }
 export async function enrichDistributed(db: ReturnType<typeof blogPublicClient>, rows: DistributionRow[]) {
-  return enrichArticles(db, rows.map(({ categorySlug: _c, category: _k, ...row }) => row as Row));
+  return enrichArticles(db, rows.map(({ categorySlug: _c, category: _k, tags: _t, ...row }) => row as Row));
 }

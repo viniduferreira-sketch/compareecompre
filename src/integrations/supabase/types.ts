@@ -1774,6 +1774,25 @@ export type Database = {
         }
         Relationships: []
       }
+      page_html_cache: {
+        Row: {
+          html: string
+          key: string
+          stored_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          html: string
+          key: string
+          stored_at?: string
+        }
+        Update: {
+          html?: string
+          key?: string
+          stored_at?: string
+        }
+        Relationships: []
+      }
       partner_catalog: {
         Row: {
           last_synced_at: string

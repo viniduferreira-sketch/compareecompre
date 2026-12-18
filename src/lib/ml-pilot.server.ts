@@ -7,6 +7,7 @@
  * and store the three cheapest qualifying offers.
  * Own pacing at 60% of the 20 calls/second limit, growing waits on HTTP 429 (inside a run and across runs), admin switch.
  */
+import { blockedNote, blockedUntil, isListingBlock } from './ml-access';
 import { getMeliToken } from './search-offers.functions';
 import { getAlgoliaIndexingConfig } from './algolia-indexing.server';
 import { algoliaEnabled } from './search-provider';
@@ -21,6 +22,7 @@ const HOUR = 3_600_000;
 
 type Counters = { search_calls: number; items_calls: number; user_calls: number; rate_limited: number; products: number; matched: number; offers: number };
 class RateLimited extends Error {}
+class ListingsBlocked extends Error {}
 
 // Own pacing: 60% of the 20/s limit (one request start every 84 ms) per worker process.
 let nextSlot = 0;
@@ -130,6 +132,7 @@ async function processProduct(product: Claimed, token: string, counters: Counter
 
   const res = await mlGet(`/products/${encodeURIComponent(catalog)}/items?limit=50`, token, 'items_calls', counters, deadline);
   if (res.status === 404) { await finish({ catalog, status: 'matched', next: later(ML_PILOT_CONFIG.refreshHours * HOUR), error: 'catálogo sem anúncios ativos', replace: true }); return; }
+  if (isListingBlock(res.status)) { await finish({ catalog, status: 'matched', next: blockedUntil(Date.now()), error: `anúncios HTTP ${res.status}`, replace: false }); throw new ListingsBlocked(); }
   if (res.status !== 200) { await finish({ catalog, status: 'matched', next: later(ML_PILOT_CONFIG.errorRetryMinutes * 60000), error: `anúncios HTTP ${res.status}`, replace: false }); return; }
   const items = ((res.body as { results?: MlCatalogItem[] }).results ?? []);
 
@@ -166,7 +169,7 @@ export async function runMlPilot(options: { budgetMs?: number; concurrency?: num
   const { data: settings, error } = await db.from('ml_pilot_settings').select('*').eq('singleton', true).single();
   if (error || !settings) throw new Error('Configuração do piloto indisponível.');
   if (!settings.enabled) return { kind: 'skipped' as const, note: 'desligado', ...counters };
-  if (settings.backoff_until && Date.parse(settings.backoff_until) > Date.now()) return { kind: 'skipped' as const, note: 'aguardando após 429', ...counters };
+  if (settings.backoff_until && Date.parse(settings.backoff_until) > Date.now()) return { kind: 'skipped' as const, note: 'aguardando nova tentativa', ...counters };
 
   if (!settings.roster_refreshed_at || Date.now() - Date.parse(settings.roster_refreshed_at) > ML_PILOT_CONFIG.refreshHours * HOUR || settings.roster_cursor) {
     // Resumable roster: one index page per step, continuing from the saved cursor; it uses at most half of the slice
@@ -193,6 +196,7 @@ export async function runMlPilot(options: { budgetMs?: number; concurrency?: num
   if (!token) throw new Error('Credenciais do Mercado Livre ausentes.');
   const concurrency = options.concurrency ?? 5;
   let rateLimited = false;
+  let blocked = false;
   const queue: Claimed[] = [];
   const claim = async () => {
     const { data } = await db.rpc('claim_ml_pilot_products', { _limit: concurrency * 4 });
@@ -201,12 +205,14 @@ export async function runMlPilot(options: { budgetMs?: number; concurrency?: num
   await claim();
   const worker = async () => {
     // Leave ~600 ms for the last product's writes before the deadline.
-    while (!rateLimited && Date.now() < deadline - 600) {
+    while (!rateLimited && !blocked && Date.now() < deadline - 600) {
       if (!queue.length) { if (options.budgetMs && options.budgetMs > 10_000) await claim(); if (!queue.length) return; }
       const product = queue.shift()!;
       try { await processProduct(product, token, counters, deadline); }
       catch (e) {
         if (e instanceof RateLimited) { rateLimited = true; return; }
+        // Policy block: every further call would be refused too, so the whole run stops here.
+        if (e instanceof ListingsBlocked) { blocked = true; return; }
         await db.rpc('finish_ml_pilot_product', { _object_id: product.object_id, _catalog_product_id: product.catalog_product_id as string, _match_status: product.match_status,
           _next_check_at: new Date(Date.now() + ML_PILOT_CONFIG.errorRetryMinutes * 60000).toISOString(), _error: 'falha temporária', _replace: false, _offers: [] as never });
       }
@@ -220,7 +226,8 @@ export async function runMlPilot(options: { budgetMs?: number; concurrency?: num
   if (rateLimited || settings.backoff_level) {
     await db.from('ml_pilot_settings').update({ backoff_level: level, backoff_until: rateLimited ? new Date(Date.now() + Math.min(60, 2 ** (level - 1)) * 60000).toISOString() : null }).eq('singleton', true);
   }
-  const note = rateLimited ? `429: pausa de ${Math.min(60, 2 ** (level - 1))} min` : null;
-  if (counters.products || rateLimited) await recordRun('refresh', started, counters, note);
+  if (blocked) await db.from('ml_pilot_settings').update({ backoff_until: blockedUntil(Date.now()) }).eq('singleton', true);
+  const note = blocked ? blockedNote() : rateLimited ? `429: pausa de ${Math.min(60, 2 ** (level - 1))} min` : null;
+  if (counters.products || rateLimited || blocked) await recordRun('refresh', started, counters, note);
   return { kind: 'refresh' as const, note, ...counters };
 }

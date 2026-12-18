@@ -1,3 +1,4 @@
+import { isListingBlock, ML_BLOCKED_MESSAGE } from './ml-access';
 import { refineSiteCategory } from "./partner-category";
 import type { SiteCategory } from "./storefront-mix";
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "@/lib/algolia-indexing.server";
@@ -141,6 +142,19 @@ function withAffiliate(url: string): string {
   return `${clean}${clean.includes("?") ? "&" : "?"}${AFFILIATE_PARAMS}`;
 }
 
+/** True when Mercado Livre refuses the listing lookup for the first products of a plain search. */
+async function listingsBlocked(headers: Record<string, string>): Promise<boolean> {
+  const search = await fetchWithRetry("https://api.mercadolibre.com/products/search?status=active&site_id=MLB&q=celular&limit=3", { headers });
+  if (!search.ok) return false;
+  const ids = (((await search.json()) as { results?: Array<{ id?: string }> }).results ?? []).flatMap((row) => row.id ? [row.id] : []);
+  if (!ids.length) return false;
+  for (const id of ids) {
+    const items = await fetchWithRetry(`https://api.mercadolibre.com/products/${encodeURIComponent(id)}/items?limit=1`, { headers });
+    if (!isListingBlock(items.status)) return false;
+  }
+  return true;
+}
+
 export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<SyncOffersResult> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const controls = await db.from("partner_stores").select("network,external_id,merchant_name,import_enabled,display_enabled").eq("network", "mercadolivre");
@@ -160,6 +174,14 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   let discovered = 0;
   let skipped = 0;
   const discardReasons: DiscardReasons = {};
+
+  // The listing endpoint is refused by policy for some applications; one probe avoids thousands of refused calls.
+  if (await listingsBlocked(headers)) {
+    console.error("Mercado Livre sync stopped", ML_BLOCKED_MESSAGE);
+    const now = new Date().toISOString();
+    await db.from("catalog_imports").insert({ source: "mercadolivre", status: "failed", error: ML_BLOCKED_MESSAGE, finished_at: now });
+    return { indexed: 0, skipped: 0, discovered: 0, categories: {}, discardReasons: {}, message: ML_BLOCKED_MESSAGE };
+  }
 
   const mapProduct = async (product: CatalogProduct, categoryName: string): Promise<AlgoliaOffer | null> => {
     try {

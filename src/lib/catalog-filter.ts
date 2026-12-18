@@ -1,3 +1,4 @@
+import { searchRanking } from './search-relevance';
 /**
  * Translates the site's search requests (the Algolia request shape every listing already builds)
  * into the structured request the PostgreSQL search function accepts. Pure: no network, no secrets.
@@ -9,7 +10,7 @@ export type FilterNode =
   | { f: string; v: string; op?: '=' | '>' | '>=' | '<' | '<=' | '!=' | 'range'; w?: string };
 
 export type CatalogRequest = {
-  q?: string; where?: FilterNode; boost?: FilterNode; order?: 'relevance' | 'price_asc' | 'price_desc';
+  q?: string; where?: FilterNode; boost?: FilterNode; prefer?: FilterNode; demote?: FilterNode; order?: 'relevance' | 'price_asc' | 'price_desc';
   page?: number; limit?: number; distinct?: boolean; facets?: string[]; maxValues?: number; attrs?: string[]; typo?: boolean;
   /** Extra counts over the same matches (price bands, discount thresholds); PostgreSQL provider only. */
   counts?: FilterNode[];
@@ -149,6 +150,8 @@ export function toCatalogRequest(request: Record<string, unknown>): CatalogReque
     ...(q ? { q } : {}),
     ...(parts.length ? { where: parts.length === 1 ? parts[0]! : { and: parts } } : {}),
     ...(boost ? { boost } : {}),
+    // Typed searches by relevance: the type the words name first, parts and accessories last.
+    ...(q && order === 'relevance' ? searchRanking(q) : {}),
     order,
     page: page ?? 0, limit: Math.min(1000, limit ?? 20),
     distinct: !(request['distinct'] === false || request['distinct'] === 0),

@@ -5,4 +5,5 @@
 - [x] Trava de 7 dias nas vitrines da home.
 - [x] 301 de /quem-somos e /fale-conosco; Mediapartners-Google no robots.txt.
 - [ ] Distribuição do blog: até 4 artigos nas subcategorias e lista de artigos com links para comparadores concorrentes (pendente de pedido anterior).
-- [ ] Mercado Livre: sincronização falha no site publicado (aguarda decisão do usuário).
+- [ ] Mercado Livre: a API recusa (403, política da aplicação) a consulta de anúncios e preços; chamadas reduzidas, retomada depende de liberação do Mercado Livre para a aplicação.
+- [x] Cópias temporárias das páginas públicas, busca por tipo de produto, guias por categoria/tags do blog, página do autor sem redirecionar (não publicado).

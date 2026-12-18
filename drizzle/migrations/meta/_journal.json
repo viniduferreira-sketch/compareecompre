@@ -617,6 +617,20 @@
       "when": 1797567739201,
       "tag": "0087_keep_newer_taxonomy",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797571074030,
+      "tag": "0088_catalog_search_relevance_tier",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797571254888,
+      "tag": "0089_page_html_cache",
+      "breakpoints": true
     }
   ]
 }
