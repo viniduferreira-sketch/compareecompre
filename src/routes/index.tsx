@@ -21,6 +21,8 @@ import { MonitoredStores, TrustBanner } from "@/components/marketplace/HomeExper
 import { TelegramChannelBanner } from "@/components/marketplace/TelegramChannelBanner";
 import { homeBlogPromotionsQuery } from "@/lib/blog-promotions.queries";
 import { SITE_CATEGORIES } from "@/lib/storefront-mix";
+import { homeStructuredData } from "@/lib/structured-data";
+import approvedLogo from "@/assets/approved-logo.png.asset.json";
 
 
 import {
@@ -54,6 +56,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://compareecompre.com/" }, ...FIRST_BANNER_PRELOAD_LINKS],
+    scripts: homeStructuredData(approvedLogo.url),
   }),
   validateSearch: (search: Record<string, unknown>): { q?: string|undefined;categoria?:string|undefined;category?:string|undefined;loja?:string|undefined } => ({loja:typeof search['loja']==='string'?search['loja']:undefined,q:typeof search['q']==='string'?search['q']:undefined,categoria:typeof search['categoria']==='string'?search['categoria']:undefined,category:typeof search['category']==='string'?search['category']:undefined}),
   component: Home,
@@ -139,6 +142,7 @@ function Home() {
           />
         ) : (
           <>
+            <h1 className="mx-auto max-w-7xl px-4 pt-5 font-display text-xl font-extrabold leading-tight text-ink sm:px-6 md:text-2xl lg:px-8">Compare preços e descubra se o desconto é real</h1>
             <HeroCarousel onSearch={startSearch} onSelectStore={selectStore} />
             <HomeTrustSignals />
             <MonitoredStores

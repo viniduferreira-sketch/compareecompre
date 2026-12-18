@@ -12,8 +12,9 @@ export const Route = createFileRoute("/politica-de-privacidade")({
     { property: "og:title", content: "Política de Privacidade | Compare e Compre" },
     { property: "og:description", content: "Informações sobre cookies, segurança, direitos e tratamento de dados." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://compareecompre.com/politica-de-privacidade" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://compareecompre.com/politica-de-privacidade" }] }),
   component: PrivacyPage,
 });
 

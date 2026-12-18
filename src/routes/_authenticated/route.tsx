@@ -24,6 +24,8 @@ async function getCurrentUser() {
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   staticData: { sitemap: false },
+  // Admin and article previews: never for search engines (the server also sends X-Robots-Tag for these paths).
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async () => {
     const user = await getCurrentUser();
     if (!user) throw redirect({ to: "/auth" });

@@ -13,8 +13,9 @@ export const Route = createFileRoute("/sobre-nos")({
     { property: "og:title", content: "Sobre Nós | Compare e Compre" },
     { property: "og:description", content: "Conheça a história do Compare e Compre, como reunimos ofertas de lojas parceiras e como os links de afiliado ajudam a manter o comparador." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://compareecompre.com/sobre-nos" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://compareecompre.com/sobre-nos" }] }),
   component: AboutPage,
 });
 

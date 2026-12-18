@@ -3,10 +3,8 @@ import { typeInText } from './product-taxonomy';
 
 /** Blog categories that belong to each site department (department slug → blog category slugs). */
 export const DEPARTMENT_BLOG_SLUGS: Readonly<Record<string, readonly string[]>> = {
-  // Áudio, Informática and TVs → Eletrônicos; Casa e cozinha → Casa; Beleza e Saúde → Beleza; Moda e esporte → Moda and Esportes.
-  eletronicos: ['eletronicos', 'informatica', 'audio', 'tvs'],
-  moda: ['moda', 'moda-e-esporte'], esportes: ['esportes', 'moda-e-esporte'],
-  casa: ['casa', 'casa-e-cozinha'], beleza: ['beleza-e-saude', 'beleza'],
+  // Blog categories carry the site's own department slugs (the old mixed ones were merged; see RETIRED_BLOG_CATEGORY_SLUGS).
+  eletronicos: ['eletronicos'], moda: ['moda'], esportes: ['esportes'], casa: ['casa'], beleza: ['beleza'],
   celulares: ['celulares'], games: ['games'], brinquedos: ['brinquedos'], automotivo: ['automotivo'],
   'ferramentas-e-construcao': ['ferramentas-e-construcao'], 'livros-e-papelaria': ['livros-e-papelaria'],
   'alimentos-e-bebidas': ['alimentos-e-bebidas'],

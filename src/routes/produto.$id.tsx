@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { departmentLabel } from "@/lib/departments";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { notFound, Link, createFileRoute } from "@tanstack/react-router";
 import {
   BadgeCheck,
   ChevronRight,
@@ -45,6 +45,7 @@ import { PriceAlertButton } from "@/components/marketplace/PriceAlertButton";
 import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle } from "@/components/marketplace/CompareControls";
 import { Button } from "@/components/ui/button";
+import { PageNotFound } from "@/components/marketplace/PageNotFound";
 import { cn } from "@/lib/utils";
 import { StorePrices, RatingStars, SpecsTable } from "@/components/marketplace/ProductDetailSections";
 import { getProductDetail } from "@/lib/product-detail.functions";
@@ -87,7 +88,10 @@ const comparedOffersQuery = (key: string | null | undefined) => ({
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: false },
   loader: async ({ context, params }) => {
+    // An address that cannot be a product ID, or an ID we do not hold, answers 404 with the shared "not found" page.
+    if (!/^[\w.-]{3,130}$/.test(params.id)) throw notFound();
     const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
+    if (!product) throw notFound();
     // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.
     const extras = await Promise.allSettled([
       context.queryClient.ensureQueryData(productBlogPromotionsQuery(...productBlogTarget(product))),
@@ -112,6 +116,7 @@ export const Route = createFileRoute("/produto/$id")({
     const specs = presentationSpecs(partnerAttributes({ attributes: product.attributes, ean: product.ean }, product.source), product.description, product.source);
     return { ...product, description: '', specs, categoryLinks, comparedOffers: extras[3]?.status === 'fulfilled' ? extras[3].value : [], presentationNow: Date.now(), articles: articles?.status === 'fulfilled' ? articles.value : [], guide: guide?.status === 'fulfilled' ? guide.value : null, storeIdentities: stores?.status === 'fulfilled' ? stores.value : {} };
   },
+  notFoundComponent: () => <PageNotFound message="Este produto não existe." />,
   head: ({ loaderData, params }) => {
     const product = loaderData;
     const title = product

@@ -16,6 +16,7 @@ import { DROPS_COPY } from '@/lib/category-copy';
 import { getPriceDrops } from '@/lib/price-drops.functions';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { storeSlug, storeDisplayName } from '@/lib/store-pages';
+import { itemListStructuredData } from '@/lib/structured-data';
 
 const dropsQuery = () => queryOptions({ queryKey: ['price-drops-7d'], queryFn: () => getPriceDrops(), staleTime: 300000 });
 const title = 'Quedas de preço nos últimos 7 dias | Compare e Compre';
@@ -25,11 +26,13 @@ export const Route = createFileRoute('/quedas-de-preco')({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { categoria?: string | undefined; loja?: string | undefined } => ({ categoria: typeof s['categoria'] === 'string' ? s['categoria'] : undefined, loja: typeof s['loja'] === 'string' ? s['loja'] : undefined }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(dropsQuery()), context.queryClient.ensureQueryData(publicStorePagesQuery())]),
-  head: ({ match }) => ({
+  head: ({ match, loaderData }) => ({
     meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description },
       { property: 'og:type', content: 'website' }, { property: 'og:url', content: 'https://compareecompre.com/quedas-de-preco' }, { name: 'twitter:card', content: 'summary_large_image' },
       ...(match.search.categoria || match.search.loja ? [{ name: 'robots', content: 'noindex, follow' }] : [])],
     links: [{ rel: 'canonical', href: 'https://compareecompre.com/quedas-de-preco' }],
+    // The unfiltered list, in the order shown (the page renders at most 96 cards).
+    scripts: match.search.categoria || match.search.loja ? [] : itemListStructuredData('Quedas de preço nos últimos 7 dias', (loaderData?.[0] ?? []).map(item => ({ name: item.title, path: `/produto/${encodeURIComponent(item.id)}` }))),
   }),
   component: PriceDropsPage,
   errorComponent: ({ error }) => <div role="alert" className="p-8">{error instanceof Error ? error.message : 'Erro ao carregar.'}</div>,

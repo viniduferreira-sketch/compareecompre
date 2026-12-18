@@ -5,6 +5,8 @@ import {
   sitemapXML,
   type SitemapEntry,
 } from "@/lib/sitemap";
+import { blogCategoryStats, latestDate, staticPageLastmod } from "@/lib/sitemap-dates";
+import { isBlogCategoryIndexable } from "@/lib/blog-public";
 
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
@@ -15,35 +17,53 @@ let building: Promise<SitemapResult> | undefined;
 async function buildSitemap(): Promise<SitemapResult> {
   const baseURL = 'https://compareecompre.com';
   const router = await getRouterInstance();
-  const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
-
-  // Category, subcategory and store pages enter only with an editorial text of 150+ words.
-  const {listEditorialPages}=await import('@/lib/editorial-pages.server');
-  for(const page of await listEditorialPages())if(page.indexable)entries.push({path:page.path});
-
-  // The coupons page enters only while it has coupons; a failed check leaves it out.
-  const {hasVisibleCoupons}=await import('@/lib/coupons.server');
-  if(await hasVisibleCoupons().catch(()=>false))entries.push({path:'/cupons'});
-
-  // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
-
   const {blogPublicClient}=await import('@/lib/blog-public.server');
   const db=blogPublicClient(process.env['SUPABASE_URL']!,process.env['SUPABASE_PUBLISHABLE_KEY']!);
   const now=new Date().toISOString();
+  const entries: SitemapEntry[] = [];
+  const add=(path:string,lastmod?:string|null)=>{entries.push(lastmod?{path,lastmod}:{path});};
+
+  // Articles first: their dates also date the pages that list them.
+  const visiblePosts:{slug:string;atualizado_em:string|null;categoria_id:string|null}[]=[];
   for(let offset=0;;offset+=500){
-    const posts=await db.from('posts').select('slug,atualizado_em').in('status',['publicado','agendado']).lte('publicado_em',now).order('id').range(offset,offset+499);
+    const posts=await db.from('posts').select('slug,atualizado_em,categoria_id').in('status',['publicado','agendado']).lte('publicado_em',now).order('id').range(offset,offset+499);
     if(posts.error)throw new Error('Não foi possível listar os artigos no sitemap.');
-    for(const post of posts.data??[])entries.push({path:`/blog/${post.slug}`,lastmod:post.atualizado_em});
+    visiblePosts.push(...(posts.data??[]));
     if((posts.data?.length??0)<500)break;
   }
-  // Blog tag pages are noindex,follow, so only blog categories are listed.
-  for(const [table,prefix] of [['categorias','categoria']] as const){
-    for(let offset=0;;offset+=500){
-      const rows=await db.from(table).select('slug').order('id').range(offset,offset+499);
-      if(rows.error)throw new Error('Não foi possível listar as seleções do Blog no sitemap.');
-      for(const row of rows.data??[])entries.push({path:`/blog/${prefix}/${row.slug}`});
-      if((rows.data?.length??0)<500)break;
-    }
+  const blogUpdated=latestDate(...visiblePosts.map(post=>post.atualizado_em));
+
+  // Offer pages change when a store import completes; a failed lookup only leaves their date out.
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const lastImport=await supabaseAdmin.from('catalog_imports').select('finished_at').eq('status','completed').not('finished_at','is',null).order('finished_at',{ascending:false}).limit(1).maybeSingle();
+  const catalogUpdated=lastImport.error?undefined:lastImport.data?.finished_at;
+
+  // The coupons page enters only while it has coupons; a failed check leaves it out.
+  const {hasVisibleCoupons}=await import('@/lib/coupons.server');
+  let couponsUpdated:string|undefined;
+  if(await hasVisibleCoupons().catch(()=>false)){
+    const lastCoupon=await db.from('partner_coupons').select('last_synced_at').eq('status','active').order('last_synced_at',{ascending:false}).limit(1).maybeSingle();
+    couponsUpdated=lastCoupon.data?.last_synced_at;
+    add('/cupons',staticPageLastmod('/cupons',{coupons:couponsUpdated}));
+  }
+
+  const sources={catalog:catalogUpdated,blog:blogUpdated,coupons:couponsUpdated};
+  for(const path of sitemapStaticPaths(router))add(path,staticPageLastmod(path,sources));
+
+  // Category, subcategory and store pages enter only with an editorial text of 150+ words; the date is the text's.
+  const {listEditorialPages}=await import('@/lib/editorial-pages.server');
+  for(const page of await listEditorialPages())if(page.indexable)add(page.path,page.updatedAt);
+
+  // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
+
+  for(const post of visiblePosts)add(`/blog/${post.slug}`,post.atualizado_em);
+  // Blog tag pages are noindex,follow. A blog category is listed only from 3 visible articles; below that its page is noindex, follow.
+  const categoryStats=blogCategoryStats(visiblePosts);
+  for(let offset=0;;offset+=500){
+    const rows=await db.from('categorias').select('id,slug').order('id').range(offset,offset+499);
+    if(rows.error)throw new Error('Não foi possível listar as seleções do Blog no sitemap.');
+    for(const row of rows.data??[]){const stats=categoryStats.get(row.id);if(stats&&isBlogCategoryIndexable(stats.count))add(`/blog/categoria/${row.slug}`,stats.lastmod);}
+    if((rows.data?.length??0)<500)break;
   }
   if (entries.length === 0) {
     return {

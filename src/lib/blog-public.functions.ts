@@ -16,7 +16,7 @@ export const listBlogArticles=createServerFn({method:'GET'}).inputValidator((v:{
  if(data.kind&&data.slug){
   const entity=await db.from(data.kind==='category'?'categorias':'tags').select('id,nome,slug').eq('slug',data.slug).maybeSingle();
   if(entity.error)throw new Error('Não foi possível carregar o filtro.');
-  if(!entity.data)return {posts:[],total:0,categories:categories.data??[],selected:null,missing:true,page:data.page,q:data.q};
+  if(!entity.data)return {posts:[],total:0,categoryPosts:0,categories:categories.data??[],selected:null,missing:true,page:data.page,q:data.q};
   selected=entity.data;
   if(data.kind==='category')query=query.eq('categoria_id',entity.data.id);
   else query=query.eq('post_tags.tag_id',entity.data.id);
@@ -24,7 +24,10 @@ export const listBlogArticles=createServerFn({method:'GET'}).inputValidator((v:{
  if(data.q)query=query.ilike('titulo',`%${data.q.replace(/[%_]/g,'')}%`);
  const start=(data.page-1)*BLOG_PAGE_SIZE,end=data.page*BLOG_PAGE_SIZE-1;
  const result=await readBlogPage((from,to)=>data.kind==='tag'?query.range(from,to):(()=>{let all=db.from('posts').select(articleColumns,{count:'exact'}).in('status',['publicado','agendado']).lte('publicado_em',now).order('publicado_em',{ascending:false}).order('id');if(data.q)all=all.ilike('titulo',`%${data.q.replace(/[%_]/g,'')}%`);if(selected)all=all.eq('categoria_id',selected.id);return all.range(from,to);})(),start,end);
- return {posts:await enrichArticles(db,result.rows),total:result.total,categories:categories.data??[],selected,missing:false,page:data.page,q:data.q};
+ // Visible articles of the category, whatever the search typed: decides whether its page may be indexed.
+ let categoryPosts=result.total;
+ if(data.kind==='category'&&selected&&data.q){const all=await db.from('posts').select('id',{count:'exact',head:true}).in('status',['publicado','agendado']).lte('publicado_em',now).eq('categoria_id',selected.id);if(all.error)throw new Error('Não foi possível contar os artigos da categoria.');categoryPosts=all.count??0;}
+ return {posts:await enrichArticles(db,result.rows),total:result.total,categoryPosts,categories:categories.data??[],selected,missing:false,page:data.page,q:data.q};
 });
 export const getPublicBlogArticle=createServerFn({method:'GET'}).inputValidator((v:{slug:string})=>z.object({slug}).parse(v)).handler(async({data})=>{
  const {blogPublicClient,articleColumns,enrichArticles}=await import('./blog-public.server');

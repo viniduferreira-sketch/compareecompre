@@ -7,6 +7,7 @@ import {SearchResults} from '@/components/marketplace/OfferResults';
 import {ListingFilters,StagedListingPanel} from '@/components/marketplace/ListingFilters';
 import {categoryBySlug,categoryHead,categorySearch,categorySort,categoryHref,type CategorySearch} from '@/lib/category-pages';
 import {Button} from '@/components/ui/button';
+import {PageNotFound} from '@/components/marketplace/PageNotFound';
 import {categoryContentQuery} from '@/lib/category-content.functions';
 import {showCategoryContent} from '@/lib/category-content';
 import {CATEGORY_COPY,copyFaqHead} from '@/lib/category-copy';
@@ -39,7 +40,7 @@ export const Route=createFileRoute('/categoria/$slug')({
  },
  head:({params,match,loaderData})=>{const category=categoryBySlug(params.slug);if(category){const head=applyEditorialRobots(categoryHead(category.label,category.slug,match.search.pagina,hasListingFilters(match.search)),loaderData?.pageText.indexable===true);return {...head,scripts:[...head.scripts,...(showCategoryContent(match.search.pagina)?copyFaqHead(CATEGORY_COPY[params.slug]):[])]};}return {meta:[{title:'Categoria não encontrada | Compare e Compre'},{name:'description',content:'Esta categoria não está disponível no Compare e Compre.'},{property:'og:title',content:'Categoria não encontrada | Compare e Compre'},{property:'og:description',content:'Esta categoria não está disponível.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]};},
  errorComponent:CategoryError,
- notFoundComponent:()=> <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-2xl font-bold">Página não encontrada</h1><p className="mt-3 text-muted-foreground">Esta categoria não existe.</p><Button asChild className="mt-5"><a href="/">Voltar ao início</a></Button></main>,
+ notFoundComponent:()=> <PageNotFound message="Esta categoria não existe."/>,
  component:CategoryPage,
 });
 function CategoryError({reset}:ErrorComponentProps){const router=useRouter();return <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-2xl font-bold">Não foi possível carregar a categoria</h1><Button onClick={()=>{void router.invalidate();reset();}} className="mt-5">Tentar novamente</Button></main>;}

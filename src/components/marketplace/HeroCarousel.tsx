@@ -166,7 +166,8 @@ export function HeroCarousel({
         <CarouselContent>
           {ACTIVE_BANNERS.map((banner, index) => {
             const EyebrowIcon = banner.icon;
-            const Heading = index === 0 ? "h1" : "h2";
+            // The page's only H1 sits above the carousel; every banner title is an H2.
+            const Heading = "h2";
             return (
               <CarouselItem key={banner.id} data-banner-id={banner.id}>
                 <div

@@ -45,10 +45,12 @@ export type ListingChange =
   | { kind: 'attribute'; key: AttributeKey; value: string };
 
 const TYPE_NAMES = [...new Set([...TYPE_RULES.map(rule => rule.name), OTHER_TYPE])];
-export const typeSlug = (type: string) => categorySlug(type);
+/** Types named like their own department get a distinct address, so no subcategory URL repeats its parent's slug (type name → slug). */
+export const TYPE_SLUG_OVERRIDES: Readonly<Record<string, string>> = { Celulares: 'smartphones', Brinquedos: 'brinquedos-infantis' };
+export const typeSlug = (type: string) => TYPE_SLUG_OVERRIDES[type] ?? categorySlug(type);
 export const typeBySlug = (slug: string) => TYPE_NAMES.find(name => typeSlug(name) === slug) ?? null;
 /** Type slugs that were split or renamed: old links redirect permanently to the type that kept their main products. */
-export const RETIRED_TYPE_SLUGS: Readonly<Record<string, string>> = { 'roteadores-e-redes': 'roteadores-wi-fi' };
+export const RETIRED_TYPE_SLUGS: Readonly<Record<string, string>> = { 'roteadores-e-redes': 'roteadores-wi-fi', celulares: 'smartphones', brinquedos: 'brinquedos-infantis' };
 export const departmentBySlug = (slug: string) => categoryBySlug(slug)?.name ?? null;
 
 /** `tipo` holds type slugs (inside a department) or department/type slug pairs (offers and search). */

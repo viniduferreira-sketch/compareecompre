@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CategorySearch } from './category-pages';
-import { applyListingChange, sameListingSearch, clearListingFilters, DISCOUNT_OPTIONS, departmentTarget, formatTypeParam, hasTypePage, parseTypeParam, selectionFilters, TYPE_FILTER_VISIBLE, typeHead, typeIntroduction, type DepartmentTaxonomy } from './listing-search';
+import { RETIRED_TYPE_SLUGS, typeBySlug, typeSlug, applyListingChange, sameListingSearch, clearListingFilters, DISCOUNT_OPTIONS, departmentTarget, formatTypeParam, hasTypePage, parseTypeParam, selectionFilters, TYPE_FILTER_VISIBLE, typeHead, typeIntroduction, type DepartmentTaxonomy } from './listing-search';
 
 const taxonomy: DepartmentTaxonomy = [{ department: 'Moda', slug: 'moda', total: 30, types: [{ type: 'Tênis', slug: 'tenis', count: 20, page: true }, { type: 'Meias', slug: 'meias', count: 9, page: false }] }];
 
@@ -77,5 +77,21 @@ describe('mobile staged filters', () => {
   it('applies only when the draft differs from the current filters (page ignored)', () => {
     expect(sameListingSearch({ tipo: 'tenis', pagina: 3 }, { tipo: 'tenis', pagina: 1, marca: undefined })).toBe(true);
     expect(sameListingSearch({ tipo: 'tenis' }, { tipo: 'tenis,meias' })).toBe(false);
+  });
+});
+
+describe('subcategory addresses', () => {
+  it('no subcategory repeats the slug of a department', async () => {
+    const { TYPE_RULES } = await import('./product-taxonomy');
+    const { PRODUCT_CATEGORIES } = await import('./category-pages');
+    const departments = new Set(PRODUCT_CATEGORIES.map(c => c.slug));
+    expect([...new Set(TYPE_RULES.map(rule => rule.name))].filter(name => departments.has(typeSlug(name)))).toEqual([]);
+  });
+  it('renamed addresses keep their type and the old ones redirect', () => {
+    expect(typeSlug('Celulares')).toBe('smartphones');
+    expect(typeSlug('Brinquedos')).toBe('brinquedos-infantis');
+    expect(typeBySlug('smartphones')).toBe('Celulares');
+    expect(typeBySlug('celulares')).toBeNull();
+    expect(RETIRED_TYPE_SLUGS).toMatchObject({ celulares: 'smartphones', brinquedos: 'brinquedos-infantis' });
   });
 });

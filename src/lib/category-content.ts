@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { GENERAL_BLOG_GUIDES } from './blog-promotions';
+/** Blog categories use the site's own department slugs (the old mixed ones were merged). */
 export const CATEGORY_BLOG_SLUGS: Record<string, readonly string[]> = {
-  casa: ['casa-e-cozinha'], eletronicos: ['eletronicos', 'informatica', 'audio'],
-  moda: ['moda-e-esporte'], esportes: ['moda-e-esporte'], beleza: ['beleza-e-saude'],
+  casa: ['casa'], eletronicos: ['eletronicos'], moda: ['moda'], esportes: ['esportes'], beleza: ['beleza'],
   celulares: ['celulares'], games: ['games'],
 };
 export function selectBuyingGuides<T extends { slug: string; status: string; publicado_em: string | null }>(categoryPosts: T[], generalPosts: T[], now = Date.now()) {

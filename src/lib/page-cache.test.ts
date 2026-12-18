@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cacheState, hasSession, pageCacheKey, PUBLIC_CACHE_CONTROL, storable } from './page-cache';
+import { cacheState, hasSession, isInternalPath, pageCacheKey, PUBLIC_CACHE_CONTROL, storable } from './page-cache';
+import { waitUntilOf } from './page-cache.server';
 
 const key = (path: string, headers: Record<string, string> = {}, method = 'GET') => pageCacheKey(method, `https://compareecompre.com${path}`, new Headers(headers), 'b1');
 
@@ -41,5 +42,18 @@ describe('public page copies', () => {
     expect(storable(200, new Headers({ ...html, 'set-cookie': 'a=1' }))).toBe(false);
     expect(storable(200, new Headers({ ...html, 'cache-control': 'private, no-store' }))).toBe(false);
     expect(storable(200, new Headers({ 'content-type': 'application/json' }))).toBe(false);
+  });
+  it('finds the published server\'s "keep working after the answer" hook on the request, where the hosting adapter puts it', () => {
+    const calls: string[] = [];
+    const onRequest = { waitUntil: () => { calls.push('request'); } };
+    waitUntilOf(onRequest, undefined)?.(Promise.resolve());
+    waitUntilOf({ runtime: { cloudflare: { context: { waitUntil: () => { calls.push('context'); } } } } }, undefined)?.(Promise.resolve());
+    waitUntilOf({}, { waitUntil: () => { calls.push('argument'); } })?.(Promise.resolve());
+    expect(calls).toEqual(['request', 'context', 'argument']);
+    expect(waitUntilOf({}, undefined)).toBeNull();
+  });
+  it('marks admin and article previews as internal', () => {
+    for (const path of ['/admin', '/admin/comentarios', '/blog-preview/abc']) expect(isInternalPath(path)).toBe(true);
+    for (const path of ['/', '/blog', '/administrar', '/auth']) expect(isInternalPath(path)).toBe(false);
   });
 });

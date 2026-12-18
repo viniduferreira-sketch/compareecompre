@@ -6,10 +6,10 @@ import { isExternalHref, sanitizeArticle } from './blog-sanitize';
 let n = 0;
 const post = (titulo: string, categorySlug: string, day = 1): DistributablePost => ({ id: `p${++n}`, titulo, categorySlug, categoria_id: categorySlug, publicado_em: `2026-11-${String(day).padStart(2, '0')}T12:00:00Z` });
 
-const running = post('Melhor tênis de corrida: como escolher', 'moda-e-esporte', 5);
+const running = post('Melhor tênis de corrida: como escolher', 'esportes', 5);
 const pet = post('Como escolher ração para cachorro', 'casa', 4);
-const sofa = post('Como escolher sofá para sala pequena', 'casa-e-cozinha', 3);
-const fryer = post('Melhor air fryer: como escolher', 'casa-e-cozinha', 2);
+const sofa = post('Como escolher sofá para sala pequena', 'casa', 3);
+const fryer = post('Melhor air fryer: como escolher', 'casa', 2);
 const ball = post('Bola de futebol: como escolher', 'esportes', 6);
 const all = [running, pet, sofa, fryer, ball];
 
@@ -26,8 +26,8 @@ describe('blog distribution', () => {
     expect(postsForTarget(all, { department: 'Automotivo', type: 'Som automotivo' })).toEqual([]);
     expect(postsForTarget([...Array(6)].map((_, i) => post('Tênis casual: como escolher', 'moda', i + 1)), { department: 'Moda', type: 'Tênis' })).toHaveLength(4);
   });
-  it('blog categories map to site departments: Moda e esporte → Moda and Esportes, Áudio → Eletrônicos, Beleza e Saúde → Beleza', () => {
-    const tips = post('Rotina de cuidados: por onde começar', 'beleza-e-saude', 7), sound = post('Som em casa: por onde começar', 'audio', 7);
+  it('blog categories carry the site department slugs; a title naming a subcategory of another department still reaches it', () => {
+    const tips = post('Rotina de cuidados: por onde começar', 'beleza', 7), sound = post('Som em casa: por onde começar', 'eletronicos', 7);
     expect(postsForTarget([...all, tips, sound], { department: 'Esportes' }).map(p => p.id)).toEqual([ball.id, running.id]);
     expect(postsForTarget([...all, tips, sound], { department: 'Moda' }).map(p => p.id)).toEqual([running.id]);
     expect(postsForTarget([...all, tips, sound], { department: 'Beleza' })).toEqual([tips]);

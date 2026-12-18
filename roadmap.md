@@ -14,3 +14,6 @@
 - [x] Avaliações de compradores na página de produto, com moderação no painel, estrelas nos cards e parágrafo na Política de Privacidade (não publicado).
 - [x] Avaliações em seção de largura inteira depois do "Resumo de preços" e link curto embaixo do título (não publicado).
 - [ ] Avaliações: marcar estrelas para o Google e rever o noindex das páginas de produto ficam para depois, quando o usuário pedir.
+- [x] SEO (não publicado): categorias do blog com menos de 3 posts em noindex, categorias do blog unificadas com as do site, subcategorias renomeadas, H1 da home, 404 de produto, rotas internas, dados estruturados, canonicals, lastmod no sitemap, rolagem lateral no celular.
+- [ ] Cache das páginas: correção feita e testada numa versão igual à publicada; a medição ao vivo depende de publicar. O cabeçalho cache-control das páginas é reescrito pela hospedagem e não pode ser mudado pelo site.
+

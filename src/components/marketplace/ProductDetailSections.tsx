@@ -48,7 +48,8 @@ export function StorePrices({ product, offers }: { product: PricedProduct; offer
   return (
     <section className="mt-6" aria-labelledby="comparar-ofertas">
       <h2 id="comparar-ofertas" className="font-display text-lg font-semibold text-graphite">Preços por loja</h2>
-      <div className="mt-3 overflow-x-auto">
+      {/* relative: the visually hidden header label is absolutely positioned and must stay inside this scroll area, or it widens the whole page on phones. */}
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm text-graphite">
           <thead><tr className="border-b border-border text-left text-muted-foreground">
             <th scope="col" className="px-3 py-3">Loja / vendedor</th>

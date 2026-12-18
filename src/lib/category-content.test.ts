@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { parseCategoryContent, categoryFaqHead, selectCategoryGuides, showCategoryContent, selectBuyingGuides, CATEGORY_BLOG_SLUGS } from './category-content';
 import { GENERAL_BLOG_GUIDES } from './blog-promotions';
 it('maps each requested category to the exact editorial categories', () => {
-  expect(CATEGORY_BLOG_SLUGS).toEqual({ casa:['casa-e-cozinha'], eletronicos:['eletronicos','informatica','audio'], moda:['moda-e-esporte'], esportes:['moda-e-esporte'],beleza:['beleza-e-saude'],celulares:['celulares'],games:['games'] });
+  expect(CATEGORY_BLOG_SLUGS).toEqual({ casa:['casa'], eletronicos:['eletronicos'], moda:['moda'], esportes:['esportes'],beleza:['beleza'],celulares:['celulares'],games:['games'] });
 });
 it('caps category articles at four and includes both general guides separately', () => {
   expect(selectBuyingGuides(['a','b','c','d','e'].map(s=>post(s)),GENERAL_BLOG_GUIDES.map(s=>post(s)),now).map(p=>p.slug)).toEqual(['a','b','c','d',...GENERAL_BLOG_GUIDES]);

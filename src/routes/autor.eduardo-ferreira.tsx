@@ -5,13 +5,14 @@ import {Button} from '@/components/ui/button';
 import {eduardoProfileQuery,eduardoArticlesQuery} from '@/lib/author-profile.queries';
 import {BLOG_ORIGIN,BLOG_PAGE_SIZE} from '@/lib/blog-public';
 import {EDUARDO_BIO} from '@/lib/eduardo-profile';
+import {personStructuredData} from '@/lib/structured-data';
 
 export const Route=createFileRoute('/autor/eduardo-ferreira')({
   staticData:{sitemap:true},
   validateSearch:(v:Record<string,unknown>):{pagina?:number}=>{const page=Math.max(1,Math.min(100000,Math.floor(Number(v['pagina'])||1)));return page>1?{pagina:page}:{};},
   loaderDeps:({search})=>({page:search.pagina??1}),
   loader:async({context,deps})=>{const [author]=await Promise.all([context.queryClient.ensureQueryData(eduardoProfileQuery()),context.queryClient.ensureQueryData(eduardoArticlesQuery(deps.page))]);return author;},
-  head:({loaderData,match})=>{const page=match.search.pagina??1;const title=`Eduardo Ferreira — Criador do Compare e Compre${page>1?` — Página ${page}`:''}`;const url=`${BLOG_ORIGIN}/autor/eduardo-ferreira${page>1?`?pagina=${page}`:''}`;const photo=loaderData?.foto_url;return {meta:[{title},{name:'description',content:EDUARDO_BIO},{property:'og:title',content:title},{property:'og:description',content:EDUARDO_BIO},{property:'og:type',content:'profile'},{name:'twitter:card',content:'summary_large_image'},...(photo?.startsWith('https://')?[{property:'og:image',content:photo},{name:'twitter:image',content:photo}]:[])],links:[{rel:'canonical',href:url}]};},
+  head:({loaderData,match})=>{const page=match.search.pagina??1;const title=`Eduardo Ferreira — Criador do Compare e Compre${page>1?` — Página ${page}`:''}`;const url=`${BLOG_ORIGIN}/autor/eduardo-ferreira${page>1?`?pagina=${page}`:''}`;const photo=loaderData?.foto_url;return {meta:[{title},{name:'description',content:EDUARDO_BIO},{property:'og:title',content:title},{property:'og:description',content:EDUARDO_BIO},{property:'og:type',content:'profile'},{property:'og:url',content:url},{name:'twitter:card',content:'summary_large_image'},...(photo?.startsWith('https://')?[{property:'og:image',content:photo},{name:'twitter:image',content:photo}]:[])],links:[{rel:'canonical',href:url}],scripts:[personStructuredData({name:'Eduardo Ferreira',description:EDUARDO_BIO,path:'/autor/eduardo-ferreira',jobTitle:'Criador do Compare e Compre',email:'contato@compareecompre.com',image:photo})]};},
   component:AuthorPage,
 });
 function AuthorPage(){

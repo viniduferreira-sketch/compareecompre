@@ -26,6 +26,13 @@ export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some(prefix => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}.`));
 }
 
+/** Internal areas (admin panel and article previews): closed to search engines. */
+export const INTERNAL_PREFIXES = ['/admin', '/blog-preview'];
+export function isInternalPath(pathname: string): boolean {
+  const path = cleanPath(pathname);
+  return INTERNAL_PREFIXES.some(prefix => path === prefix || path.startsWith(`${prefix}/`));
+}
+
 /** The copy's key, or null when the request must always be rendered. Only `pagina` (2–50) is accepted as a parameter. */
 export function pageCacheKey(method: string, url: string, headers: Headers, build: string): string | null {
   if (method !== 'GET' || hasSession(headers)) return null;

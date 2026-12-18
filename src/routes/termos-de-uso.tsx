@@ -10,8 +10,9 @@ export const Route = createFileRoute("/termos-de-uso")({
     { property: "og:title", content: "Termos de Uso | Compare e Compre" },
     { property: "og:description", content: "Entenda como exibimos ofertas, preços e links de afiliação." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://compareecompre.com/termos-de-uso" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://compareecompre.com/termos-de-uso" }] }),
   component: TermsPage,
 });
 

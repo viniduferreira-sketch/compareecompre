@@ -1,15 +1,29 @@
 import { Buffer } from 'node:buffer';
-import { cacheState, hasSession, isPrivatePath, pageCacheKey, PAGE_MAX_BYTES, PRIVATE_CACHE_CONTROL, PUBLIC_CACHE_CONTROL, storable } from './page-cache';
+import { cacheState, hasSession, isInternalPath, isPrivatePath, pageCacheKey, PAGE_MAX_BYTES, PRIVATE_CACHE_CONTROL, PUBLIC_CACHE_CONTROL, storable } from './page-cache';
 
 declare const __BUILD_ID__: string | undefined;
 // A copy made by one build is never served by another: its scripts and styles would no longer exist.
 const build = () => (typeof __BUILD_ID__ === 'string' && __BUILD_ID__ ? __BUILD_ID__ : 'dev');
 
-type Waiter = { waitUntil?: (promise: Promise<unknown>) => void } | null | undefined;
-const background = (ctx: unknown, work: Promise<unknown>) => {
+type WaitUntil = (promise: Promise<unknown>) => void;
+type Runtime = { waitUntil?: WaitUntil; runtime?: { cloudflare?: { context?: { waitUntil?: WaitUntil } } } } | null | undefined;
+/**
+ * Where the published server lets work continue after the answer is sent. The hosting adapter calls this entry with the
+ * request only (no third argument) and hangs waitUntil on the request itself, so it is looked up there first.
+ */
+export function waitUntilOf(request: unknown, ctx: unknown): WaitUntil | null {
+  const req = request as Runtime, context = req?.runtime?.cloudflare?.context, legacy = ctx as Runtime;
+  if (typeof req?.waitUntil === 'function') return promise => req.waitUntil!(promise);
+  if (context && typeof context.waitUntil === 'function') return promise => context.waitUntil!(promise);
+  if (legacy && typeof legacy.waitUntil === 'function') return promise => legacy.waitUntil!(promise);
+  const global = (globalThis as { __wait_until__?: WaitUntil }).__wait_until__;
+  return typeof global === 'function' ? global : null;
+}
+/** Runs the work after the answer when the server allows it; otherwise finishes it first, so a copy is never silently dropped. */
+const background = async (request: Request, ctx: unknown, work: Promise<unknown>) => {
   const safe = work.catch(error => console.error('Page copy failed', error instanceof Error ? error.message : error));
-  const waiter = ctx as Waiter;
-  if (waiter && typeof waiter.waitUntil === 'function') waiter.waitUntil(safe);
+  const waitUntil = waitUntilOf(request, ctx);
+  if (waitUntil) waitUntil(safe); else await safe;
 };
 
 // The page stream carries characters a database text column refuses (NUL), so copies are kept as base64 text.
@@ -52,7 +66,11 @@ export async function servePage(request: Request, ctx: unknown, render: () => Pr
   if (!key) {
     const response = await render();
     const html = (response.headers.get('content-type') ?? '').includes('text/html');
-    return html && (isPrivatePath(url.pathname) || hasSession(request.headers)) ? withCacheControl(response, PRIVATE_CACHE_CONTROL) : response;
+    if (!html || !(isPrivatePath(url.pathname) || hasSession(request.headers))) return response;
+    const marked = withCacheControl(response, PRIVATE_CACHE_CONTROL);
+    // Internal areas are never for search engines, whatever the page itself says.
+    if (isInternalPath(url.pathname)) marked.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return marked;
   }
 
   const store = async () => {
@@ -63,7 +81,7 @@ export async function servePage(request: Request, ctx: unknown, render: () => Pr
     const entry = await readPage(key);
     const state = entry ? cacheState(Date.parse(entry.stored_at), Date.now()) : 'miss';
     if (entry && state !== 'miss') {
-      if (state === 'stale') background(ctx, store());
+      if (state === 'stale') await background(request, ctx, store());
       return new Response(decode(entry.html), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_CACHE_CONTROL, 'X-Page-Cache': state } });
     }
   } catch (error) {
@@ -74,6 +92,6 @@ export async function servePage(request: Request, ctx: unknown, render: () => Pr
   const response = await render();
   if (!storable(response.status, response.headers)) return response;
   const copy = response.clone();
-  background(ctx, copy.text().then(html => writePage(key, html)));
+  await background(request, ctx, copy.text().then(html => writePage(key, html)));
   return withCacheControl(response, PUBLIC_CACHE_CONTROL, 'miss');
 }

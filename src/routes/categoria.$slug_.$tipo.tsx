@@ -6,6 +6,7 @@ import {SiteFooter} from '@/components/marketplace/SiteFooter';
 import {SearchResults} from '@/components/marketplace/OfferResults';
 import {ListingFilters,StagedListingPanel} from '@/components/marketplace/ListingFilters';
 import {Button} from '@/components/ui/button';
+import {PageNotFound} from '@/components/marketplace/PageNotFound';
 import {departmentLabel} from '@/lib/departments';
 import {categoryBySlug,categorySearch,categorySort,type CategorySearch} from '@/lib/category-pages';
 import {departmentTaxonomyQuery,listingQuery,typeSummaryQuery} from '@/lib/listing-search.queries';
@@ -42,7 +43,7 @@ export const Route=createFileRoute('/categoria/$slug_/$tipo')({
  },
  head:({params,match,loaderData})=>{const department=categoryBySlug(params.slug)?.name,type=typeBySlug(params.tipo);if(!department||!type)return {meta:[{title:'Página não encontrada | Compare e Compre'},{name:'description',content:'Este tipo de produto não está disponível no Compare e Compre.'},{property:'og:title',content:'Página não encontrada | Compare e Compre'},{property:'og:description',content:'Este tipo de produto não está disponível.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]};return applyEditorialRobots(typeHead({department,type,page:match.search.pagina??1,filtered:hasListingFilters(match.search),description:loaderData?.introduction}),loaderData?.pageText.indexable===true);},
  errorComponent:TypePageError,
- notFoundComponent:()=> <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-2xl font-bold">Página não encontrada</h1><p className="mt-3 text-muted-foreground">Este tipo de produto não existe.</p><Button asChild className="mt-5"><a href="/">Voltar ao início</a></Button></main>,
+ notFoundComponent:()=> <PageNotFound message="Este tipo de produto não existe."/>,
  component:TypePage,
 });
 function TypePageError({reset}:ErrorComponentProps){const router=useRouter();return <main className="mx-auto max-w-3xl px-5 py-20"><h1 className="text-2xl font-bold">Não foi possível carregar os produtos</h1><Button onClick={()=>{void router.invalidate();reset();}} className="mt-5">Tentar novamente</Button></main>;}
