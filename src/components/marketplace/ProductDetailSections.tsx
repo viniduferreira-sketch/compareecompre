@@ -1,11 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Star } from "lucide-react";
 
 import { formatBRL } from "@/components/marketplace/OfferCard";
 import { StoreLogo } from "@/components/marketplace/StoreLogo";
 import { PriceVerification } from '@/components/marketplace/PriceVerification';
-import { getComparedOffers } from '@/lib/product-comparison.functions';
-import { COMPARISON_CACHE_MS } from '@/lib/product-comparison';
+import type { ComparedOffer } from '@/lib/product-comparison';
 import { Button } from '@/components/ui/button';
 import { cn } from "@/lib/utils";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
@@ -39,19 +37,17 @@ export function RatingStars({ rating }: { rating: { value: number; count: number
   );
 }
 
-export function CompareOffers({ product }: { product: { id: string; title: string; comparisonKey?: string | null; category?: string | null } }) {
-  const key = product.comparisonKey;
-  const { data: offers = [], isPending } = useQuery({
-    queryKey: ['compare-offers-exact', key],
-    queryFn: () => key ? getComparedOffers({ data: { key } }) : Promise.resolve([]),
-    enabled: Boolean(key),
-    staleTime: COMPARISON_CACHE_MS,
-    refetchOnWindowFocus: false,
-  });
-  if (!key || isPending || offers.length < 2) return null;
+type PricedProduct = { id: string; title: string; category?: string | null; source: string; store: string; storeLogoUrl?: string | null; sellerName?: string | null;
+  price: number | null; affiliateUrl: string; freeShipping: boolean; shippingCost?: number | null; last_synced_at?: string };
+/** Price table by store: every exact-match partner offer, or this store's own offer when it is the only one. */
+export function StorePrices({ product, offers }: { product: PricedProduct; offers: ComparedOffer[] }) {
+  const own: ComparedOffer[] = product.price && product.price > 0 ? [{ id: product.id, store: product.store, storeLogoUrl: product.storeLogoUrl ?? null, price: product.price, affiliateUrl: product.affiliateUrl,
+    source: product.source, freeShipping: product.freeShipping, shippingCost: product.shippingCost ?? null, sellerName: product.sellerName ?? null, ...(product.last_synced_at ? { last_synced_at: product.last_synced_at } : {}) }] : [];
+  const rows = offers.length >= 2 ? offers : own;
+  if (!rows.length) return null;
   return (
     <section className="mt-6" aria-labelledby="comparar-ofertas">
-      <h2 id="comparar-ofertas" className="font-display text-lg font-semibold text-graphite">Ofertas do mesmo produto</h2>
+      <h2 id="comparar-ofertas" className="font-display text-lg font-semibold text-graphite">Preços por loja</h2>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm text-graphite">
           <thead><tr className="border-b border-border text-left text-muted-foreground">
@@ -60,8 +56,8 @@ export function CompareOffers({ product }: { product: { id: string; title: strin
             <th scope="col" className="px-3 py-3">Frete</th>
             <th scope="col" className="px-3 py-3"><span className="sr-only">Link da oferta</span></th>
           </tr></thead>
-          <tbody>{offers.map((offer, index) => (
-            <tr key={offer.id} className={cn('border-b border-border', index === 0 && 'bg-deal-soft/60')}>
+          <tbody>{rows.map((offer, index) => (
+            <tr key={offer.id} className={cn('border-b border-border', index === 0 && rows.length > 1 && 'bg-deal-soft/60')}>
               <td className="px-3 py-3">
                 <StoreLogo store={offer.store} logoUrl={offer.storeLogoUrl ?? undefined} className="mb-1 size-10" />
                 <Link to="/loja/$slug" params={{ slug: storeSlug(offer.store) }} className="font-medium hover:underline">{offer.store}</Link>

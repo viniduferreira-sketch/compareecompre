@@ -77,3 +77,16 @@ export function BlogPromotions({
     </section>
   );
 }
+
+/** Category and subcategory pages: up to four published articles of the same category, under the editorial text. */
+export function BuyingGuides({ posts }: { posts: BlogPromotionArticle[] }) {
+  if (posts.length === 0) return null;
+  return (
+    <section aria-labelledby="listing-guides-title" className="mb-8">
+      <h2 id="listing-guides-title" className="mb-5 font-display text-2xl font-bold text-foreground">Guias de compra</h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {posts.slice(0, 4).map((post) => <PromotionCard key={post.id} post={post} compact />)}
+      </div>
+    </section>
+  );
+}

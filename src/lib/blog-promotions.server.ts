@@ -18,6 +18,12 @@ export async function listHomeBlogPromotions() {
   return chosen.map(post => ({ ...toArticle(post), author: authors.data?.find(author => author.id === post.autor_id)?.nome ?? null }));
 }
 
+/** Category and subcategory pages ("Guias de compra"): the subcategory's articles, else the department's; up to four. */
+export async function listListingGuides(department: string, type: string | null) {
+  const { posts } = await publishedPosts();
+  return postsForTarget(posts, { department, type }, 4).map(toArticle);
+}
+
 /** Product pages: the product's subcategory, else its department (never words of the product title). */
 export async function listProductBlogPromotions(department: string | null, type: string | null) {
   if (!department) return [];

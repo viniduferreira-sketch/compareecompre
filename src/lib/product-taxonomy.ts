@@ -40,7 +40,7 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Tops e sutiãs', 'Moda', 'tops?|sutias?|sutia|bras?|bralettes?', MODA_ESPORTES),
   r('Calças', 'Moda', 'calcas?|pants|trousers|jeans|joggers?|leggings?|tights|pantacourts?|culotes?|pantalonas?|modelador(?:es)? corporal', MODA_ESPORTES),
   r('Shorts e bermudas', 'Moda', 'jhorts|shorts?|bermudas?|calcao|calcoes|saias? shorts?', MODA_ESPORTES),
-  r('Vestidos e saias', 'Moda', 'vestidos?|saias?|dresses?|skirts?', MODA_ESPORTES),
+  r('Vestidos e saias', 'Moda', 'vestidos?|saias?|minissaias?|dresses?|skirts?', MODA_ESPORTES),
   r('Jaquetas', 'Moda', 'jaquetas?|jackets?|corta vento|windbreakers?|casacos?|coletes?|parkas?|sobretudos?|blazers?|anoraks?|capas? de chuva|capa chuva|ternos?|paletos?', MODA_ESPORTES),
   r('Moletons', 'Moda', 'blusas? (?:de )?(?:moletom|capuz|com capuz|de treino)|moletons?|moletom|moletinhos?|hoodies?|sweatshirts?|blusao|blusoes|canguru', MODA_ESPORTES),
   r('Conjuntos e agasalhos', 'Moda', 'kits? (?:[a-z]+ ){0,4}camisas? (?:e )?(?:bermudas?|shorts?)|conjuntos?(?! de (?:pas|parafusos|panelas|facas|potes|chaves|ferramentas|brocas|talheres|copos|tacas|pratos))|agasalhos?|abrigos?|tracksuits?|track suits?', MODA_ESPORTES),
@@ -94,10 +94,10 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Cabos e adaptadores', 'Eletrônicos', 'cabos?|adaptador(?:es)?|hubs?(?: usb)?|extensor(?:es)?|conversor(?:es)?|splitters?|dock(?:ing)? stations?|docks?|extensoes|extensao|benjamins?|tomadas? inteligentes?|plugues?', TECH),
   r('Carregadores e baterias', 'Celulares', 'fontes? (?:carregador|de carregador|turbo)|carregador(?:es)?|chargers?|power ?banks?|powerbanks?|baterias? (?:externas?|portateis?)|baterias? para (?:celular|notebook)|pilhas?|baterias?|carregamento', TECH),
   r('Pen drives e cartões de memória', 'Eletrônicos', 'pen ?drives?|pendrives?|cart(?:ao|oes) (?:de )?memoria|micro ?sd|sd cards?|cartao micro sd|cartao sd|leitor(?:es)? de cart(?:ao|oes)|flash drives?', TECH),
-  r('Impressoras e suprimentos', 'Eletrônicos', 'impressoras?|multifuncional|multifuncionais|printers?|cartuchos?|toners?|tintas? para impressora|refis? de tinta|garrafas? de tinta|scanners?|plotters?|etiquetadoras?|papel fotografico', TECH),
+  r('Impressoras e suprimentos', 'Eletrônicos', 'filamentos?|leitor(?:es)? (?:de )?codigos? de barras|bobinas? termicas?|impressoras?|multifuncional|multifuncionais|printers?|cartuchos?|toners?|tintas? para impressora|refis? de tinta|garrafas? de tinta|scanners?|plotters?|etiquetadoras?|papel fotografico', TECH),
   r('Projetores', 'Eletrônicos', 'projetor(?:es)?|projectors?|telas? de projecao', HOME_TECH),
   r('Câmeras e drones', 'Eletrônicos', 'cameras?|filmadoras?|gopro|drones?|lentes? (?:para camera|objetivas?)|camcorders?|instax|cameras? de seguranca|cameras? ip|dvrs?|nvrs?|baba eletronica|babas? eletronicas?|video porteiros?|campainhas? inteligentes?|tripes?|tripods?|estabilizador(?:es)? (?:para celular|gimbal)|gimbals?', TECH),
-  r('Smartwatches', 'Eletrônicos', 'relogios? smart ?watch(?:es)?|smartwatch(?:es)?|smart watch(?:es)?|relogios? inteligentes?|smartbands?|smart bands?|pulseiras? inteligentes?|apple watch|galaxy watch|mi band|amazfit|wearables?', TECH),
+  r('Smartwatches', 'Eletrônicos', 'monitor(?:es)? cardiacos?|relogios? smart ?watch(?:es)?|smartwatch(?:es)?|smart watch(?:es)?|relogios? inteligentes?|smartbands?|smart bands?|pulseiras? inteligentes?|apple watch|galaxy watch|mi band|amazfit|wearables?', TECH),
   r('Softwares', 'Eletrônicos', 'softwares?|antivirus|kaspersky|norton|mcafee|office 365|microsoft 365|microsoft office|windows 1[01]|licencas?|assinaturas? digitais?|certificados? digitais?', TECH),
   r('Suportes', 'Eletrônicos', 'mouse bungees?|bases? (?:com cooler )?(?:para|de) notebook|bases? de mesa|mesas? (?:dobravel )?(?:de colo|de apoio)(?=.*\\bnotebook\\b)|lapdesks?|suportes?|apoios? (?:de|para) (?:pes|punho|notebook|monitor|celular)|apoio de pe|apoio para pes|bracos? para monitor|pedestal|pedestais', [...TECH, 'Casa']),
   r('Controles remotos', 'Eletrônicos', 'controles? remotos?|controle remoto|controles? (?:para |da |de |do )?(?:tv|televisao|ar condicionado|split)', HOME_TECH),
@@ -121,7 +121,7 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Jogos de tabuleiro e quebra-cabeças', 'Brinquedos', 'jogos? de tabuleiro|board games?|quebra cabecas?|puzzles?|jogos? (?:de )?cartas?|baralhos?|jogos? uno|uno (?:cartas|minimalista|flip|no mercy|attack|elite|dos|show)|cartas? uno|domino|xadrez|dama|banco imobiliario|jogos? de mesa|jogos? (?:da|de) memoria|jogos? educativos?|jogos? infantis?|jogos? de (?:raciocinio|perguntas|palavras|estrategia|festa|dados|tabuleiro|equilibrio|encaixe|montar)|bingo|jenga|cara a cara|ludo|imagem e acao|cilada|lince|pula pirata|tapa certo|candyland|hora do rush|jogo da velha'),
   r('Carrinhos e veículos', 'Brinquedos', 'mini veiculos?|veiculos? (?:vai e vem|pull back|roda livre|de friccao)|pull back|roda livre|carros? eletricos? (?:infantis?|\\d+ ?v)|carrinhos?(?! de (?:bebe|mao|compras|feira|ferramentas|limpeza))|(?:carros?|carrinhos?|veiculos?|caminhoes|caminhao|caminhonetes?|motos?|jipes?|tanques?|barcos?|lanchas?|helicopteros?) (?:de )?controle remoto|mini motos?|motocas?|motinhas?|motos? (?:infantis?|infantil|de brinquedo)|motos? eletricas? (?:infantis?|infantil|\\d+v|para criancas?)|lambretas? (?:infantis?|montessorianas?)|quadriciclos? (?:infantis?|eletricos? infantis?)|hot wheels|pistas?|veiculos? de brinquedo|carros? de controle remoto|velotrol|triciclos?|motos? eletricas? infantis?|carros? eletricos? infantis?|helicopteros?|caminhoes? de brinquedo|trens? de brinquedo'),
   r('Brinquedos', 'Brinquedos', 'computador(?:es)? didaticos?|tablets? infantis? interativos?|playsets?|brinquedos?|games hobby|hobbies|toys?|massinhas?|massas? de modelar|play ?doh|slimes?|nerf|lancador(?:es)?|pioes|piao|beyblade|kits? de ciencias?|kits? de experiencias?|instrumentos? musicais? infantis?|tatames?|piscinas? de bolinhas|bolinhas? (?:coloridas|transparentes)|playground|play baby|mordedor(?:es)?|chocalhos?|mobiles?|andador(?:es)?|cozinhas? infantis?|fantasias?|patinetes? infantis?|balancos?|escorregador(?:es)?|cama elastica|brinquedos? educativos?|montessori(?:ana|ano)?|teclas musicais|mr potato head|squishmallows?|aquaplay'),
-  r('Livros', 'Livros e Papelaria', 'revistas?|ciranda cultural|livros?|livrarias?|box de livros|historias? em quadrinhos|hqs?|mangas? (?:vol|volume)|gibis?|biografias?|romances?'),
+  r('Livros', 'Livros e Papelaria', 'revistas?|ciranda cultural|livros?|livrarias?|box de livros|historias? em quadrinhos|hqs?|mangas? (?:vol|volume)|gibis?|biografias?'),
   r('Papelaria e artesanato', 'Livros e Papelaria', 'albuns?|album (?:de figurinhas|copa|oficial)|lapis(?: de cor)?|canetas?|marca textos?|marcador(?:es)?|cadernos?|agendas?|estojos?|borrachas?(?! (?:de|da) porta)|apontador(?:es)?|colas?(?: bastao)?|tesouras? escolar(?:es)?|pinceis?(?! de maquiagem)|pincel|tintas? (?:guache|acrilica|para tecido|para artesanato)|telas? para pintura|papel(?:aria)?|folhas? (?:a4|sulfite)|chamequinho|etiquetas?|post its?|blocos? de notas|fichario|pastas?(?! termic)|cartolinas?|eva|feltros?|lantejoulas?|miçangas?|micangas?|giz(?: de cera)?|aquarelas?|sketchbooks?|kits? escolar(?:es)?'),
 
   // Casa
@@ -157,16 +157,16 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Pets', 'Casa', 'pets?(?! alive)|pet shop|(?:para|p) (?:caes|cachorros?|gatos?|pets?)|(?:caes|cachorros?|gatos?) (?:adultos?|filhotes?|castrados?)|camas? (?:pet|para (?:cachorro|gato|caes))|comedouros?|bebedouros? (?:pet|para (?:caes|gatos))|racoes?|racao|coleiras?|guias? para (?:caes|cachorro)|peitorais? (?:pet|para cachorro)|arranhador(?:es)?|caixas? de transporte|areia sanitaria|tapetes? higienicos?|petiscos? (?:para|pet)|brinquedos? (?:pet|para (?:cachorro|gato))|casinhas? (?:de cachorro|pet)|aquarios?|passaros?|gaiolas?'),
   r('Jardim', 'Casa', 'pulverizador(?:es)?|enxadas?|ancinhos?|cavadeiras?|jardim|jardinagem|regador(?:es)?|vasos? (?:de planta|para plantas)|terra vegetal|substratos?|adubos?|fertilizantes?|sementes?|mudas?|tesouras? de poda|irrigacao|aspersor(?:es)?|mangueiras? de jardim|plantas? naturais?|piscinas? de jardim'),
   r('Bebidas', 'Alimentos e Bebidas', 'bebidas?|beverages|vinhos?|cervejas?|espumantes?|champagnes?|proseccos?|whisky|whiskies|vodkas?|gin|rum|tequilas?|cachacas?|licor(?:es)?|destilados?|sucos?|refrigerantes?|energeticos?|isotonicos?|aguas? (?:mineral|com gas|de coco|tonica)|kombuchas?'),
-  r('Alimentos', 'Alimentos e Bebidas', 'valda|pastilhas? (?:de )?garganta|sorvetes?|picoles?|food|alimentos?|alimentacao|feijao|arroz|graos?|lentilhas?|grao de bico|chas?|aguas? (?:mineral|com gas|de coco)|azeites?|oleos? de (?:soja|girassol|coco)|vinagres?|molhos?|biscoitos?|bolachas?|chocolates?|bombo(?:m|ns)|doces?|snacks?|salgadinhos?|temperos?|refeicoes?|vapza|cuscuz|milho|batatas?|quinoa|paes|pao|massas? (?:linguine|spaghetti|penne|fusilli|tagliatelle|stelline|integral|de lasanha)|massa|macarrao|geleias?|mel|tomates? pelados?|polpas? de tomate|atum|sardinhas?|frango|carnes?|queijos?|leites?|cafe|canjicas?|granolas?|aveias?|castanhas?|amendoi(?:m|ns)|nozes|frutas? secas?|cestas? de natal|panetones?|kit (?:fim de semana|emergencia|alimentacao|quebra gelo)|delverde|chiaverini|olica'),
+  r('Alimentos', 'Alimentos e Bebidas', 'barras? (?:de )?(?:chocolate|cereal|cereais|proteina)|barras? proteicas?|iscas? de (?:frango|figado|carne|peixe)|files? de (?:salmao|peixe|frango|tilapia|merluza|costela|peito)|valda|pastilhas? (?:de )?garganta|sorvetes?|picoles?|food|alimentos?|alimentacao|feijao|arroz|graos?|lentilhas?|grao de bico|chas?|aguas? (?:mineral|com gas|de coco)|azeites?|oleos? de (?:soja|girassol|coco)|vinagres?|molhos?|biscoitos?|bolachas?|chocolates?|bombo(?:m|ns)|doces?|snacks?|salgadinhos?|temperos?|refeicoes?|vapza|cuscuz|milho|batatas?|quinoa|paes|pao|massas? (?:linguine|spaghetti|penne|fusilli|tagliatelle|stelline|integral|de lasanha)|massa|macarrao|geleias?|mel|tomates? pelados?|polpas? de tomate|atum|sardinhas?|frango|carnes?|queijos?|leites?|cafe|canjicas?|granolas?|aveias?|castanhas?|amendoi(?:m|ns)|nozes|frutas? secas?|cestas? de natal|panetones?|kit (?:fim de semana|emergencia|alimentacao|quebra gelo)|delverde|chiaverini|olica'),
 
   // Beleza
   r('Perfumes', 'Beleza', 'perfumes?|eau de (?:parfum|toilette|cologne)|edp|edt|colonias?|body splash|body mist|deo colonias?|deo colonia|fragrancias?|parfum|insp|extrait|elixir de perfume'),
-  r('Maquiagem', 'Beleza', 'esponjas? (?:de |para )?maquiagem|maquiagem brinquedo|maquiagem para meninas|pinceis?(?: profissionais)? (?:de |para )?(?:maquiagem|labios|po|blush|esfumar|sombra|olhos|rosto)|pincel para (?:labios|po|esfumar|blush|sombra)|apontador(?:es)? (?:duplo )?para lapis cosmeticos?|maquiagens?|maquiagem|batons?|bases? (?:liquidas?|compactas?|de maquiagem|matte|facial|mineral|stick)|base liquida|rimel|mascaras? de cilios|mascara para cilios|delineador(?:es)?|sombras?|blush|corretivos?|po (?:compacto|facial|solto)|primers?|paletas? (?:de )?(?:sombras?|maquiagem|contorno)|esmaltes?|gloss|lip ?gloss|(?:pinceis|pincel) de maquiagem|lapis (?:de olho|de boca|para olhos|labial)|iluminador(?:es)?(?! de led)|bronzer|contorno|cilios postic|esponjas? de maquiagem|demaquilantes?|removedor(?:es)? de esmalte|kits? de maquiagem|labial|tint|lip tint'),
+  r('Maquiagem', 'Beleza', '(?:canetas?|lapis) delineador(?:es|as?)?|delineadoras?|bases? bb|lip oils?|esponjas? (?:de |para )?maquiagem|maquiagem brinquedo|maquiagem para meninas|pinceis?(?: profissionais)? (?:de |para )?(?:maquiagem|labios|po|blush|esfumar|sombra|olhos|rosto)|pincel para (?:labios|po|esfumar|blush|sombra)|apontador(?:es)? (?:duplo )?para lapis cosmeticos?|maquiagens?|maquiagem|batons?|bases? (?:liquidas?|compactas?|de maquiagem|matte|facial|mineral|stick)|base liquida|rimel|mascaras? de cilios|mascara para cilios|delineador(?:es)?|sombras?|blush|corretivos?|po (?:compacto|facial|solto)|primers?|paletas? (?:de )?(?:sombras?|maquiagem|contorno)|esmaltes?|gloss|lip ?gloss|(?:pinceis|pincel) de maquiagem|lapis (?:de olho|de boca|para olhos|labial)|iluminador(?:es)?(?! de led)|bronzer|contorno|cilios postic|esponjas? de maquiagem|demaquilantes?|removedor(?:es)? de esmalte|kits? de maquiagem|labial|tint|lip tint'),
   r('Cuidados com a pele', 'Beleza', 'cremes?(?! dental| de pentear)|hidratantes?|locoes|locao|protetor(?:es)? solar(?:es)?|protetor solar|filtro solar|bloqueador solar|autobronzeador(?:es)?|bronzeador(?:es)?|sabonetes?|serums?|seruns|serum|tonicos?(?! capilar)|esfoliantes?|mascaras? faciais?|gel(?:es)? de limpeza|agua micelar|oleos? corporais?|manteigas? corporais?|antissinais|vitamina c|acido hialuronico|acido (?:glicolico|salicilico|tranexamico)|niacinamida|retinol|skin ?care|skincare|cuidados? (?:com a pele|faciais?)|limpeza facial|pos sol|repelentes?|gel (?:facial|hidratante)|cicatricure|nivea|neutrogena|sallve|la roche posay|cerave|bepantol|hipoglos|pomadas?|talcos?'),
   r('Cabelos', 'Beleza', 'kits? (?:de )?nutricao(?: profunda)?|mel capilar|shampoos?|xampus?|condicionador(?:es)?(?! de ar)|mascaras? (?:capilar(?:es)?|de hidratacao|de tratamento)|cremes? de pentear|creme para pentear|leave ins?|finalizador(?:es)?|tinturas?|coloracao|coloracoes|oleos? capilar(?:es)?|elixir(?:es)? de oleos|ampolas?|tonicos? capilar(?:es)?|escovas? (?:de cabelo|alisadoras?|secadoras?|rotativas?|modeladoras?|para cabelo|raquete)|pranchas?(?! de surf| de natacao| de bodyboard)|chapinhas?|modelador(?:es)? de cachos|babyliss|secador(?:es)?(?: de cabelo)?|difusor(?:es)?(?! de aromas?)|cabelos?|capilar(?:es)?|stylers?|pentes?|progressivas?|queratina|be emotion|kerastase|loreal professionnel|wella|truss|cachos'),
   r('Desodorantes', 'Beleza', 'desodorantes?|antitranspirantes?|deo (?:aerosol|roll on|stick|creme)'),
   r('Barbear e depilação', 'Beleza', 'ceras? (?:depilatorias?|quentes?|frias?|para depilacao|micro ?ondas|roll on)|barbeador(?:es)?|aparador(?:es)? (?:de pelos|de barba|multifuncional|nasal)|aparador(?:es)?(?! de grama)|laminas? de barbear|aparelhos? de barbear|depilador(?:es)?|depilacao|ceras? depilatorias?|espumas? de barbear|gel de barbear|pos barba|balm|oleos? para barba|cuidados? com a barba|maquinas? de cortar cabelo|maquina de corte|cortador(?:es)? de cabelo|cortador(?:es)? de pelos|clippers?|trimmers?|navalhas?|gillette|mach3'),
-  r('Higiene pessoal', 'Beleza', 'chupetas?|mamadeiras?|alcool (?:em gel|70|gel)|lencos? de papel|escovas? (?:de dentes?|dentais?|dental|eletricas?)|escova de dente|cremes? dentais?|creme dental|gel dental|fio dental|fios? dentais?|enxaguantes? bucais?|enxaguante|absorventes?|fraldas?|lencos? umedecidos?|cotonetes?|hastes? flexiveis?|algodao|higiene|intimo|sabonetes? intimos?|papel higienico|preservativos?|lubrificantes? intimos?|coletor(?:es)? menstrua(?:is|l)|irrigador(?:es)? oral|kit (?:de )?higiene'),
+  r('Higiene pessoal', 'Beleza', 'pastas? de dentes?|chupetas?|mamadeiras?|alcool (?:em gel|70|gel)|lencos? de papel|escovas? (?:de dentes?|dentais?|dental|eletricas?)|escova de dente|cremes? dentais?|creme dental|gel dental|fio dental|fios? dentais?|enxaguantes? bucais?|enxaguante|absorventes?|fraldas?|lencos? umedecidos?|cotonetes?|hastes? flexiveis?|algodao|higiene|intimo|sabonetes? intimos?|papel higienico|preservativos?|lubrificantes? intimos?|coletor(?:es)? menstrua(?:is|l)|irrigador(?:es)? oral|kit (?:de )?higiene'),
   r('Suplementos', 'Beleza', 'suplementos?|supplements|vitaminas?(?! c)|polivitaminicos?|multivitaminicos?|colagenos?|colageno|omega 3|whey(?: protein)?|creatina|proteinas?|probioticos?|totavit|peptan|pre treinos?|bcaa|glutamina|termogenicos?|albumina|hipercaloricos?', ['Esportes']),
   r('Saúde e bem-estar', 'Beleza', 'assentos? massageador(?:es)?|medicamentos?|medicines|pharmacy|farmacia|health wellbeing|remedios?|comprimidos?|capsulas?(?! de cafe)|caps|xaropes?|analgesicos?|antialergicos?|anti inflamatorios?|dipirona|paracetamol|ibuprofeno|advil|dorflex|termometros? (?:clinicos?|corporal|de testa|de ouvido|auricular|infantil|para febre)|termometros? digita(?:l|is) (?:clinicos?|g tech|incoterm|omron|multilaser|de testa|infantil|de ouvido)|oximetros?|inalador(?:es)?|nebulizador(?:es)?|curativos?|esparadrapos?|gazes?|ataduras?|bandage(?:m|ns)|aparelhos? de pressao|medidor(?:es)? de pressao|monitor(?:es)? de pressao|glicosimetros?|tiras? (?:reagentes?|de glicose)|testes? de (?:gravidez|covid|ovulacao)|gel ginecologico|pomada|sachets?|sache|efervescentes?|gotas|spray nasal|soro fisiologico|massageador(?:es)?|poltronas? de massagem|almofadas? massageadoras?|termica (?:gel|bolsa)|bolsas? de (?:gel|agua quente)|mg\\b.*\\b(?:comprimidos?|capsulas?)|disfor'),
   r('Kits de beleza', 'Beleza', 'estojos? com \\d+ perfumes?|kits? (?:de )?(?:beleza|presente|skincare|cuidados)|necessaire de beleza|estojos? (?:de )?(?:perfume|maquiagem|presente)'),
@@ -184,7 +184,7 @@ export const TYPE_RULES: readonly Rule[] = [
   r('Futebol e esportes coletivos', 'Esportes', 'bombas? (?:para |de )?encher|bombas? dupla acao|redes? de gol|traves?|apitos?|coletes? de treino|cones? de treino|cones?|bracadeiras? de capitao|kit treino|marcador(?:es)? de campo|escadas? de agilidade|chapeuzinhos?|placar(?:es)?|cestas? de basquete|tabelas? de basquete|redes? de volei|bombas? de encher bola|futebol|futsal|volei|basquete|handebol', ['Moda']),
   r('Troféus e medalhas', 'Esportes', 'trofeus?|trofeu|medalhas?|taças? de campeao|tacas? de campeao|placas? de homenagem|estatuetas? (?:chuteira|bola|futebol)'),
   r('Peças e acessórios para moto', 'Automotivo', 'baterias? (?:de )?motos?|baterias? (?:pioneiro|motobatt)|pneus? (?:de )?motos?|motos?|motocicletas?|capacetes? (?:de moto|fechados?|abertos?|articulados?|escamoteaveis?|off road|ls2|norisk|pro tork|bieffe|mt)|capacete (?:ls2|norisk|pro tork|bieffe|mt|kraft|peels|asx)|kit relacao|relacao (?:cb|cg|titan|fan|xre|bros)|pastilhas? de freio|pastilha freio|lonas? de freio|lona freio|discos? de freio|manetes?|retrovisor(?:es)?|guidoes? de moto|punhos?|baus? de moto|bau|bauletos?|antena corta pipa|protetor(?:es)? de carter|protetor de motor|slider|cavaletes?|stop freio|carenage(?:m|ns)|paralamas?|piscas?|lanterna traseira|(?:farol|farois) de moto|velas? de ignicao|corrente de transmissao|coroa e pinhao|pinhao|coroas?|cabos? de (?:embreagem|acelerador|velocimetro)|embreage(?:m|ns)|amortecedor(?:es)?|escapamentos?|ponteiras?|pneus? de moto|camara de ar moto|oleo (?:de motor|para motor|2t|4t)|lubrificantes? de corrente|capas? para moto|jaquetas? motociclista|luvas? de moto|botas? de motociclista|cg 1\\d0|titan 1\\d0|cb 300|xre|bros 1\\d0|biz 1\\d0|pop 1\\d0|fazer 250|factor|burgman|twister|zouil|cbx|kyt|bombas? de combustivel|bomba combustivel|refil bomba'),
-  r('Peças automotivas', 'Automotivo', 'protetor(?:es)? solar(?:es)? (?:retratil|retrateis|para carro|automotivo|de janela|veicular)|purificador(?:es)? de ar (?:para )?(?:carro|automotivo|veicular)|automotiv[oa]s?|carros?(?! de controle| eletricos? infantis?)|veiculos?(?! de brinquedo)|limitador(?:es)? de porta|adesivos? (?:do capo|automotivos?|de carro)|para choques?|para choque|retrovisor(?:es)? (?:de carro|automotivo)|tapetes? automotivos?|capas? (?:de banco|para banco)|som automotivo|centrais? multimidia|central multimidia|multimidia automotiva|alto falantes? automotivos?|pneus? (?:aro|de carro)|calotas?|rodas? de liga|baterias? automotivas?|palhetas?|limpador(?:es)? de para brisa|aromatizantes? de carro|compressor(?:es)? de ar portateis?|carregador(?:es)? veicular(?:es)?|suportes? veicular(?:es)?|cameras? de re|sensor(?:es)? de estacionamento|engates?|racks? de teto|bagageiros? de teto|macacos? de carro|cabos? de bateria|kit (?:gnv|xenon|led farol)|lampadas? (?:automotivas?|de farol)|(?:farol|farois)|lanternas? (?:traseiras?|automotivas?)|troller|courier|gol|palio|uno mille|celta|corsa|fiesta|ka|onix|hb20|civic|corolla'),
+  r('Peças automotivas', 'Automotivo', 'pneus? (?:[a-z0-9]+ ){0,6}?\\d{3} ?\\d{2} ?z?r ?\\d{2}|protetor(?:es)? solar(?:es)? (?:retratil|retrateis|para carro|automotivo|de janela|veicular)|purificador(?:es)? de ar (?:para )?(?:carro|automotivo|veicular)|automotiv[oa]s?|carros?(?! de controle| eletricos? infantis?)|veiculos?(?! de brinquedo)|limitador(?:es)? de porta|adesivos? (?:do capo|automotivos?|de carro)|para choques?|para choque|retrovisor(?:es)? (?:de carro|automotivo)|tapetes? automotivos?|capas? (?:de banco|para banco)|som automotivo|centrais? multimidia|central multimidia|multimidia automotiva|alto falantes? automotivos?|pneus? (?:aro|de carro)|calotas?|rodas? de liga|baterias? automotivas?|palhetas?|limpador(?:es)? de para brisa|aromatizantes? de carro|compressor(?:es)? de ar portateis?|carregador(?:es)? veicular(?:es)?|suportes? veicular(?:es)?|cameras? de re|sensor(?:es)? de estacionamento|engates?|racks? de teto|bagageiros? de teto|macacos? de carro|cabos? de bateria|kit (?:gnv|xenon|led farol)|lampadas? (?:automotivas?|de farol)|(?:farol|farois)|lanternas? (?:traseiras?|automotivas?)|troller|courier|gol|palio|uno mille|celta|corsa|fiesta|ka|onix|hb20|civic|corolla'),
 ];
 
 // Partner categories that name replacement parts or accessories for a device: the device words in the
@@ -251,6 +251,31 @@ const KEPT_AT_TOY_STORES = new Set(['Mochilas', 'Bolsas', 'Malas de viagem', 'Bo
 // Motorcycle shops: helmets, gloves, boots, jackets, tyres and batteries they sell are motorcycle gear.
 const MOTO_STORE = /\bmotos?\b/;
 const HARDWARE_KIT_CATEGORY = /\b(?:kit upgrade|kits? (?:de )?hardware)\b/;
+// Pet-shop categories (Cachorro > Brinquedos, Gatos > Higiene): toys, clothes, shampoo and snacks there are pet products.
+const PET_CATEGORY = /^(?:cachorros?|caes|gatos?|passaros?|peixes|outros animais|roedores|repteis)\b/;
+// Stores with a narrow assortment: a title word that points to a department the store does not sell (Floratta
+// "Romance" as a book, "Conjunto de brocas" as clothing) is read again within the store's own departments,
+// and what still matches nothing stays in the store's main department.
+type StoreProfile = { store: RegExp; home: SiteCategory; allowed: readonly SiteCategory[]; keep?: readonly string[] };
+const STORE_PROFILES: readonly StoreProfile[] = [
+  { store: /^loja do mecanico\b/, home: 'Ferramentas e Construção', allowed: ['Ferramentas e Construção', 'Automotivo', 'Casa'] },
+  { store: /^centauro\b/, home: 'Esportes', allowed: ['Moda', 'Esportes', 'Alimentos e Bebidas'], keep: ['Suplementos', 'Desodorantes', 'Smartwatches', 'Fones de ouvido', 'Copos, canecas e garrafas', 'Cama, mesa e banho'] },
+  { store: /^(?:adidas|nike|mizuno|olympikus|lauri esporte)\b/, home: 'Moda', allowed: ['Moda', 'Esportes'], keep: ['Copos, canecas e garrafas'] },
+  { store: /^calvin klein\b/, home: 'Moda', allowed: ['Moda', 'Beleza'] },
+  { store: /^c a\b/, home: 'Moda', allowed: ['Moda', 'Beleza'], keep: ['Pelúcias', 'Copos, canecas e garrafas', 'Cama, mesa e banho'] },
+  { store: /^o ?boticario\b/, home: 'Beleza', allowed: ['Beleza'], keep: ['Bolsas', 'Livros'] },
+  { store: /^tok stok\b/, home: 'Casa', allowed: ['Casa', 'Livros e Papelaria'], keep: ['Mochilas', 'Malas de viagem', 'Bolsas'] },
+  { store: /^(?:kabum|gigantec)\b/, home: 'Eletrônicos', allowed: ['Eletrônicos', 'Celulares', 'Games', 'Casa', 'Brinquedos', 'Ferramentas e Construção'], keep: ['Camisetas', 'Mochilas', 'Bonés e chapéus'] },
+  { store: /^brastemp\b/, home: 'Casa', allowed: ['Casa'] },
+  { store: /^(?:lg|samsung|panasonic)\b/, home: 'Eletrônicos', allowed: ['Eletrônicos', 'Celulares', 'Casa'] },
+  { store: /^lego\b/, home: 'Brinquedos', allowed: ['Brinquedos', 'Livros e Papelaria'], keep: ['Mochilas', 'Bolsas', 'Acessórios de moda', 'Camisetas'] },
+  { store: /^stanley\b/, home: 'Casa', allowed: ['Casa', 'Esportes'] },
+];
+const storeProfile = (store: string) => STORE_PROFILES.find(profile => profile.store.test(store)) ?? null;
+// A type is accepted in its own department, in another department it also belongs to, or when the store is known to sell it.
+const profileDepartment = (profile: StoreProfile, rule: Rule): SiteCategory | null =>
+  profile.allowed.includes(rule.department) || profile.keep?.includes(rule.name) ? rule.department : rule.also.find(department => profile.allowed.includes(department)) ?? null;
+const profileAllows = (profile: StoreProfile, rule: Rule) => profileDepartment(profile, rule) !== null;
 const toyRule = (title: string) => typeInText(title, rule => rule.department !== 'Brinquedos' && !KEPT_AT_TOY_STORES.has(rule.name));
 
 // Title words that name the product whatever brand, subject or compatible device follows (LEGO Chaveiro, Microondas ...
@@ -269,13 +294,14 @@ const FOR_CONSOLE = /\b(?:p|para|compativel com)\s+(?:nintendo switch|ps[45]|pla
 
 const WIRED_ROUTER = /\b(?:routerboard|mikrotik|cloud gateway|multi wan|vpn|sfp|hex)\b/;
 const WIRELESS = /\b(?:wi ?fi|wireless|sem fio|mesh|deco|dual band|tri band|802 11|antenas?|(?:ax|ac|be|n)\d{3,5})\b/;
-export function productTypeRule(input: ProductTaxonomyInput): Rule | null {
+function baseTypeRule(input: ProductTaxonomyInput): Rule | null {
   const categories = partnerCategories(input).map(normalizeTaxonomyText);
   const title = input.grouped_title || input.title || '';
   const normalizedTitle = normalizeTaxonomyText(title);
   const store = normalizeTaxonomyText(input.store || input.merchant_name || '');
   const override = TITLE_OVERRIDES.find(([pattern]) => pattern.test(normalizedTitle));
   if (override) return override[1] === 'Peças de reposição' ? partRule(title, categories) : ruleByName.get(override[1]) ?? null;
+  if (categories.some(category => PET_CATEGORY.test(category))) return ruleByName.get('Pets') ?? null;
   if (categories.some(category => PART_CATEGORY.test(category))) return partRule(title, categories);
   if (categories.some(category => HARDWARE_KIT_CATEGORY.test(category))) return ruleByName.get('Kits de hardware') ?? null;
   if (PART_NOUN.test(normalizedTitle) && PART_FITS.test(normalizedTitle.replace(PART_NOUN, ''))) return partRule(title, categories);
@@ -307,16 +333,32 @@ export function productTypeRule(input: ProductTaxonomyInput): Rule | null {
   return rule?.name === 'Peças de reposição' ? partRule(title, categories) : rule;
 }
 
+/** The product's type; for a store with a narrow assortment, always a type that store sells (or none). */
+export function productTypeRule(input: ProductTaxonomyInput): Rule | null {
+  const rule = baseTypeRule(input);
+  const profile = storeProfile(normalizeTaxonomyText(input.store || input.merchant_name || ''));
+  if (!profile || !rule || profileAllows(profile, rule)) return rule;
+  const title = input.grouped_title || input.title || '';
+  const videoGame = VIDEO_GAME_EVIDENCE.test(`${normalizeTaxonomyText(title)} | ${partnerCategories(input).map(normalizeTaxonomyText).join(' | ')}`);
+  const outside = (candidate: Rule) => !profileAllows(profile, candidate) || (!videoGame && candidate.name === 'Jogos');
+  return typeInText(title, outside) ?? categorySegments(input).map(segment => typeInText(segment, outside)).find(Boolean) ?? null;
+}
+
 
 /** One department and one type for every product; unknown kinds become "Outros" inside the department. */
 export function classifyProduct(input: ProductTaxonomyInput): { department: SiteCategory; type: string } {
   const rule = productTypeRule(input);
-  const current = isDepartment(input.categoryName) ? input.categoryName : null;
+  const profile = storeProfile(normalizeTaxonomyText(input.store || input.merchant_name || ''));
+  const stored = isDepartment(input.categoryName) ? input.categoryName : null;
+  // The import's own category is a guess from the title: a narrow store accepts it only inside its departments.
+  const current = stored && (!profile || profile.allowed.includes(stored)) ? stored : null;
   if (rule) {
     // The store's site category stays when the type belongs there; otherwise the type's own department.
     const department = current && (current === rule.department || rule.also.includes(current)) ? current : rule.department;
-    return { department, type: rule.name };
+    const own = profile ? profileDepartment(profile, rule) : null;
+    return { department: own && own !== rule.department ? own : department, type: rule.name };
   }
+  if (profile) return { department: profile.home, type: OTHER_TYPE };
   const fromCategory = partnerCategories(input).map(value => DEPARTMENTS.find(name => normalizeTaxonomyText(name) === normalizeTaxonomyText(value))).find(Boolean);
   return { department: current ?? fromCategory ?? 'Casa', type: OTHER_TYPE };
 }

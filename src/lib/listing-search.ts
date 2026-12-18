@@ -121,28 +121,29 @@ export function typePageExists(taxonomy: DepartmentTaxonomy, department: string,
 export const typePagePath = (department: string, type: string) => `/categoria/${categorySlug(department)}/${typeSlug(type)}`;
 
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const list = (items: string[]) => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
-/** Introduction written only from the type's real numbers (count, price range, brands, stores). */
-export function typeIntroduction(input: { type: string; department: string; total: number; minPrice: number | null; maxPrice: number | null; brands: FacetCount[]; stores: FacetCount[] }) {
-  const parts = [`Reunimos ${input.total.toLocaleString('pt-BR')} ${input.total === 1 ? 'produto' : 'produtos'} de ${input.type} em ${departmentLabel(input.department)}, vindos de ${input.stores.length} ${input.stores.length === 1 ? 'loja parceira' : 'lojas parceiras'}`];
-  if (input.minPrice != null && input.maxPrice != null) parts[0] += input.minPrice === input.maxPrice ? `, por ${money(input.minPrice)}` : `, com preços de ${money(input.minPrice)} a ${money(input.maxPrice)}`;
-  parts[0] += '.';
-  const brands = input.brands.slice(0, 3).map(b => b.value);
-  if (brands.length) parts.push(`${brands.length === 1 ? 'A marca com mais opções é' : 'As marcas com mais opções são'} ${list(brands)}.`);
-  const stores = input.stores.slice(0, 3).map(s => s.value);
-  if (stores.length) parts.push(`${input.stores.length > 3 ? 'As lojas com mais ofertas são' : input.stores.length === 1 ? 'A oferta vem de' : 'As ofertas vêm de'} ${list(stores)}.`);
-  parts.push('Os preços e a disponibilidade vêm das lojas e podem mudar; confira na loja antes de comprar.');
-  return parts.join(' ');
+const foldName = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+/** A subcategory named like its department (Celulares in Celulares, Ferramentas in Ferramentas e Construção) is written once. */
+export function typeRepeatsDepartment(type: string, department: string) {
+  const label = foldName(departmentLabel(department)), name = foldName(type);
+  return label === name || foldName(department) === name || label.split(' e ').includes(name);
+}
+/** "Tênis em Moda", or just "Celulares" when the department has the same name. */
+export const typeInDepartment = (type: string, department: string) => typeRepeatsDepartment(type, department) ? type : `${type} em ${departmentLabel(department)}`;
+/** One short sentence from the type's real numbers: how many products and their price range. */
+export function typeIntroduction(input: { type: string; department: string; total: number; minPrice: number | null; maxPrice: number | null }) {
+  let text = `${input.total.toLocaleString('pt-BR')} ${input.total === 1 ? 'produto' : 'produtos'} de ${typeInDepartment(input.type, input.department)}`;
+  if (input.minPrice != null && input.maxPrice != null) text += input.minPrice === input.maxPrice ? `, por ${money(input.minPrice)}` : `, com preços de ${money(input.minPrice)} a ${money(input.maxPrice)}`;
+  return `${text}.`;
 }
 
 export function typeHead(input: { department: string; type: string; page: number; filtered: boolean; description?: string | undefined }) {
   const origin = 'https://compareecompre.com';
   const path = typePagePath(input.department, input.type);
   const url = origin + path + (input.page > 1 && !input.filtered ? `?pagina=${input.page}` : '');
-  let title = `${input.type} em ${departmentLabel(input.department)}: compare preços | Compare e Compre`;
+  let title = `${typeInDepartment(input.type, input.department)}: compare preços | Compare e Compre`;
   if (title.length > 60) title = `${input.type}: compare preços | Compare e Compre`;
   if (title.length > 60) title = `${input.type} | Compare e Compre`;
-  const description = input.description ?? `Compare preços de ${input.type} em ${departmentLabel(input.department)} nas lojas parceiras do Compare e Compre e vá à loja para comprar.`;
+  const description = `${input.description ? `${input.description} ` : ''}Compare preços de ${typeInDepartment(input.type, input.department)} nas lojas parceiras do Compare e Compre e vá à loja para comprar.`;
   const noindex = input.filtered || input.page > 1;
   return {
     meta: [{ title }, { name: 'description', content: description.slice(0, 300) }, { property: 'og:title', content: title }, { property: 'og:description', content: description.slice(0, 300) }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: url }, { name: 'twitter:card', content: 'summary_large_image' }, ...(noindex ? [{ name: 'robots', content: 'noindex, follow' }] : [])],

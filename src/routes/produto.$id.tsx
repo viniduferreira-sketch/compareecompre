@@ -46,7 +46,7 @@ import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle } from "@/components/marketplace/CompareControls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CompareOffers, RatingStars, SpecsTable, StoreDescription } from "@/components/marketplace/ProductDetailSections";
+import { StorePrices, RatingStars, SpecsTable } from "@/components/marketplace/ProductDetailSections";
 import { getProductDetail } from "@/lib/product-detail.functions";
 import { PilotOffers } from "@/components/marketplace/PilotOffers";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
@@ -57,17 +57,30 @@ import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 import { presentationSpecs } from '@/lib/product-presentation-specs';
-import { historyContext, productInsights } from '@/lib/product-insights';
+import { historyContext } from '@/lib/product-insights';
+import { productPriceSummary } from '@/lib/product-summary';
+import { getComparedOffers } from '@/lib/product-comparison.functions';
+import { COMPARISON_CACHE_MS } from '@/lib/product-comparison';
+import { departmentTaxonomyQuery } from '@/lib/listing-search.queries';
+import { typeLinkHref } from '@/lib/listing-search';
+import { categoryByName } from '@/lib/category-pages';
 import { productCategoryLabel } from '@/lib/product-category-label';
 import { classifyProduct, OTHER_TYPE } from '@/lib/product-taxonomy';
 
 /** Department and subcategory from the site taxonomy (the same classifier the listings use). */
-function productBlogTarget(product: { title: string; category: string | null; categoryName?: string | null } | null): [string | null, string | null] {
+function productBlogTarget(product: { title: string; category: string | null; categoryName?: string | null; store?: string | null } | null): [string | null, string | null] {
   if (!product) return [null, null];
-  const { department, type } = classifyProduct({ title: product.title, category: product.category, categoryName: product.categoryName ?? null });
+  const { department, type } = classifyProduct({ title: product.title, category: product.category, categoryName: product.categoryName ?? null, store: product.store ?? null });
   return [department, type === OTHER_TYPE ? null : type];
 }
 import { ProductValue } from '@/components/marketplace/ProductValue';
+
+/** Same key and cache as the price table and the "menor preço" line, so the server render already holds the offers. */
+const comparedOffersQuery = (key: string | null | undefined) => ({
+  queryKey: ['compare-offers-exact', key ?? null],
+  queryFn: () => key ? getComparedOffers({ data: { key } }) : Promise.resolve([]),
+  staleTime: COMPARISON_CACHE_MS,
+});
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: false },
@@ -78,11 +91,24 @@ export const Route = createFileRoute("/produto/$id")({
       context.queryClient.ensureQueryData(productBlogPromotionsQuery(...productBlogTarget(product))),
       context.queryClient.ensureQueryData(buyingGuideQuery(product?.title ?? '')),
       context.queryClient.ensureQueryData(publicStorePagesQuery()),
+      context.queryClient.ensureQueryData(comparedOffersQuery(product?.comparisonKey)),
+      context.queryClient.ensureQueryData(departmentTaxonomyQuery()),
     ]);
     const articles = extras[0];
     const guide = extras[1];
     const stores = extras[2];
-    return product ? { ...product, presentationNow: Date.now(), articles: articles?.status === 'fulfilled' ? articles.value : [], guide: guide?.status === 'fulfilled' ? guide.value : null, storeIdentities: stores?.status === 'fulfilled' ? stores.value : {} } : null;
+    if (!product) return null;
+    const [department, type] = productBlogTarget(product);
+    const category = department ? categoryByName(department) : undefined;
+    const taxonomy = extras[4]?.status === 'fulfilled' ? extras[4].value : [];
+    const typeEntry = category && type ? taxonomy.find(d => d.slug === category.slug)?.types.find(t => t.type === type) : undefined;
+    // Links to the product's own category and subcategory (the subcategory only when it holds products).
+    const typeLink = category && typeEntry ? { label: typeEntry.type, href: typeLinkHref(category.slug, category.name, typeEntry) } : null;
+    // A subcategory named like its category (Celulares) is linked once.
+    const categoryLinks = category ? [...(typeLink ? [typeLink] : []), ...(typeLink?.label === category.label ? [] : [{ label: category.label, href: `/categoria/${category.slug}` }])] : [];
+    // The store's own description is read here only to complete the spec sheet; its text never reaches the page.
+    const specs = presentationSpecs(partnerAttributes({ attributes: product.attributes, ean: product.ean }, product.source), product.description, product.source);
+    return { ...product, description: '', specs, categoryLinks, comparedOffers: extras[3]?.status === 'fulfilled' ? extras[3].value : [], presentationNow: Date.now(), articles: articles?.status === 'fulfilled' ? articles.value : [], guide: guide?.status === 'fulfilled' ? guide.value : null, storeIdentities: stores?.status === 'fulfilled' ? stores.value : {} };
   },
   head: ({ loaderData, params }) => {
     const product = loaderData;
@@ -104,7 +130,6 @@ export const Route = createFileRoute("/produto/$id")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.title,
-          ...(product.description ? { description: product.description } : {}),
           sku: product.id,
           ...(product.images.length > 0 ? { image: product.images } : {}),
           ...(validPrice
@@ -230,9 +255,13 @@ function ProductPage() {
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
   const priceVerdict = priceVerdictText(historyStats?.diffPercent ?? null);
-  const specs = useMemo(() => presentationSpecs(partnerAttributes({ attributes: data?.attributes ?? [], ean: data?.ean }, data?.source ?? ''), data?.description ?? '', data?.source ?? ''), [data?.attributes, data?.ean, data?.source, data?.description]);
+  const specs = data?.specs ?? [];
   const specRows = specs.map(item => [item.name, item.value] as const);
-  const insights = data ? productInsights(data, specs, productCategoryLabel(data)) : null;
+  const { data: comparedOffers = [] } = useQuery({ ...comparedOffersQuery(data?.comparisonKey), initialData: data?.comparedOffers ?? [], refetchOnWindowFocus: false });
+  const priceSummary = data ? productPriceSummary({ price: data.price, store: data.store, offers: comparedOffers, priceHistory: data.priceHistory, lastSyncedAt: data.last_synced_at }) : null;
+  // Only what the partner really sent: questions answered by buyers/sellers and its own pros and cons.
+  const realQA = data?.qa ?? [];
+  const hasProsCons = Boolean(data && (data.pros.length || data.cons.length));
 
   const attribute = (needle: string) =>
     data?.attributes.find((item) => item.name.toLowerCase().includes(needle))?.value ?? "—";
@@ -275,7 +304,12 @@ function ProductPage() {
                 Home
               </Link>
               <ChevronRight className="size-3" />
-              <span className="hover:text-foreground">{productCategoryLabel(data)}</span>
+              {data.categoryLinks.length ? [...data.categoryLinks].reverse().map((link, index) => (
+                <span key={link.href} className="contents">
+                  {index > 0 && <ChevronRight className="size-3" />}
+                  <a href={link.href} className="hover:text-foreground hover:underline">{link.label}</a>
+                </span>
+              )) : <span>{productCategoryLabel(data)}</span>}
               <ChevronRight className="size-3" />
               <span className="text-foreground/70">{data.title.split(" ").slice(0, 4).join(" ")}</span>
             </nav>
@@ -431,19 +465,17 @@ function ProductPage() {
               </div>
             </section>
 
-            {insights && <section className="mt-4 border-l-4 border-primary bg-secondary p-4" aria-labelledby="product-insight-heading">
-              <h2 id="product-insight-heading" className="font-display text-base font-semibold text-foreground">Nosso especialista destaca</h2>
-              <p className="mt-1 text-[11px] text-muted-foreground">Resumo automático da ficha e da descrição de {data.store}; não é uma avaliação ou teste do produto.</p>
-              <div className="mt-2 space-y-1 text-sm leading-relaxed text-foreground">{insights.summary.map(line => <p key={line}>{line}</p>)}</div>
+            {(priceSummary || data.categoryLinks.length > 0) && <section className="mt-4 border-l-4 border-primary bg-secondary p-4" aria-labelledby="price-summary-heading">
+              <h2 id="price-summary-heading" className="font-display text-base font-semibold text-foreground">Resumo de preços</h2>
+              {priceSummary && <p className="mt-2 text-sm leading-relaxed text-foreground">{priceSummary}</p>}
+              {data.categoryLinks.length > 0 && <p className="mt-2 text-sm text-foreground">Veja mais ofertas em{' '}
+                {data.categoryLinks.map((link, index) => <span key={link.href}>{index > 0 ? ' e em ' : ''}<a href={link.href} className="font-semibold text-primary underline">{link.label}</a></span>)}.
+              </p>}
             </section>}
 
             <PilotOffers product={data} />
-            <CompareOffers product={data} />
+            <StorePrices product={data} offers={comparedOffers} />
 
-            {data.description && <section className="mt-8 border-y border-border py-5" aria-labelledby="store-description-heading">
-              <h2 id="store-description-heading" className="font-display text-lg font-semibold">Descrição da loja ({data.store === 'Kabum BR' ? 'KaBuM' : data.store})</h2>
-              <StoreDescription text={data.description} />
-            </section>}
             {hasRealPriceHistory(data.priceHistory) && (
               <section className="mt-8 rounded-xl border border-border bg-card p-5" aria-labelledby="price-history-heading">
                 <h2 id="price-history-heading" className="font-display text-lg font-semibold text-graphite">Histórico de preços</h2>
@@ -551,16 +583,15 @@ function ProductPage() {
             <BlogPromotions posts={blogPosts} variant="product" />
             <ProductBuying id={data.id} title={data.title} initialGuide={data.guide} />
             <RelatedAlternatives key={`alternatives-${data.id}`} id={data.id} />
-            {insights && (
+            {hasProsCons && (
               <section className="mt-8" aria-label="Prós e Contras">
-                {(insights.generatedPros || insights.generatedCons) && <p className="mb-2 text-xs text-muted-foreground">Destaques e pontos de atenção automáticos a partir dos dados de {data.store}, não avaliações de compradores.</p>}
                 <div className="grid gap-5 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
                   <div>
                     <h2 className="flex items-center gap-2 font-display text-sm font-semibold">
                       <Plus className="size-3.5 rounded-full bg-savings p-0.5 text-savings-foreground" /> Prós
                     </h2>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-muted-foreground">
-                      {insights.pros.map((item) => (
+                      {data.pros.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -570,7 +601,7 @@ function ProductPage() {
                       <Minus className="size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" /> Contras
                     </h2>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-muted-foreground">
-                      {insights.cons.map((item) => (
+                      {data.cons.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -580,18 +611,17 @@ function ProductPage() {
             )}
 
 
-            {insights ? (
+            {realQA.length > 0 ? (
               <section className="mt-8">
                 <h2 className="font-display text-base font-semibold text-foreground">Perguntas &amp; Respostas</h2>
-                {insights.qa.some(item => item.generated) && <p className="mt-2 text-xs text-muted-foreground">Respostas automáticas baseadas na ficha e na descrição de {data.store}; não são perguntas de compradores.</p>}
                 <Accordion type="single" collapsible className="mt-3 rounded-xl border border-border bg-card px-4">
-                  {insights.qa.map((item, index) => (
+                  {realQA.map((item, index) => (
                   <AccordionItem key={`${item.source}-${item.data}-${index}`} value={`qa-${index}`}>
                     <AccordionTrigger className="py-3 text-left text-sm font-medium hover:no-underline">
                       <span>
                         {item.pergunta}
                         <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
-                          {item.generated ? `Dados de ${data.store}` : formatQADate(item.data)}
+                          {formatQADate(item.data)}
                         </span>
                       </span>
                     </AccordionTrigger>

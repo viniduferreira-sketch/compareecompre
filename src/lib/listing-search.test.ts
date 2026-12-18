@@ -46,12 +46,18 @@ describe('general filters', () => {
 });
 
 describe('type page content', () => {
-  it('introduction uses the real count, price range, brands and stores', () => {
-    const text = typeIntroduction({ type: 'Tênis', department: 'Moda', total: 1234, minPrice: 99.9, maxPrice: 1299, brands: [{ value: 'Nike', count: 5 }, { value: 'Adidas', count: 4 }], stores: [{ value: 'Nike BR', count: 9 }] });
-    expect(text).toContain('1.234');
-    expect(text).toContain('99,90');
-    expect(text).toContain('Nike');
-    expect(text).toContain('Nike BR');
+  it('introduction is one short sentence with the real count and price range, without brands or stores', () => {
+    const text = typeIntroduction({ type: 'Tênis', department: 'Moda', total: 1234, minPrice: 99.9, maxPrice: 1299 }).replace(/\u00a0/g, ' ');
+    expect(text).toBe('1.234 produtos de Tênis em Moda, com preços de R$ 99,90 a R$ 1.299,00.');
+    expect(text).not.toMatch(/marca|loja/i);
+  });
+  it('a subcategory named like its category is written once in the title and the introduction', () => {
+    const title = (department: string, type: string) => typeHead({ department, type, page: 1, filtered: false }).meta.find(m => 'title' in m);
+    expect(title('Celulares', 'Celulares')).toEqual({ title: 'Celulares: compare preços | Compare e Compre' });
+    expect(title('Brinquedos', 'Brinquedos')).toEqual({ title: 'Brinquedos: compare preços | Compare e Compre' });
+    expect(title('Ferramentas e Construção', 'Ferramentas')).toEqual({ title: 'Ferramentas: compare preços | Compare e Compre' });
+    expect(title('Moda', 'Tênis')).toEqual({ title: 'Tênis em Moda: compare preços | Compare e Compre' });
+    expect(typeIntroduction({ type: 'Celulares', department: 'Celulares', total: 2, minPrice: null, maxPrice: null })).toBe('2 produtos de Celulares.');
   });
   it('filtered type pages are noindex and canonical to the type page', () => {
     const head = typeHead({ department: 'Moda', type: 'Tênis', page: 1, filtered: true });

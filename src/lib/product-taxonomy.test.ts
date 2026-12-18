@@ -102,3 +102,29 @@ describe('keyboard switches', () => {
     expect(c('Kit de Switches Ktt, Rose Silver, 35 Peças', { category: 'technology digital' }).type).toBe('Teclados');
   });
 });
+
+describe('stores with a narrow assortment', () => {
+  it('a perfume line called Romance at a beauty store is not a book', () => {
+    expect(c('Combo Floratta Romance de Verão Desodorante Colônia 75ml (2 itens)', { store: 'oBoticario BR', product_type: 'Perfumaria > Kits para Presente' })).toEqual({ department: 'Beleza', type: 'Desodorantes' });
+    expect(c('Floratta Romance de Verão Desodorante Colônia 75ml').department).toBe('Beleza');
+  });
+  it('a makeup pencil at a fashion store is makeup, not stationery', () => {
+    expect(c('caneta delineadora fran by franciny ehlke pullpen preta', { store: 'C&A BR' })).toEqual({ department: 'Beleza', type: 'Maquiagem' });
+    expect(c('minissaia feminina xadrez texturizada marrom', { store: 'C&A BR' })).toEqual({ department: 'Moda', type: 'Vestidos e saias' });
+  });
+  it('a tool shop keeps tool sets and unknown items in Ferramentas e Construção', () => {
+    expect(c('Conjunto com 10 Brocas Universal 43 x 155mm LENOX-TB40019', { store: 'Loja do Mecanico BR' })).toEqual({ department: 'Ferramentas e Construção', type: 'Ferramentas' });
+    expect(c('Rodizio para Andaimes com Roda de Poliuretano 150mm SCHIOPPA', { store: 'Loja do Mecanico BR', categoryName: 'Casa' })).toEqual({ department: 'Ferramentas e Construção', type: 'Outros' });
+  });
+  it('everything in a pet-shop category is a pet product', () => {
+    expect(c('Brinquedo Pelúcia Elefante com Argola Flicks', { store: 'Cobasi BR', product_type: 'Cachorro > Brinquedos' })).toEqual({ department: 'Casa', type: 'Pets' });
+    expect(c('Shampoo Tira Odor Vet+20 Herbal - 500ml', { store: 'Cobasi BR', product_type: 'Cachorro > Higiene e Limpeza' })).toEqual({ department: 'Casa', type: 'Pets' });
+  });
+  it('home decoration pendants at a furniture store are not jewellery', () => {
+    expect(c('KIT COM 2 PINGENTES BOLA SHINE 10 CM CELEBRATION', { store: 'Tok & Stok BR' }).department).toBe('Casa');
+  });
+  it('a store without a profile is classified as before', () => {
+    expect(c('Livro O Poder Do Agora Coleção De Leitura Premium', { store: 'Carrefour BR' })).toEqual({ department: 'Livros e Papelaria', type: 'Livros' });
+    expect(c('Kit 2 Pneus Westlake Aro 14 175/75R14', { store: 'Carrefour BR' }).department).toBe('Automotivo');
+  });
+});
