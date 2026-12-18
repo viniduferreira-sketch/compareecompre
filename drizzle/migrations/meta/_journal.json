@@ -645,6 +645,13 @@
       "when": 1797589488835,
       "tag": "0091_product_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797590100152,
+      "tag": "0092_product_reviews_keep_own_page",
+      "breakpoints": true
     }
   ]
 }
