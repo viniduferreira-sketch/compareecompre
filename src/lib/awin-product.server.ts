@@ -27,7 +27,9 @@ export async function getAwinProductDetail(id: string): Promise<ProductDetail | 
     } },
   });
   const { data, error } = await db.from("partner_catalog").select("record,last_synced_at").eq("object_id", id).eq("source", id.startsWith("lomadee-") ? "lomadee" : "awin").maybeSingle();
-  if (error || !data) return null;
+  // A failed read is an error, never "product not found": only a missing row answers 404.
+  if (error) throw new Error("Não foi possível carregar o produto.");
+  if (!data) return null;
   const p = data.record as unknown as AwinProduct & Record<string, unknown>;
   const history = await readRealPriceHistory(id);
   const feedImages = p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : [];

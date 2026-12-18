@@ -69,6 +69,7 @@ type IndexedRecord = {
   sellerName?: string | null;
   sellerLevel?: string | null;
   priceReviewStatus?: string | undefined;
+  failed?: true;
 };
 
 async function getIndexedRecord(productId: string): Promise<IndexedRecord> {
@@ -101,7 +102,9 @@ async function getIndexedRecord(productId: string): Promise<IndexedRecord> {
     };
   } catch (error) {
     console.warn("Indexed product record unavailable", productId, error);
-    return { qa: [] };
+    // Only an explicit "does not exist" answer means the product is missing; any other failure is a lookup error.
+    const missing = (error as { status?: unknown } | null)?.status === 404;
+    return missing ? { qa: [] } : { qa: [], failed: true };
   }
 }
 
@@ -148,6 +151,8 @@ async function readProductDetail(id: string): Promise<ProductDetail | null> {
       return getAwinProductDetail(data.id);
     }
     const indexed = await getIndexedRecord(data.id);
+    // A failed lookup is an error (retried, then the error page), never "product not found": a real product must not answer 404.
+    if (indexed.failed) throw new Error("Não foi possível carregar o produto.");
     if (indexed.priceReviewStatus === "pending") return null;
     // Medicines are never shown, whatever flags the stored record carries.
     if (indexed.record && isMedicine(indexed.record as MedicineInput)) return null;
