@@ -2316,6 +2316,71 @@ export type Database = {
         }
         Relationships: []
       }
+      product_review_budget: {
+        Row: {
+          minute: string
+          singleton: boolean
+          used: number
+        }
+        ComputedFields: never
+        Insert: {
+          minute: string
+          singleton?: boolean
+          used: number
+        }
+        Update: {
+          minute?: string
+          singleton?: boolean
+          used?: number
+        }
+        Relationships: []
+      }
+      product_reviews: {
+        Row: {
+          approved_at: string | null
+          author_name: string
+          comment: string | null
+          created_at: string
+          id: string
+          object_id: string
+          product_key: string
+          product_title: string
+          rating: number
+          solved: string
+          source: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          author_name: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          object_id: string
+          product_key: string
+          product_title?: string
+          rating: number
+          solved: string
+          source?: string | null
+          status?: string
+        }
+        Update: {
+          approved_at?: string | null
+          author_name?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          object_id?: string
+          product_key?: string
+          product_title?: string
+          rating?: number
+          solved?: string
+          source?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string | null
@@ -2985,6 +3050,16 @@ export type Database = {
         Args: { _object_id: string }
         Returns: boolean
       }
+      product_review_key: { Args: { _object_id: string }; Returns: string }
+      product_review_stats: {
+        Args: { _ids: string[] }
+        Returns: {
+          average: number
+          object_id: string
+          total: number
+        }[]
+      }
+      product_reviews_public: { Args: { _object_id: string }; Returns: Json }
       public_partner_stores: {
         Args: Record<PropertyKey, never>
         Returns: {

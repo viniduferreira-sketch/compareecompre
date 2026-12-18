@@ -5,6 +5,8 @@ import {Skeleton} from '@/components/ui/skeleton';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {Sheet,SheetContent,SheetDescription,SheetTitle,SheetTrigger} from '@/components/ui/sheet';
 import {OfferCard} from './OfferCard';
+import {useQuery} from '@tanstack/react-query';
+import {reviewStatsQuery} from '@/lib/product-reviews.queries';
 import {categoryHref,categoryByName,categorySlug} from '@/lib/category-pages';
 import {departmentLabel} from '@/lib/departments';
 import type {Offer,OfferFilter,OfferSort} from '@/lib/search-offers';
@@ -215,6 +217,8 @@ export function SearchResults({
   filtersLabel?:string;
   headingLevel?:1|2;
 }) {
+  // Stars on cards: one small request per list, answered only for products with approved reviews.
+  const {data:reviewStats}=useQuery(reviewStatsQuery(offers.map(offer=>offer.id)));
   const gridRef=useRef<HTMLDivElement>(null);
   const scrollPending=useRef(false);
   useEffect(()=>{
@@ -263,7 +267,7 @@ export function SearchResults({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {offers.map((offer) => <OfferCard key={`${offer.store}-${offer.id}`} offer={offer} showStore={showStore} />)}
+              {offers.map((offer) => <OfferCard key={`${offer.store}-${offer.id}`} offer={offer} showStore={showStore} review={reviewStats?.[offer.id]} />)}
             </div>
           )}
           {!isLoading && offers.length > 0 ? (

@@ -9,19 +9,21 @@ import { PriceVerification } from '@/components/marketplace/PriceVerification';
 import { CompareToggle, CompareWithLink } from "@/components/marketplace/CompareControls";
 import { compareTypeOf } from "@/lib/compare-products";
 import type { Offer } from "@/lib/search-offers.functions";
+import { ReviewStars } from "@/components/marketplace/ReviewStars";
+import { reviewAverageLabel, reviewCountLabel, type ReviewStat } from "@/lib/product-reviews";
 
 export const formatBRL = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CARD_CLASS = "group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
-export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,features,compareWith }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void;features?:string[];compareWith?:{ id: string; title: string } }) {
+export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,features,compareWith,review }: { offer: Offer; rank?: number;showStore?:boolean;onImageUnavailable?:()=>void;features?:string[];compareWith?:{ id: string; title: string };review?:ReviewStat | undefined }) {
   // Comparable products (phones, TVs, notebooks, listed appliances) get a compare control below the card link; other cards stay unchanged.
   if (compareTypeOf(offer.title)) {
     return (
       <div className={CARD_CLASS}>
         <Link to="/produto/$id" params={{ id: offer.id }} aria-label={`Ver detalhes de ${offer.title}`} className="flex flex-1 flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} />
+          <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} review={review} />
         </Link>
         <div className="mt-2">
           {compareWith ? <CompareWithLink current={compareWith} other={offer} />
@@ -37,12 +39,12 @@ export function OfferCard({ offer, rank,showStore=false,onImageUnavailable,featu
       aria-label={`Ver detalhes de ${offer.title}`}
       className={CARD_CLASS}
     >
-      <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} />
+      <OfferCardBody offer={offer} rank={rank} showStore={showStore} onImageUnavailable={onImageUnavailable} features={features} review={review} />
     </Link>
   );
 }
 
-function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features }: { offer: Offer; rank?: number | undefined;showStore?:boolean;onImageUnavailable?:(()=>void) | undefined;features?:string[] | undefined }) {
+function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features,review }: { offer: Offer; rank?: number | undefined;showStore?:boolean;onImageUnavailable?:(()=>void) | undefined;features?:string[] | undefined;review?:ReviewStat | undefined }) {
   return (
     <>
       <div className="relative h-40 w-full overflow-hidden rounded-md">
@@ -62,6 +64,12 @@ function OfferCardBody({ offer, rank,showStore=false,onImageUnavailable,features
       <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
         {offer.title}
       </h3>
+      {/* Buyer reviews approved by us: shown only when the product has at least one. */}
+      {review && review.total > 0 ? (
+        <p data-testid="card-reviews" className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground" aria-label={`Nota ${reviewAverageLabel(review.average)} de 5, ${reviewCountLabel(review.total)}`}>
+          <ReviewStars value={review.average} size="size-3.5" /><span aria-hidden="true">({review.total})</span>
+        </p>
+      ) : null}
       {features && features.length > 0 ? (
         <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Principais características">
           {features.map((feature) => <li key={feature} className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium leading-4 text-secondary-foreground">{feature}</li>)}

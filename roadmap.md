@@ -11,3 +11,5 @@
 - [x] Página de produto: título, navegação e botões alinhados às bordas dos cards de galeria e de preço (desktop e celular).
 - [x] Página de produto: card de convite do Telegram abaixo do card de preço, com clique registrado (origem banner-telegram-produto) e UTMs.
 - [ ] Fotos: 121 produtos da KaBuM e 133 da Gigantec seguem ocultos porque nenhuma foto carregou no teste em navegador; 1.402 do Carrefour e 1.196 da Tok&Stok só têm a imagem genérica da loja.
+- [x] Avaliações de compradores na página de produto, com moderação no painel, estrelas nos cards e parágrafo na Política de Privacidade (não publicado).
+- [ ] Avaliações: marcar estrelas para o Google e rever o noindex das páginas de produto ficam para depois, quando o usuário pedir.

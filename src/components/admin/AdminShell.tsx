@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { LayoutDashboard, Store, RefreshCw, ShieldCheck, Search, MousePointerClick, Ticket, NotebookPen, BellRing, Megaphone, UserCog, FileText, Mail, MessageSquare, Menu, LogOut, ExternalLink, PanelLeftClose, PanelLeftOpen, Wallet } from "lucide-react";
+import { LayoutDashboard, Store, RefreshCw, ShieldCheck, Search, MousePointerClick, Ticket, NotebookPen, BellRing, Megaphone, UserCog, FileText, Mail, MessageSquare, Star, Menu, LogOut, ExternalLink, PanelLeftClose, PanelLeftOpen, Wallet } from "lucide-react";
 import { BrandLogo } from "@/components/marketplace/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -20,6 +20,7 @@ const pages = [
   { to: "/admin/alertas", title: "Inscritos em alertas", icon: BellRing },
   { to: "/admin/blog", title: "Blog", icon: NotebookPen },
   { to: "/admin/comentarios", title: "Comentários do blog", icon: MessageSquare },
+  { to: "/admin/avaliacoes", title: "Avaliações de produtos", icon: Star },
   { to: "/admin/marketing", title: "Marketing", icon: Megaphone },
   { to: "/admin/vitrines", title: "Vitrines da home", icon: Store },
   { to: "/admin/paginas", title: "Textos das páginas", icon: FileText },
