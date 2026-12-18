@@ -1,8 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { RELATED_CONFIG, chooseCategoryBlock, selectRelated, similarScreen, titleFeatures, type RelatedHit } from './related-products';
+import { RELATED_CONFIG, chooseCategoryBlock, relatedWithPhotos, selectRelated, similarScreen, titleFeatures, type RelatedHit } from './related-products';
 const current: RelatedHit = { objectID: 'current', title: 'Atual', price: 100, categoryName: 'Casa', group_key: 'same' };
-const hit = (id: string, extra: Partial<RelatedHit> = {}): RelatedHit => ({ ...current, objectID: id, group_key: id, ...extra });
+const hit = (id: string, extra: Partial<RelatedHit> = {}): RelatedHit => ({ ...current, objectID: id, group_key: id, imageUrl: `https://shop.example/${id}.jpg`, ...extra });
 describe('related product rules', () => {
+  it('shows fewer cards rather than filling recommendations with missing or placeholder photos', () => {
+    const choices = [hit('none', { imageUrl: null }), hit('placeholder', { imageUrl: 'https://shop.example/noimage.gif' }), hit('generic', { image_missing: true }), hit('ok')];
+    expect(selectRelated(choices, current, { limit: 8 }).map(h => h.objectID)).toEqual(['ok']);
+  });
+  it('removes failed or tiny photos reported by the image and hides an empty block', () => {
+    const choices = [hit('broken'), hit('tiny'), hit('ok')];
+    expect(relatedWithPhotos(choices, new Set(['broken', 'tiny'])).map(h => h.objectID)).toEqual(['ok']);
+    expect(relatedWithPhotos(choices, new Set(['broken', 'tiny', 'ok']))).toEqual([]);
+    expect(chooseCategoryBlock([], []).hits).toEqual([]);
+  });
   it('compares graphics cards only with graphics cards, not RAM or computers', () => {
     const gpu = hit('gpu', {title:'Placa de Vídeo RTX 5060',categoryName:'Eletrônicos'});
     const choices = [hit('ram',{title:'Memória RAM DDR5',categoryName:'Eletrônicos'}),hit('pc',{title:'PC Gamer com Placa de Vídeo RTX 5060',categoryName:'Eletrônicos'}),hit('gpu2',{title:'Placa de Vídeo Radeon RX 7600',categoryName:'Eletrônicos'})];

@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { getPublicProduct, publicSearchClient, publicSearchKeys } from './algolia-public';
 import { getPublicStores } from './partner-stores.functions';
 import { selectVisibleOffers } from './offer-freshness';
+import { photoFilter } from './listing-fields';
 import { RELATED_CONFIG, RELATED_VISIBILITY, selectRelated, alternativeProductType, typeSearchTerm, chooseCategoryBlock, type RelatedHit } from './related-products';
 
 const indexName = 'produtos_mercado_livre';
@@ -25,7 +26,7 @@ export async function candidates(current: RelatedHit, min = 0, max = Infinity, q
   const [stores, response] = await Promise.all([getPublicStores(), client.searchForHits<RelatedHit>({ requests: [{
     indexName, query, hitsPerPage: 200, distinct: 1,
     facetFilters: [`${current.categoryName ? 'categoryName' : 'category'}:${category}`],
-    filters: `${RELATED_VISIBILITY} AND price >= ${min}${Number.isFinite(max) ? ` AND price <= ${max}` : ''}`,
+    filters: `${RELATED_VISIBILITY} AND ${photoFilter()} AND price >= ${min}${Number.isFinite(max) ? ` AND price <= ${max}` : ''}`,
   }] })]);
   return selectVisibleOffers((response.results[0]?.hits ?? []).filter(hit => Object.hasOwn(stores, hit.store ?? hit.merchant_name ?? hit.loja ?? '')));
 }
@@ -34,14 +35,14 @@ export async function typeCandidates(type: string, min = 0, max = Infinity) {
   const { client } = config();
   const [stores, response] = await Promise.all([getPublicStores(), client.searchForHits<RelatedHit>({ requests: [{
     indexName, query: typeSearchTerm(type), hitsPerPage: 300, distinct: 1,
-    filters: `${RELATED_VISIBILITY} AND price >= ${min}${Number.isFinite(max) ? ` AND price <= ${max}` : ''}`,
+    filters: `${RELATED_VISIBILITY} AND ${photoFilter()} AND price >= ${min}${Number.isFinite(max) ? ` AND price <= ${max}` : ''}`,
   }] })]);
   return selectVisibleOffers((response.results[0]?.hits ?? []).filter(hit => Object.hasOwn(stores, hit.store ?? hit.merchant_name ?? hit.loja ?? '')));
 }
 const merge = (...lists: RelatedHit[][]) => [...new Map(lists.flat().map(hit => [hit.objectID, hit])).values()];
 
 export const alternativesQuery = (current: RelatedHit) => queryOptions({
-  queryKey: ['related-alternatives', 'same-type-v4', current.objectID, current.price], staleTime: 300000,
+  queryKey: ['related-alternatives', 'photos-v5', current.objectID, current.price], staleTime: 300000,
   queryFn: async () => {
     const type = alternativeProductType(current);
     if (!type) return [];
@@ -54,7 +55,7 @@ export const alternativesQuery = (current: RelatedHit) => queryOptions({
 });
 /** Only 50%-200% of the current price, varied brands, never repeating the alternatives; fewer than four are shown as they are. */
 export const categoryRelatedQuery = (current: RelatedHit, exclude: string[], excludeGroups: string[]) => queryOptions({
-  queryKey: ['related-category', 'type-v2', current.objectID, current.price, exclude, excludeGroups], staleTime: 300000,
+  queryKey: ['related-category', 'photos-v3', current.objectID, current.price, exclude, excludeGroups], staleTime: 300000,
   queryFn: async (): Promise<{ label: string; hits: RelatedHit[] }> => {
     const [lower, upper] = RELATED_CONFIG.categoryPriceRange;
     const min = current.price * lower, max = current.price * upper;

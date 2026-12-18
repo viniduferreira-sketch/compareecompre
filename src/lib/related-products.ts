@@ -1,6 +1,7 @@
 import type { Offer } from './search-offers.functions';
 import { storefrontIdentity, type StorefrontRecord } from './storefront-record';
 import { classifyStoreProduct } from './store-product-filters';
+import { validProductImage } from './rail-products';
 
 export type RelatedHit = StorefrontRecord & {
   objectID: string; title: string; grouped_title?: string | null; price: number; imageUrl?: string | null;
@@ -10,12 +11,17 @@ export type RelatedHit = StorefrontRecord & {
   merchant_category?: string | null; category_name?: string | null; product_type?: string | null;
   category_path?: string | null; merchant_category_path?: string | null;
   brand?: string | null; popularity_score?: number; status?: string; quality_status?: string;
-  site_hidden?: boolean; price_review_status?: string; last_synced_at?: string;
+  site_hidden?: boolean; price_review_status?: string; last_synced_at?: string; image_missing?: boolean;
 };
 export const RELATED_CONFIG = { alternativeCount: 4, categoryCount: 8, maxPerBrand: 2, alternativePriceRange: [0.6, 1.5], categoryPriceRange: [0.5, 2], categoryMinimum: 4 } as const;
 export const SEARCH_VISIBILITY = 'price > 0 AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
 export const RELATED_VISIBILITY = `${SEARCH_VISIBILITY} AND NOT status:"unavailable"`;
 const normalize = (text: string) => text.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Recommendations never fill empty slots with missing photos, including image-blocked stores. */
+export function relatedWithPhotos(hits: RelatedHit[], failed: ReadonlySet<string> = new Set()) {
+  return hits.filter(hit => !hit.image_missing && validProductImage(hit.imageUrl) && !failed.has(hit.objectID));
+}
 
 export function alternativeProductType(hit: RelatedHit, options: { singularPlurals?: boolean } = {}) {
   const type = classifyStoreProduct(hit, options).productType;
@@ -70,7 +76,7 @@ export function selectRelated(hits: RelatedHit[], current: RelatedHit, options: 
   const currentModels = options.sameType ? modelCodes(current.title) : new Set<string>();
   const brands = new Map<string, number>();
   const result: RelatedHit[] = [];
-  const eligible = [...hits].sort((a,b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0)).filter(hit => {
+  const eligible = relatedWithPhotos(hits).sort((a,b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0)).filter(hit => {
     // Same type means the same kind of product from any store, even when the store files it in another site category.
     if (options.sameType) {
       if (alternativeProductType(hit, typeOptions) !== currentType || !sameSubcategory(hit, current)) return false;
