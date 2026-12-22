@@ -18,8 +18,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieConsent } from "@/components/marketplace/CookieConsent";
 import { CompareBar } from "@/components/marketplace/CompareControls";
-import consentDefaults from '@/lib/consent-defaults.js?raw';
-import { deferAuthWork } from '@/lib/auth-confirmation';
+import consentDefaults from "@/lib/consent-defaults.js?raw";
+import { deferAuthWork } from "@/lib/auth-confirmation";
 
 function NotFoundComponent() {
   return (
@@ -88,18 +88,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Compare e Compre | Preços e ofertas no Brasil" },
       {
         name: "description",
-        content: "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
+        content:
+          "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
       },
       { name: "author", content: "Compare e Compre" },
       { name: "google-site-verification", content: "qTf2cTMkU4LUCRYiH1fddjNLL2PoiQdLVQoXHDViUXM" },
       { property: "og:title", content: "Compare e Compre | Preços e ofertas no Brasil" },
       {
         property: "og:description",
-        content: "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
+        content:
+          "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -164,10 +165,15 @@ function RootComponent() {
       });
       pending.add(cancel);
     });
-    return () => { data.subscription.unsubscribe(); pending.forEach((cancel) => cancel()); };
+    return () => {
+      data.subscription.unsubscribe();
+      pending.forEach((cancel) => cancel());
+    };
   }, [router, queryClient]);
   // Landing from a Telegram post: one anonymous visit per page load.
-  useEffect(() => { recordTelegramVisit(); }, []);
+  useEffect(() => {
+    recordTelegramVisit();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
