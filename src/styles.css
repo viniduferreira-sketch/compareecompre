@@ -19,6 +19,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-cream: var(--cream);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -39,6 +40,8 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-ink: var(--ink);
+  --color-verified: var(--verified);
+  --color-verified-foreground: var(--verified-foreground);
   --color-ink-foreground: var(--ink-foreground);
   --color-savings: var(--savings);
   --color-brand: var(--brand);
@@ -54,6 +57,14 @@
   --color-savings-foreground: var(--savings-foreground);
   --color-store: var(--store);
   --color-store-foreground: var(--store-foreground);
+  --color-telegram: var(--telegram);
+  --color-telegram-deep: var(--telegram-deep);
+  --color-telegram-foreground: var(--telegram-foreground);
+  --color-telegram-soft: var(--telegram-soft);
+  --color-telegram-border: var(--telegram-border);
+  --color-telegram-card: var(--telegram-card);
+  --color-telegram-card-soft: var(--telegram-card-soft);
+  --color-telegram-card-link: var(--telegram-card-link);
   --color-footer: var(--footer);
   --color-footer-foreground: var(--footer-foreground);
   --color-footer-muted: var(--footer-muted);
@@ -81,7 +92,8 @@
 
 :root {
   --radius: 0.9rem;
-  --background: oklch(0.985 0.008 85);
+  --background: oklch(1 0 0);
+  --cream: oklch(0.985 0.008 85);
   --foreground: oklch(0.24 0.03 55);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.03 55);
@@ -97,7 +109,7 @@
   --accent-foreground: oklch(0.3 0.05 60);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0.01 85);
-  --border: oklch(0.91 0.012 80);
+  --border: oklch(0.88 0.014 80);
   --input: oklch(0.91 0.012 80);
   --ring: oklch(0.68 0.19 45);
   --ink: oklch(0.24 0.045 260);
@@ -116,6 +128,14 @@
   --savings-foreground: oklch(0.99 0.01 150);
   --store: oklch(0.9 0.13 95);
   --store-foreground: oklch(0.3 0.06 70);
+  --telegram: #2aabee;
+  --telegram-deep: #1b86c4;
+  --telegram-foreground: #ffffff;
+  --telegram-soft: #eff7fd;
+  --telegram-border: #cbe6f7;
+  --telegram-card: #229ed9;
+  --telegram-card-soft: #e6f5fc;
+  --telegram-card-link: #1b7fb0;
   --footer: oklch(0.18 0.025 260);
   --footer-foreground: oklch(0.97 0.008 85);
   --footer-muted: oklch(0.73 0.02 85);
@@ -144,6 +164,10 @@
   --gradient-gaming: linear-gradient(115deg, oklch(0.95 0.025 300) 0%, oklch(0.9 0.055 300) 100%);
   --gradient-sports: linear-gradient(115deg, oklch(0.975 0.025 90) 0%, oklch(0.93 0.075 90) 100%);
   --gradient-fashion: linear-gradient(115deg, oklch(0.96 0.025 5) 0%, oklch(0.91 0.045 5) 100%);
+  --gradient-partner: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+  --gradient-icon-orb: radial-gradient(circle at 30% 25%, var(--card) 0%, color-mix(in oklab, var(--primary) 18%, var(--card)) 70%);
+  --verified: oklch(0.6 0.17 250);
+  --verified-foreground: oklch(0.99 0 0);
   --gradient-hero-scrim: linear-gradient(90deg, oklch(0.985 0.008 85 / 0.98) 0%, oklch(0.985 0.008 85 / 0.92) 38%, oklch(0.985 0.008 85 / 0.12) 72%);
   --category-electronics: #4DE3E8;
   --category-fashion: #FF7AB6;
@@ -152,12 +176,24 @@
   --category-games: #8B5CF6;
   --category-beauty: #B7F34A;
   --category-sports: #3AB4FF;
+  --category-toys: #FF6B6B;
+  --category-automotive: #94A3B8;
+  --category-tools: #D4A373;
+  --category-books: #6EE7B7;
+  --category-food: #22C55E;
+  --category-health: #A5B4FC;
   --category-contact-shadow: color-mix(in oklab, var(--footer) 12%, transparent);
   --category-placeholder-background: oklch(0.92 0 0);
   --category-placeholder-detail: oklch(0.78 0 0);
   --google-background: #FFFFFF;
   --google-border: #747775;
   --google-foreground: #1F1F1F;
+}
+
+/* The admin keeps the original cream canvas and border; public pages use white. */
+.admin-workspace:not(:is(.dark *)) {
+  --background: var(--cream);
+  --border: oklch(0.91 0.012 80);
 }
 
 .dark {
@@ -211,7 +247,7 @@
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   body {
@@ -259,6 +295,14 @@
   font-weight: 500;
   gap: 10px;
   padding-inline: 12px;
+}
+
+@utility bg-partner-gradient {
+  background-image: var(--gradient-partner);
+}
+
+@utility bg-icon-orb {
+  background-image: var(--gradient-icon-orb);
 }
 
 @utility bg-hero-gradient {
@@ -320,7 +364,37 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: right center;
+}
+
+/* Box ratio matches the banner artwork (mobile 768x1460, desktop 2432x880). */
+.banner-image-box {
+  width: 100%;
+  aspect-ratio: 768 / 1460;
+}
+
+/* Wide phones/small tablets: cap the height; the artwork keeps its products in the lower band. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .banner-image-box {
+    max-height: 860px;
+  }
+}
+
+@media (min-width: 768px) {
+  .banner-image-box {
+    aspect-ratio: 2432 / 880;
+  }
+}
+
+/* Tablets: the text wraps taller than the ratio, so pin the artwork to the bottom at full width
+   instead of enlarging it under the text; its top edge fades into the box background. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .banner-image-box .category-scene-image {
+    inset: auto 0 0;
+    height: auto;
+    aspect-ratio: 2432 / 880;
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
 }
 
 :where(section[id], [id]) {
@@ -339,13 +413,6 @@
   transform: translateY(-4px);
 }
 
-.category-shortcut-item { width: calc((100vw - 50px) / 2.5); }
-@media (min-width: 768px) and (max-width: 1023px) {
-  .category-shortcut-item { width: 156px; }
-}
-@media (min-width: 1024px) {
-  .category-shortcut-item { width: auto; }
-}
 
 .category-icon-stage {
   display: flex;
@@ -372,6 +439,12 @@
 .category-blob[data-color="games"] { --category-blob-color: var(--category-games); }
 .category-blob[data-color="beauty"] { --category-blob-color: var(--category-beauty); }
 .category-blob[data-color="sports"] { --category-blob-color: var(--category-sports); }
+.category-blob[data-color="toys"] { --category-blob-color: var(--category-toys); }
+.category-blob[data-color="automotive"] { --category-blob-color: var(--category-automotive); }
+.category-blob[data-color="tools"] { --category-blob-color: var(--category-tools); }
+.category-blob[data-color="books"] { --category-blob-color: var(--category-books); }
+.category-blob[data-color="food"] { --category-blob-color: var(--category-food); }
+.category-blob[data-color="health"] { --category-blob-color: var(--category-health); }
 .category-card:hover .category-blob { transform: rotate(4deg); }
 .category-card:hover .category-icon-art,
 .category-card:hover .category-icon-placeholder { transform: scale(1.06); }
@@ -409,9 +482,19 @@
 
 @media (max-width: 767px) {
   .category-scene-image {
-    inset: auto 0 0;
-    height: 48%;
-    object-position: right center;
+    object-position: center bottom;
+  }
+}
+
+/* Mobile breadcrumb touch targets: every breadcrumb nav uses one of these labels. */
+@media (max-width: 767.98px) {
+  nav:is([aria-label="Você está em"], [aria-label="Trilha de navegação"]) {
+    align-items: center;
+  }
+  nav:is([aria-label="Você está em"], [aria-label="Trilha de navegação"]) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

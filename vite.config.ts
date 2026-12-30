@@ -7,6 +7,8 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // One identifier per build, so page copies made by an older build are never served with newer scripts and styles.
+  vite: { define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

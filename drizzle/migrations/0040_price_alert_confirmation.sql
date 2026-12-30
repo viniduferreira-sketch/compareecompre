@@ -1,0 +1,11 @@
+ALTER TABLE public.product_price_alerts DROP CONSTRAINT IF EXISTS product_price_alerts_status_check;
+ALTER TABLE public.product_price_alerts ADD CONSTRAINT product_price_alerts_status_check CHECK (status IN ('pending','active','cancelled'));
+ALTER TABLE public.product_price_alerts ALTER COLUMN status SET DEFAULT 'pending';
+ALTER TABLE public.product_price_alerts ADD COLUMN IF NOT EXISTS confirm_token_hash text;
+ALTER TABLE public.product_price_alerts ADD COLUMN IF NOT EXISTS confirmation_requested_at timestamptz;
+ALTER TABLE public.product_price_alerts ADD COLUMN IF NOT EXISTS confirmation_sent_at timestamptz;
+ALTER TABLE public.product_price_alerts ADD COLUMN IF NOT EXISTS confirmed_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS product_price_alerts_confirm_token_idx ON public.product_price_alerts (confirm_token_hash) WHERE confirm_token_hash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS product_price_alerts_pending_idx ON public.product_price_alerts (confirmation_requested_at) WHERE status = 'pending';
+COMMENT ON COLUMN public.product_price_alerts.confirm_token_hash IS 'SHA-256 of the single-use confirmation link token; the raw token only exists in the e-mail.';
+COMMENT ON COLUMN public.product_price_alerts.confirmation_requested_at IS 'Last signup request; pending alerts not confirmed within 7 days of it are deleted.';

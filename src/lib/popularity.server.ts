@@ -1,5 +1,5 @@
 import { getAlgoliaIndexingConfig } from "./algolia-indexing.server";
-import { calculatePopularity, productGroupId, POPULARITY_INDEX_SETTINGS, type PopularityRecord } from "./popularity";
+import { calculatePopularity, isSharedVariantGroup, productGroupId, sizeGroupTitles, POPULARITY_INDEX_SETTINGS, type PopularityRecord } from "./popularity";
 import { storeMatches } from "./partner-stores";
 import { comparisonKey, comparisonVariant } from './product-comparison';
 import { classifyStoreProduct } from './store-product-filters';
@@ -23,9 +23,47 @@ export async function enrichPopularity<T extends PopularityRecord>(records: T[])
     popularity_score: calculatePopularity(record, clicks.counts.get(record.objectID) ?? 0, clicks.total),
     group_key: (() => {
       const store = stores.data?.find((store) => storeMatches(store, { ...record, merchant_id: record.merchant_id ?? record.merchantId }));
-      return productGroupId(store ? { ...record, store: store.external_id } : record, store?.group_variants === true);
+      return productGroupId(store ? { ...record, store: store.external_id } : record, store ? store.group_variants : true);
     })(),
   }));
+}
+
+type SizeGroupRecord = { objectID: string; source?: string; title?: string; size?: string | null; group_key?: string; status?: string; grouped_title?: string | null };
+
+/**
+ * Sets grouped_title (name without the size number) on records whose title-size group has
+ * two or more active offers, and clears it otherwise. Records passed in are returned with the
+ * value applied (caller persists them); other stored members whose value changes are patched
+ * in the database and the search index right away. Never touches titles, links or visibility.
+ */
+export async function applySizeGroupTitles<T extends SizeGroupRecord>(records: T[]): Promise<T[]> {
+  const keys = [...new Set(records.flatMap((record) => isSharedVariantGroup(record.group_key) ? [record.group_key!] : []))];
+  const stored: SizeGroupRecord[] = [];
+  if (keys.length) {
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const members = await db.rpc("catalog_size_group_members", { _keys: keys });
+    if (members.error) throw new Error("Não foi possível ler os grupos de tamanho.");
+    stored.push(...(members.data ?? []).map((row) => ({ objectID: row.object_id, source: row.source, title: row.title ?? undefined, size: row.size, group_key: row.group_key ?? undefined, status: row.status ?? undefined, grouped_title: row.grouped_title })));
+  }
+  const incoming = new Set(records.map((record) => record.objectID));
+  const titles = sizeGroupTitles([...records, ...stored.filter((member) => !incoming.has(member.objectID))]);
+  const outside = stored.filter((member) => !incoming.has(member.objectID) && (titles.get(member.objectID) ?? null) !== (member.grouped_title ?? null))
+    .map((member) => ({ objectID: member.objectID, source: member.source!, grouped_title: titles.get(member.objectID) ?? null }));
+  await saveSizeGroupTitles(outside);
+  return records.map((record) => {
+    const { grouped_title: _previous, ...rest } = record;
+    const value = titles.get(record.objectID) ?? null;
+    return (value ? { ...rest, grouped_title: value } : rest) as T;
+  });
+}
+
+export async function saveSizeGroupTitles(updates: Array<{ objectID: string; source: string; grouped_title: string | null }>) {
+  if (!updates.length) return;
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const saved = await db.rpc("patch_catalog_grouped_titles", { _updates: updates });
+  if (saved.error) throw new Error("Não foi possível salvar o nome dos grupos de tamanho.");
+  const { client, indexName } = getAlgoliaIndexingConfig();
+  await client.partialUpdateObjects({ indexName, objects: updates.map(({ objectID, grouped_title }) => ({ objectID, grouped_title })), createIfNotExists: false, waitForTasks: true });
 }
 
 export async function configurePopularityIndex() {

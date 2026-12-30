@@ -1,0 +1,2 @@
+ALTER TABLE public.product_price_alerts ADD COLUMN IF NOT EXISTS reconfirm_token_hash text, ADD COLUMN IF NOT EXISTS reconfirm_requested_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS product_price_alerts_reconfirm_token_idx ON public.product_price_alerts (reconfirm_token_hash) WHERE reconfirm_token_hash IS NOT NULL;

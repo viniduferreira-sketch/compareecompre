@@ -8,11 +8,14 @@ import { normalizeAwinMerchantName } from "./awin-allowlist";
 import { addDiscard, type DiscardReasons } from "./import-discards";
 import { addCurrencyDiagnostic, type CurrencyDiagnostics } from './awin-currency';
 import { getAlgoliaIndexingConfig, ensureIdentifierFacets } from "./algolia-indexing.server";
+import { algoliaEnabled } from "./search-provider";
 import { withAlgoliaConnectionRetry } from "./algolia-connection";
-import { enrichPopularity } from "./popularity.server";
+import { applySizeGroupTitles, enrichPopularity } from "./popularity.server";
+import { withListingFields } from "./listing-fields";
 import { applyStoreDisplay, storeMatches, type StoreControl } from "./partner-stores";
 import { applyPriceReviewToRecords } from "./price-review.server";
 import { awinSyncScope, assertAwinFeedRows } from './awin-sync-scope';
+import { safeReason } from "../../scripts/awin-failure.mjs";
 
 export const AWIN_REPOSITORY = "viniduferreira-sketch/compareecompre";
 export const AWIN_AUDIENCE = "compareecompre-awin-import";
@@ -33,9 +36,9 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start"), importId: z.string().uuid().optional() }),
   z.object({ action: z.literal("batch"), importId: z.string().uuid(), batch: z.number().int().min(0), rows: z.array(awinRowSchema).min(1).max(100) }),
   z.object({ action: z.literal("testBatch"), batch: z.number().int().min(0), rows: z.array(awinRowSchema).min(1).max(100) }),
-  z.object({ action: z.literal("feedResult"), importId: z.string().uuid(), feedId: z.string().uuid(), linhas: z.number().int().min(0), success: z.boolean() }),
+  z.object({ action: z.literal("feedResult"), importId: z.string().uuid(), feedId: z.string().uuid(), linhas: z.number().int().min(0), success: z.boolean(), reason: z.string().max(500).optional() }),
   z.object({ action: z.literal("finish"), importId: z.string().uuid(), success: z.boolean(), error: z.string().max(500).optional() }),
-  z.object({ action: z.literal('workflowEnd'), importId:z.string().uuid().optional(), conclusion:z.enum(['success','failure','cancelled']) }),
+  z.object({ action: z.literal('workflowEnd'), importId:z.string().uuid().optional(), conclusion:z.enum(['success','failure','cancelled']), reason:z.string().max(500).optional() }),
 ]);
 
 type AwinBatchConfiguration = {
@@ -87,6 +90,30 @@ function batchCounts(rowCount: number, indexed: number, duplicates: number) {
   return { indexed, skipped: rowCount - indexed - duplicates };
 }
 
+async function splitAgainstStored(db: SupabaseClient<Database>, products: AwinProduct[]) {
+  const { splitAwinChanges } = await import('./awin-change-detection');
+  if (!products.length) return { changed: [] as AwinProduct[], unchanged: [] as AwinProduct[] };
+  const stored = await db.from('partner_catalog')
+    .select('object_id, price:record->price, originalPrice:record->originalPrice, inStock:record->inStock, status:record->>status, imageUrl:record->>imageUrl, title:record->>title, affiliateUrl:record->>affiliateUrl')
+    .in('object_id', products.map(p => p.objectID));
+  // If the comparison cannot be read, rewrite everything (previous behaviour) rather than skip updates.
+  if (stored.error) return { changed: products, unchanged: [] as AwinProduct[] };
+  const map = new Map((stored.data ?? []).map(row => [row.object_id, row as Record<string, unknown>]));
+  return splitAwinChanges(products as Array<AwinProduct & { objectID: string }>, map);
+}
+
+/** Unchanged products only get their "verified at" time refreshed (no price history, no full rewrite). */
+async function touchUnchanged(db: SupabaseClient<Database>, ids: string[], syncedAt: string) {
+  const touched = await db.rpc('touch_partner_catalog', { _ids: ids, _synced_at: syncedAt });
+  if (touched.error) throw new Error('Não foi possível atualizar a data de verificação.');
+  // With the database as the search engine the touch above is all that is needed.
+  if (!algoliaEnabled()) return;
+  const { listingFields } = await import('./listing-fields');
+  const { last_synced_ts } = listingFields({ last_synced_at: syncedAt, imageUrl: 'x' });
+  const { indexName } = getAlgoliaIndexingConfig();
+  await withAlgoliaConnectionRetry(({ client }) => client.partialUpdateObjects({ indexName, objects: ids.map(objectID => ({ objectID, last_synced_at: syncedAt, last_synced_ts })), createIfNotExists: false, waitForTasks: false }), getAlgoliaIndexingConfig);
+}
+
 export async function handleAwinImport(runId: string, input: z.infer<typeof importRequestSchema>) {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   if(input.action==='workflowEnd'){
@@ -100,7 +127,7 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     if(!job)return {ok:true};
     if(job.github_run_id&&job.github_run_id!==runId)throw new Error('Execução não autorizada.');
     if(input.conclusion==='success'||!['queued','running'].includes(job.status))return {ok:true};
-    const saved=await db.from('catalog_imports').update({status,finished_at:new Date().toISOString(),error:status==='cancelled'?'Execução cancelada no GitHub.':'Execução falhou no GitHub.'}).eq('id',job.id).eq('source','awin').in('status',['queued','running']);
+    const saved=await db.from('catalog_imports').update({status,finished_at:new Date().toISOString(),error:input.reason?safeReason(input.reason):status==='cancelled'?'Execução cancelada no GitHub.':'Execução falhou no GitHub.'}).eq('id',job.id).eq('source','awin').in('status',['queued','running']);
     if(saved.error)throw new Error('Não foi possível registrar o encerramento.');
     return {ok:true};
   }
@@ -143,7 +170,7 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
   if (input.action === "feedResult") {
     if (job.status !== "running") throw new Error("Importação encerrada.");
     if (scope && scope.feedId !== input.feedId) throw new Error('Resultado de outro feed não autorizado.');
-    const erro = input.success ? null : "Falha no download ou processamento deste feed.";
+    const erro = input.success ? null : input.reason ? safeReason(input.reason) : "Falha no download ou processamento deste feed.";
     const saved = await db.from("awin_feed_import_results").upsert({import_id:job.id,feed_id:input.feedId,linhas:input.linhas,status:input.success?"completed":"failed",erro});
     if (saved.error) throw new Error("Não foi possível registrar o resultado do feed.");
     const updated = await db.from("awin_feeds").update({ultima_importacao_em:new Date().toISOString(),ultima_importacao_linhas:input.linhas}).eq("id",input.feedId);
@@ -159,11 +186,19 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
       indexed += (batches.data ?? []).reduce((n, b) => n + b.indexed, 0);
       if ((batches.data ?? []).length < 1000) break;
     }
-    const feedResults = await db.from("awin_feed_import_results").select("status").eq("import_id",job.id);
+    const feedResults = await db.from("awin_feed_import_results").select("feed_id,status,erro").eq("import_id",job.id);
     if (feedResults.error) throw new Error("Não foi possível conferir os feeds.");
-    const failedFeeds = (feedResults.data ?? []).filter(f=>f.status==="failed").length;
-    const success = input.success && indexed > 0 && !failedFeeds;
-    const result = await db.from("catalog_imports").update({ status: success ? "completed" : "failed", finished_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: success ? null : "Importação incompleta ou sem produtos válidos. Consulte a execução no GitHub." }).eq("id", job.id).eq('status','running');
+    const failed = (feedResults.data ?? []).filter(f=>f.status==="failed");
+    const success = input.success && indexed > 0 && !failed.length;
+    let reason: string | null = null;
+    if (!success) {
+      const names = failed.length ? await db.from("awin_feeds").select("id,nome").in("id", failed.map((f) => f.feed_id)) : null;
+      const nameOf = (feedId: string) => names?.data?.find((f) => f.id === feedId)?.nome ?? "Awin";
+      reason = safeReason(failed.length
+        ? failed.map((f) => `Feed ${nameOf(f.feed_id)}: ${f.erro ?? "falha no download ou processamento"}`).join(" · ")
+        : input.error ?? (indexed === 0 ? "Nenhum produto foi aceito: todas as linhas lidas foram descartadas. Veja os motivos de descarte." : "O importador informou falha antes de concluir."));
+    }
+    const result = await db.from("catalog_imports").update({ status: success ? "completed" : "failed", finished_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: reason }).eq("id", job.id).eq('status','running');
     if (result.error) throw new Error("Não foi possível finalizar a importação.");
     return { success, indexed };
   }
@@ -182,15 +217,27 @@ export async function handleAwinImport(runId: string, input: z.infer<typeof impo
     products.push(...list.slice(0, claim.data).map((candidate) => candidate.product));
     for (let i = claim.data; i < list.length; i++) addDiscard(reasons, MERCHANT_LIMIT_REASON);
   }
-  if (products.length) {
-    const enriched = applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls);
-    // Save the source of truth before indexing. A failed Algolia write retries these same IDs safely.
+  // Incremental import: only products whose price, stock, status, image, title or link changed are rewritten.
+  const { changed, unchanged } = await splitAgainstStored(db, products);
+  if (unchanged.length) await touchUnchanged(db, unchanged.map(p => p.objectID), products[0]?.last_synced_at ?? new Date().toISOString());
+  if (changed.length) {
+    const products = changed;
+    const { preserveGroupAttributes } = await import('./listing-fields.server');
+    const enriched = await preserveGroupAttributes(withListingFields(await applySizeGroupTitles(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(products)), configuration.controls))));
+    // Compared with the stored records before they are overwritten.
+    const { recordAttributeLoss } = await import('./attribute-audit.server');
+    await recordAttributeLoss('awin', enriched, { importId: job.id, batch: input.batch });
+    // The catalogue table is the source of truth; the search tables follow it by trigger.
     const saved = await db.from("partner_catalog").upsert(enriched.map((record) => ({ object_id: record.objectID, source: "awin", record, last_synced_at: record.last_synced_at })), { onConflict: "object_id" });
     if (saved.error) throw new Error("Falha ao persistir produtos Awin.");
-    const { indexName } = getAlgoliaIndexingConfig();
-    await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
+    // Only the optional Algolia provider needs a second write.
+    if (algoliaEnabled()) {
+      const { indexName } = getAlgoliaIndexingConfig();
+      await withAlgoliaConnectionRetry(({ client }) => client.saveObjects({ indexName, objects: enriched, waitForTasks: true, batchSize: 100 }), getAlgoliaIndexingConfig);
+    }
   }
   const counts = batchCounts(input.rows.length, products.length, duplicates);
+  reasons['unchanged_refreshed'] = unchanged.length;
   const savedBatch = await db.from("catalog_import_batches").upsert({ import_id: job.id, batch: input.batch, ...counts, discard_reasons: { ...reasons, currency_diagnostics: currencyDiagnostics } });
   if (savedBatch.error) throw new Error("Não foi possível registrar o progresso.");
   await db.from("catalog_imports").update({ updated_at: new Date().toISOString() }).eq("id", job.id);

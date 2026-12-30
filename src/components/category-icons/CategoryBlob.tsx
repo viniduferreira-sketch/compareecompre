@@ -1,4 +1,4 @@
-export type CategoryBlobColor = "electronics" | "fashion" | "home" | "phones" | "games" | "beauty" | "sports";
+export type CategoryBlobColor = "electronics" | "fashion" | "home" | "phones" | "games" | "beauty" | "sports" | "toys" | "automotive" | "tools" | "books" | "food" | "health";
 
 const shapes = {
   1: "M28 66C38 27 85 12 131 17C174 21 207 45 200 85C194 126 145 146 98 141C49 137 15 110 28 66Z",

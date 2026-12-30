@@ -12,6 +12,8 @@ export type BlogPromotionArticle = {
   imagem_alt: string;
   publicado_em: string | null;
   category: { nome: string; slug: string } | null;
+  /** Author name, filled only where the block shows it (homepage). */
+  author?: string | null;
 };
 
 export type BlogPromotionCandidate = {
@@ -22,22 +24,6 @@ export type BlogPromotionCandidate = {
   publicado_em: string | null;
 };
 
-const PRODUCT_CATEGORY_TO_BLOG: Record<string, string> = {
-  celulares: "celulares",
-  eletrônicos: "informatica",
-  informática: "informatica",
-  games: "games",
-  casa: "casa-e-cozinha",
-  moda: "moda-e-esporte",
-  esportes: "moda-e-esporte",
-  beleza: "beleza",
-};
-
-export function blogCategorySlugForProduct(categoryName: string | null | undefined) {
-  if (!categoryName) return null;
-  return PRODUCT_CATEGORY_TO_BLOG[categoryName.trim().toLocaleLowerCase("pt-BR")] ?? null;
-}
-
 export function isPromotableBlogPost(
   post: Pick<BlogPromotionCandidate, "status" | "publicado_em">,
   now = Date.now(),
@@ -45,25 +31,4 @@ export function isPromotableBlogPost(
   if (post.status !== "publicado" || !post.publicado_em) return false;
   const publishedAt = Date.parse(post.publicado_em);
   return Number.isFinite(publishedAt) && publishedAt <= now;
-}
-
-export function selectProductBlogArticles<T extends BlogPromotionCandidate>({
-  categoryPosts,
-  guidePosts,
-  recentPosts,
-  excludeSlug,
-}: {
-  categoryPosts: T[];
-  guidePosts: T[];
-  recentPosts: T[];
-  excludeSlug?: string;
-}): T[] {
-  const selected: T[] = [];
-  const add = (post: T | undefined) => {
-    if (post && post.slug !== excludeSlug && !selected.some((item) => item.id === post.id)) selected.push(post);
-  };
-
-  add(categoryPosts[0]);
-  for (const slug of GENERAL_BLOG_GUIDES) add(guidePosts.find((post) => post.slug === slug));
-  return selected.slice(0, 3);
 }

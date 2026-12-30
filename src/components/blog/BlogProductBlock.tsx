@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { searchPublicProducts, PUBLIC_PRODUCT_INDEX } from '@/lib/public-product-search';
+import { getPublicProduct } from '@/lib/algolia-public';
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductImage } from '@/components/marketplace/ProductImage';
@@ -12,14 +13,9 @@ import { recordOutboundClick } from '@/lib/outbound-clicks';
 import type { Offer } from '@/lib/search-offers.functions';
 
 async function fetchBlogOffers(directive: BlogProductDirective): Promise<Offer[]> {
-  const app = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID'];
-  const key = import.meta.env['VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY'];
-  if (!app || !key) throw new Error('A busca não está configurada.');
   if (directive.kind === 'product') {
-    // Only this uncommon directive loads the full client; normal article searches stay on the lite bundle.
-    const { algoliasearch } = await import('algoliasearch');
-    const hit = await algoliasearch(app, key).getObject<RelatedHit>({ indexName: PUBLIC_PRODUCT_INDEX, objectID: directive.id });
-    return selectBlogOffers([hit], directive);
+    const hit = await getPublicProduct<RelatedHit>(directive.id, PUBLIC_PRODUCT_INDEX);
+    return hit ? selectBlogOffers([hit], directive) : [];
   }
   const filters = [`price >= ${directive.minPrice}`, ...(directive.maxPrice !== null ? [`price <= ${directive.maxPrice}`] : [])].join(' AND ');
   const facetFilters = [

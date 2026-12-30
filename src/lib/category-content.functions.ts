@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
-import { categoryContentSchema, CATEGORY_BLOG_SLUGS, selectBuyingGuides } from './category-content';
+import { parseCategoryContent, CATEGORY_BLOG_SLUGS, selectBuyingGuides } from './category-content';
 import { GENERAL_BLOG_GUIDES } from './blog-promotions';
 
 export const getCategoryContent = createServerFn({ method: 'GET' })
@@ -13,7 +13,7 @@ export const getCategoryContent = createServerFn({ method: 'GET' })
     const db = blogPublicClient(url, key);
     const result = await db.from('category_content').select('slug,introduction,faq,guide_slugs').eq('slug', data.slug).maybeSingle();
     if (result.error) { console.error('Category content', result.error); throw new Error('Não foi possível carregar os textos desta categoria.'); }
-    const content = result.data ? categoryContentSchema.parse(result.data) : null;
+    const content = parseCategoryContent(result.data);
     const categories = await db.from('categorias').select('id').in('slug', [...(CATEGORY_BLOG_SLUGS[data.slug] ?? [])]);
     if (categories.error) throw new Error('Não foi possível carregar as categorias dos guias.');
     const now = new Date();

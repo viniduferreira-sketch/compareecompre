@@ -1,9 +1,12 @@
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "./algolia-indexing.server";
+import { sourceBrowseFilter } from "./search-provider";
 import { mercadoLivreIdentifiers, type CatalogAttribute } from "./product-identifiers";
 import { classifyMeliItemsList, classifyMeliProduct, shouldAbortRevalidation } from "./ml-revalidate";
 import { enrichPopularity } from "./popularity.server";
 import { applyPriceReviewToRecords } from "./price-review.server";
+import { listingFields } from "./listing-fields";
 import { comparisonVariant } from './product-comparison';
+import { mlCatalogRound } from './ml-sync-coverage';
 
 const STALE_AFTER_HOURS = 12;
 const MAX_ITEMS_PER_RUN = 200;
@@ -143,11 +146,12 @@ async function checkCandidate(record: StaleRecord, headers: Record<string, strin
 
 /**
  * Revalidates stale Mercado Livre offers (last_synced_at older than 12h or missing),
- * oldest first, up to 200 per run. Only touches source="mercadolivre" records and
+ * oldest first, up to 200 per manual run, or one complete balanced catalog group
+ * for scheduled rounds. Only touches source="mercadolivre" records and
  * never deletes anything: unavailable items are marked status="unavailable".
  * With dryRun, nothing is written and sample ids are returned instead.
  */
-export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; limit?: number } = {}): Promise<MlRevalidationResult> {
+export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; limit?: number; round?: number } = {}): Promise<MlRevalidationResult> {
   const dryRun = options.dryRun === true;
   const limit = Math.min(options.limit ?? MAX_ITEMS_PER_RUN, MAX_ITEMS_PER_RUN);
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
@@ -186,18 +190,21 @@ export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; 
         query: "",
         attributesToRetrieve: ["objectID", "itemId", "last_synced_at", "source", "title", "imageUrl", "store", "category", "categoryName", "affiliateUrl", "gtin", "brand", "model", "comparison_variant", "site_hidden", "quality_status", "price_review_status", "price", "inStock"],
         hitsPerPage: 1000,
+        ...sourceBrowseFilter("mercadolivre"),
       },
       aggregator: (batch) => {
         for (const hit of batch.hits) {
           // source is not a faceting attribute, so the partner filter happens here.
           if (hit.source !== "mercadolivre") continue;
           const timestamp = hit.last_synced_at ? Date.parse(hit.last_synced_at) : Number.NaN;
-          if (!Number.isFinite(timestamp) || timestamp < cutoff) stale.push(hit);
+          // Scheduled groups include fresh records too: the sample must represent the catalog,
+          // not repeatedly select the same old/unavailable tail and trip the safety brake.
+          if (options.round !== undefined || !Number.isFinite(timestamp) || timestamp < cutoff) stale.push(hit);
         }
       },
     });
     stale.sort((left, right) => (Date.parse(left.last_synced_at ?? "") || 0) - (Date.parse(right.last_synced_at ?? "") || 0));
-    const candidates = stale.slice(0, limit);
+    const candidates = options.round === undefined ? stale.slice(0, limit) : mlCatalogRound(stale, options.round);
 
     const token = await getToken();
     const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
@@ -282,7 +289,7 @@ export async function revalidateMercadoLivreOffers(options: { dryRun?: boolean; 
       const enriched = await applyPriceReviewToRecords(await enrichPopularity(complete));
       const rankedUpdates = updates.map((update, index) => {
         const reviewed = enriched[index];
-        return { ...update, comparison_key: reviewed?.comparison_key ?? null, comparison_variant: reviewed?.comparison_variant,
+        return { ...update, ...listingFields({ imageUrl: (update["imageUrl"] as string | undefined) ?? complete[index]?.imageUrl, last_synced_at: now }), comparison_key: reviewed?.comparison_key ?? null, comparison_variant: reviewed?.comparison_variant,
           popularity_score: reviewed?.popularity_score ?? 0, group_key: reviewed?.group_key,
           ...(reviewed?.price_review_status ? {
             price_review_status: reviewed.price_review_status,

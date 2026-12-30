@@ -19,7 +19,7 @@ export const getBlogData = createServerFn({method:'POST'}).middleware([requireSu
  else if(data.status==='agendado') query=query.eq('status','agendado').gt('publicado_em',new Date().toISOString());
  else if(data.status) query=query.eq('status',data.status);
  if(data.category) query=query.eq('categoria_id',data.category);
- const [posts,categories,tags,authors]=await Promise.all([query.range(data.page*30,data.page*30+29),context.supabase.from('categorias').select('*').order('nome'),context.supabase.from('tags').select('*').order('nome'),context.supabase.from('autores').select('*').order('nome')]);
+ const [posts,categories,tags,authors]=await Promise.all([query.range(data.page*30,data.page*30+29),context.supabase.from('categorias').select('*').order('nome'),context.supabase.from('tags').select('*').order('nome'),context.supabase.from('autores').select('*').eq('ativo',true).order('nome')]);
  for(const result of [posts,categories,tags,authors]) if(result.error) throw new Error('Não foi possível carregar o Blog.');
  return {posts:posts.data??[],total:posts.count??0,categories:categories.data??[],tags:tags.data??[],authors:authors.data??[]};
 });

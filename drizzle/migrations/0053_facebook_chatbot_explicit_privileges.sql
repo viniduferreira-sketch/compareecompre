@@ -1,0 +1,10 @@
+REVOKE ALL ON public.facebook_connected_pages FROM anon, authenticated;
+GRANT SELECT (id,page_id,page_name,page_picture_url,ativo,responses_enabled,subscribed_at,connected_by,connected_at,last_error) ON public.facebook_connected_pages TO authenticated;
+REVOKE ALL ON public.chatbot_page_config FROM anon, authenticated;
+GRANT SELECT ON public.chatbot_page_config TO authenticated;
+REVOKE ALL ON public.chatbot_leads FROM anon, authenticated;
+GRANT SELECT ON public.chatbot_leads TO authenticated;
+REVOKE ALL ON public.chatbot_received_messages FROM anon, authenticated;
+GRANT SELECT ON public.chatbot_received_messages TO authenticated;
+REVOKE ALL ON public.facebook_chatbot_oauth_states FROM anon, authenticated;
+REVOKE ALL ON public.facebook_chatbot_events FROM anon, authenticated;

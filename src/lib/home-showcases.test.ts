@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { canActivateShowcase, GAMES_EXCLUDED_TERMS, selectShowcase, showcaseSchema } from './home-showcases';
 import type { RelatedHit } from './related-products';
-const hit = (id: number, store = 'A', extra: Partial<RelatedHit> = {}): RelatedHit => ({ objectID: String(id), title: `Produto ${id}`, store, price: 100, imageUrl: `/produto-${id}.webp`, categoryName: 'Games', popularity_score: 100 - id, ...extra });
+const hit = (id: number, store = 'A', extra: Partial<RelatedHit> = {}): RelatedHit => ({ objectID: String(id), title: `Produto ${id}`, store, price: 100, imageUrl: `/produto-${id}.webp`, categoryName: 'Games', popularity_score: 100 - id, last_synced_at: new Date().toISOString(), ...extra });
 describe('vitrines', () => {
   it('limita a 12 produtos com popularidade primeiro quando não há cota por loja', () => {
     const result = selectShowcase(Array.from({ length: 40 }, (_, id) => hit(id, String(Math.floor(id / 4)))), 'Games');
@@ -52,5 +52,14 @@ describe('vitrines', () => {
   it('permite categoria conhecida e termos opcionais, rejeita categoria inexistente', () => {
     const data = { title: 'Vitrine', subtitle: '', category_slug: 'games', terms: [], sort_order: 1, active: true };
     expect(showcaseSchema.safeParse(data).success).toBe(true); expect(showcaseSchema.safeParse({ ...data, category_slug: 'inexistente' }).success).toBe(false);
+  });
+  it('vitrine da home exige verificação com data válida de até 7 dias', () => {
+    const now = Date.parse('2026-12-09T00:00:00Z'), day = 86400000;
+    const fresh = [1, 2, 3, 4].map(id => hit(id, String(id), { last_synced_at: new Date(now - 6 * day).toISOString() }));
+    const old = hit(5, '5', { last_synced_at: new Date(now - 8 * day).toISOString() });
+    const { last_synced_at: _none, ...undated } = hit(6, '6');
+    const invalid = hit(7, '7', { last_synced_at: 'sem data' });
+    expect(selectShowcase([...fresh, old, undated, invalid], 'Games', {}, now).map(h => h.objectID)).toEqual(['1', '2', '3', '4']);
+    expect(selectShowcase([old, undated, invalid, ...fresh.slice(0, 3)], 'Games', {}, now)).toEqual([]);
   });
 });

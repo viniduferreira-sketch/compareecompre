@@ -1,0 +1,2 @@
+ALTER TABLE public.partner_stores ADD COLUMN IF NOT EXISTS images_enabled boolean NOT NULL DEFAULT true;
+UPDATE public.partner_stores SET images_enabled = false WHERE network = 'awin' AND merchant_name = 'Fastshop BR';

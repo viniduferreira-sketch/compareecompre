@@ -21,8 +21,8 @@ export function dealsCanonical(search: CatalogSearch) {
 export function actualDiscount(hit: Pick<RelatedHit, 'price' | 'originalPrice'>) {
   return Number.isFinite(hit.originalPrice) && (hit.originalPrice ?? 0) > hit.price ? (1 - hit.price / Number(hit.originalPrice)) * 100 : 0;
 }
-export function selectCatalog(hits: RelatedHit[], deals: boolean) {
-  const visible = hits.filter(hit => Number.isFinite(hit.price) && hit.price > 0 && hit.status !== 'unavailable' && hit.quality_status !== 'rejected' && !hit.site_hidden && hit.price_review_status !== 'pending' && validProductImage(hit.imageUrl));
+export function selectCatalog(hits: RelatedHit[], deals: boolean, imageBlockedStores: readonly string[] = []) {
+  const visible = hits.filter(hit => Number.isFinite(hit.price) && hit.price > 0 && hit.status !== 'unavailable' && hit.quality_status !== 'rejected' && !hit.site_hidden && hit.price_review_status !== 'pending' && (validProductImage(hit.imageUrl) || imageBlockedStores.includes(hit.store ?? '')));
   return selectVisibleOffers(visible).filter(hit => !deals || (hit.price >= DEALS_MIN_PRICE && actualDiscount(hit) + 1e-9 >= DEALS_MIN_DISCOUNT));
 }
 export function filterCatalog(hits: RelatedHit[], search: CatalogSearch) {

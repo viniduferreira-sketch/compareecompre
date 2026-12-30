@@ -43,6 +43,11 @@ describe('sincronização individual Awin',()=>{
     expect(state.calls.find(c=>c.operation==='update')?.value).toMatchObject({status:'cancelled'});
     expect(state.calls.some(c=>c.table==='partner_catalog')).toBe(false);
   });
+  it('workflow final failure stores the reported reason without feed addresses',async()=>{
+    state.existing=true;await handleAwinImport('123',{action:'workflowEnd',importId:'job',conclusion:'failure',reason:'O importador parou na etapa "baixando e lendo o feed" (C&A BR) https://productdata.awin.com/datafeed/download/apikey/secret123'});
+    const error=(state.calls.find(c=>c.operation==='update')?.value as {error:string}).error;
+    expect(error).toContain('C&A BR');expect(error).not.toContain('secret123');expect(error).not.toContain('productdata.awin.com');
+  });
   it('workflow final failure records failed',async()=>{
     state.existing=true;await handleAwinImport('123',{action:'workflowEnd',importId:'job',conclusion:'failure'});
     expect(state.calls.find(c=>c.operation==='update')?.value).toMatchObject({status:'failed'});

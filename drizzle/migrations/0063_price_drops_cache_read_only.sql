@@ -1,0 +1,2 @@
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.price_drops_cache FROM anon, authenticated, public;
+COMMENT ON TABLE public.price_drops_cache IS 'Public read-only projection of recent price drops already shown on the site; only refresh_price_drops_cache (service) writes.';

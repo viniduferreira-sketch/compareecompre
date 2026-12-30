@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { categoryBySlug } from './category-pages';
 import { storefrontIdentity } from './storefront-record';
+import { HOME_FRESHNESS_DAYS, isVerifiedWithin } from './offer-freshness';
 import type { RelatedHit } from './related-products';
 import { normalizeRailText, validProductImage, sameRailProduct } from './rail-products';
 
@@ -34,7 +35,7 @@ function containsWholeTerm(title: string, term: string) {
   return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(normalizeRailText(title));
 }
 
-export function selectShowcase(hits: RelatedHit[], category: string, options: ShowcaseSelectionOptions = {}) {
+export function selectShowcase(hits: RelatedHit[], category: string, options: ShowcaseSelectionOptions = {}, now = Date.now()) {
   const stores = new Map<string, number>(); const groups = new Set<string>(); const ids = new Set<string>();
   const selected: RelatedHit[] = [];
   for (const hit of [...hits].sort((a, b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0))) {
@@ -42,6 +43,7 @@ export function selectShowcase(hits: RelatedHit[], category: string, options: Sh
     if (hit.price < (options.min_price ?? 0) || hit.price > (options.max_price ?? Infinity)) continue;
     if (options.terms?.length && !options.terms.some(term => normalizeRailText(hit.title).includes(normalizeRailText(term)))) continue;
     if (options.exclude_terms?.some(term => containsWholeTerm(hit.title, term))) continue;
+    if (!isVerifiedWithin(hit, HOME_FRESHNESS_DAYS, now)) continue;
     if (hit.status === 'unavailable' || hit.quality_status === 'rejected' || hit.site_hidden || hit.price_review_status === 'pending') continue;
     const store = storefrontIdentity(hit).store;
     if (options.stores?.length && !options.stores.some(name => normalizeRailText(name) === normalizeRailText(store))) continue;

@@ -4,9 +4,12 @@ import { popularSearchProductsQuery } from './search-page.queries';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 function setup() {
-  vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test-app');
+  vi.stubEnv('VITE_SEARCH_PROVIDER', 'algolia'); vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID', 'test-app');
   vi.stubEnv('VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY', 'search-only');
-  const fetch = vi.fn(async () => new Response(JSON.stringify({ results: [{ hits: [], nbHits: 75393, facets: { store: { 'KaBuM BR': 200 }, brand: { 'São José': 100 } } }] }), { status: 200 }));
+  const fetch = vi.fn(async (_url: string, init: { body: string }) => {
+    const count = JSON.parse(init.body).requests.length;
+    return new Response(JSON.stringify({ results: Array.from({ length: count }, () => ({ hits: [], nbHits: 75393, facets: { store: { 'KaBuM BR': 200 }, brand: { 'São José': 100 } } })) }), { status: 200 });
+  });
   vi.stubGlobal('fetch', fetch);
   return fetch;
 }
@@ -25,8 +28,9 @@ it('resolves store and brand slugs with zero product hits and applies category b
   const requests = fetch.mock.calls.map(call => JSON.parse((call as unknown as [string, { body: string }])[1].body).requests[0]);
   expect(requests).toHaveLength(2);
   expect(requests[0].hitsPerPage).toBe(0);
-  expect(requests[1]).toMatchObject({ hitsPerPage: 24, page: 2, indexName: 'produtos_mercado_livre_price_asc' });
-  expect(requests[1].facetFilters).toEqual([['categoryName:Eletrônicos'], ['store:KaBuM BR'], ['brand:São José']]);
+  expect(requests[1]).toMatchObject({ hitsPerPage: 24, page: 2, indexName: 'produtos_mercado_livre_price_asc', facetingAfterDistinct: true });
+  expect(requests[1].facetFilters).toEqual([['brand:São José'], ['store:KaBuM BR']]);
+  expect(requests[1].filters).toContain('department:"Eletrônicos"');
 });
 it('popular fallback loads only eight products', async () => {
   const fetch = setup();

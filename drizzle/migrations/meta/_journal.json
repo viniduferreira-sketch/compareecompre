@@ -211,6 +211,447 @@
       "when": 1794548936035,
       "tag": "0029_awin_cancelled_expired_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794867969874,
+      "tag": "0030_sitemap_price_histories",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794872398670,
+      "tag": "0031_partner_catalog_group_key_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794872799662,
+      "tag": "0032_catalog_group_variants",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794873898543,
+      "tag": "0033_size_group_titles",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794874672152,
+      "tag": "0034_recent_price_drops",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794875087378,
+      "tag": "0035_price_drops_stable_reference",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794875150828,
+      "tag": "0036_price_drops_stable_reference_fast",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794879469220,
+      "tag": "0037_price_drops_max_percent",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794886144631,
+      "tag": "0038_product_page_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794889006057,
+      "tag": "0039_product_price_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794889964528,
+      "tag": "0040_price_alert_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794974921529,
+      "tag": "0041_import_attribute_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794979363477,
+      "tag": "0042_ml_ean_offer_pilot",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794979429473,
+      "tag": "0043_ml_pilot_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794981516834,
+      "tag": "0044_ml_pilot_seller_sales",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794982450379,
+      "tag": "0045_ml_pilot_expansion",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794983587810,
+      "tag": "0046_store_promo_clicks",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795016719781,
+      "tag": "0047_telegram_marketing_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795016769936,
+      "tag": "0048_telegram_ml_candidates",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795021097570,
+      "tag": "0049_telegram_post_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795470848636,
+      "tag": "0050_recent_price_drops_window",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795474518838,
+      "tag": "0051_facebook_manual_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795486077323,
+      "tag": "0052_facebook_chatbot_leads",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795486663015,
+      "tag": "0053_facebook_chatbot_explicit_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795489109892,
+      "tag": "0054_admin_allowlist_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795494747318,
+      "tag": "0055_product_manual_indexing",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795494912141,
+      "tag": "0056_restrict_product_indexing_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795658874233,
+      "tag": "0057_variant_grouping_default_on",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795659195624,
+      "tag": "0058_size_group_members_all_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795715963383,
+      "tag": "0059_product_indexing_default_allow",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795716081599,
+      "tag": "0060_product_indexing_restore_fail_closed",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796308835782,
+      "tag": "0061_price_history_recent_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796308960122,
+      "tag": "0062_price_drops_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796309250884,
+      "tag": "0063_price_drops_cache_read_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796309559188,
+      "tag": "0064_awin_touch_unchanged",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796317104856,
+      "tag": "0065_admin_remove_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796319257660,
+      "tag": "0066_page_editorials_and_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796320357161,
+      "tag": "0067_autores_ativo",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796359874310,
+      "tag": "0068_store_logo_background_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796390128907,
+      "tag": "0069_store_images_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796411753191,
+      "tag": "0070_affiliate_earnings",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796412907538,
+      "tag": "0071_price_alert_pending_reconfirm",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796770652284,
+      "tag": "0072_catalog_search_postgres",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796771584063,
+      "tag": "0073_catalog_search_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796771801737,
+      "tag": "0074_catalog_search_tuning",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796774300639,
+      "tag": "0075_catalog_items_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796774619417,
+      "tag": "0076_catalog_items_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796774808805,
+      "tag": "0077_catalog_search_per_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796775069662,
+      "tag": "0078_catalog_search_attrs_join",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796775436917,
+      "tag": "0079_catalog_search_dedupe_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796775718157,
+      "tag": "0080_catalog_search_attr_facets",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796776291342,
+      "tag": "0081_catalog_search_server_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796776835482,
+      "tag": "0082_catalog_search_attr_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796776947425,
+      "tag": "0083_empty_deprecated_catalog_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796780794686,
+      "tag": "0084_admin_catalog_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797267811335,
+      "tag": "0085_blog_comments",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797267979194,
+      "tag": "0086_blog_comments_tighten_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797567739201,
+      "tag": "0087_keep_newer_taxonomy",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797571074030,
+      "tag": "0088_catalog_search_relevance_tier",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797571254888,
+      "tag": "0089_page_html_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797573172573,
+      "tag": "0090_outbound_clicks_telegram_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797589488835,
+      "tag": "0091_product_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797590100152,
+      "tag": "0092_product_reviews_keep_own_page",
+      "breakpoints": true
     }
   ]
 }

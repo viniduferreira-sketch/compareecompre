@@ -16,43 +16,70 @@ import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as ComoComparamosRouteImport } from './routes/como-comparamos'
+import { Route as CompararRouteImport } from './routes/comparar'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as CuponsRouteImport } from './routes/cupons'
+import { Route as FaleConoscoRouteImport } from './routes/fale-conosco'
 import { Route as LojasMonitoradasRouteImport } from './routes/lojas-monitoradas'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as QuedasDePrecoRouteImport } from './routes/quedas-de-preco'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AlertaConfirmarRouteImport } from './routes/alerta.confirmar'
 import { Route as AutorEduardoFerreiraRouteImport } from './routes/autor.eduardo-ferreira'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
+import { Route as OCodeRouteImport } from './routes/o.$code'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAdministradoresRouteImport } from './routes/_authenticated/admin.administradores'
+import { Route as AuthenticatedAdminAlertasRouteImport } from './routes/_authenticated/admin.alertas'
+import { Route as AuthenticatedAdminAvaliacoesRouteImport } from './routes/_authenticated/admin.avaliacoes'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
 import { Route as AuthenticatedAdminCliquesRouteImport } from './routes/_authenticated/admin.cliques'
+import { Route as AuthenticatedAdminComentariosRouteImport } from './routes/_authenticated/admin.comentarios'
+import { Route as AuthenticatedAdminContatoRouteImport } from './routes/_authenticated/admin.contato'
 import { Route as AuthenticatedAdminCuponsRouteImport } from './routes/_authenticated/admin.cupons'
+import { Route as AuthenticatedAdminFaturamentoRouteImport } from './routes/_authenticated/admin.faturamento'
+import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
+import { Route as AuthenticatedAdminPaginasRouteImport } from './routes/_authenticated/admin.paginas'
 import { Route as AuthenticatedAdminParceirosRouteImport } from './routes/_authenticated/admin.parceiros'
 import { Route as AuthenticatedAdminQualidadeRouteImport } from './routes/_authenticated/admin.qualidade'
 import { Route as AuthenticatedAdminSincronizacaoRouteImport } from './routes/_authenticated/admin.sincronizacao'
 import { Route as AuthenticatedAdminVitrinesRouteImport } from './routes/_authenticated/admin.vitrines'
 import { Route as AuthenticatedBlogPreviewIdRouteImport } from './routes/_authenticated/blog-preview.$id'
 import { Route as ApiPublicOutboundClickRouteImport } from './routes/api/public/outbound-click'
+import { Route as ApiPublicStorePromoClickRouteImport } from './routes/api/public/store-promo-click'
+import { Route as ApiPublicTelegramVisitRouteImport } from './routes/api/public/telegram-visit'
+import { Route as ApiWebhooksFacebookRouteImport } from './routes/api/webhooks/facebook'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
+import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminBlogIndexRouteImport } from './routes/_authenticated/admin.blog.index'
 import { Route as AuthenticatedAdminBlogIdRouteImport } from './routes/_authenticated/admin.blog.$id'
 import { Route as AuthenticatedAdminBlogAutoresRouteImport } from './routes/_authenticated/admin.blog.autores'
 import { Route as AuthenticatedAdminBlogCategoriasRouteImport } from './routes/_authenticated/admin.blog.categorias'
 import { Route as AuthenticatedAdminBlogNovoRouteImport } from './routes/_authenticated/admin.blog.novo'
 import { Route as AuthenticatedAdminBlogTagsRouteImport } from './routes/_authenticated/admin.blog.tags'
+import { Route as AdminIntegracoesFacebookCallbackRouteImport } from './routes/admin.integracoes.facebook.callback'
 import { Route as ApiPublicAwinImportRouteImport } from './routes/api/public/awin/import'
 import { Route as ApiPublicBlogImageFileRouteImport } from './routes/api/public/blog-image.$file'
+import { Route as ApiPublicHooksFacebookRouteImport } from './routes/api/public/hooks/facebook'
+import { Route as ApiPublicHooksMlPilotRouteImport } from './routes/api/public/hooks/ml-pilot'
+import { Route as ApiPublicHooksPriceAlertsRouteImport } from './routes/api/public/hooks/price-alerts'
 import { Route as ApiPublicHooksSyncAlgoliaRouteImport } from './routes/api/public/hooks/sync-algolia'
-import { Route as ApiPublicHooksSyncLomadeeRouteImport } from './routes/api/public/hooks/sync-lomadee'
+import { Route as ApiPublicHooksTelegramRouteImport } from './routes/api/public/hooks/telegram'
+import { Route as ApiPublicJobsSyncAffiliateEarningsRouteImport } from './routes/api/public/jobs/sync-affiliate-earnings'
+import { Route as ApiPublicWebhooksFacebookRouteImport } from './routes/api/public/webhooks/facebook'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,9 +115,24 @@ const ComoComparamosRoute = ComoComparamosRouteImport.update({
   path: '/como-comparamos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompararRoute = CompararRouteImport.update({
+  id: '/comparar',
+  path: '/comparar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CuponsRoute = CuponsRouteImport.update({
   id: '/cupons',
   path: '/cupons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaleConoscoRoute = FaleConoscoRouteImport.update({
+  id: '/fale-conosco',
+  path: '/fale-conosco',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LojasMonitoradasRoute = LojasMonitoradasRouteImport.update({
@@ -106,6 +148,16 @@ const OfertasRoute = OfertasRouteImport.update({
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   id: '/politica-de-privacidade',
   path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuedasDePrecoRoute = QuedasDePrecoRouteImport.update({
+  id: '/quedas-de-preco',
+  path: '/quedas-de-preco',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -127,6 +179,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AlertaConfirmarRoute = AlertaConfirmarRouteImport.update({
+  id: '/alerta/confirmar',
+  path: '/alerta/confirmar',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AutorEduardoFerreiraRoute = AutorEduardoFerreiraRouteImport.update({
   id: '/autor/eduardo-ferreira',
@@ -153,6 +210,11 @@ const LojaSlugRoute = LojaSlugRouteImport.update({
   path: '/loja/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OCodeRoute = OCodeRouteImport.update({
+  id: '/o/$code',
+  path: '/o/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
   id: '/produto/$id',
   path: '/produto/$id',
@@ -163,6 +225,24 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAdministradoresRoute =
+  AuthenticatedAdminAdministradoresRouteImport.update({
+    id: '/administradores',
+    path: '/administradores',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAlertasRoute =
+  AuthenticatedAdminAlertasRouteImport.update({
+    id: '/alertas',
+    path: '/alertas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAvaliacoesRoute =
+  AuthenticatedAdminAvaliacoesRouteImport.update({
+    id: '/avaliacoes',
+    path: '/avaliacoes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBlogRoute = AuthenticatedAdminBlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -179,10 +259,40 @@ const AuthenticatedAdminCliquesRoute =
     path: '/cliques',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminComentariosRoute =
+  AuthenticatedAdminComentariosRouteImport.update({
+    id: '/comentarios',
+    path: '/comentarios',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminContatoRoute =
+  AuthenticatedAdminContatoRouteImport.update({
+    id: '/contato',
+    path: '/contato',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminCuponsRoute =
   AuthenticatedAdminCuponsRouteImport.update({
     id: '/cupons',
     path: '/cupons',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminFaturamentoRoute =
+  AuthenticatedAdminFaturamentoRouteImport.update({
+    id: '/faturamento',
+    path: '/faturamento',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMarketingRoute =
+  AuthenticatedAdminMarketingRouteImport.update({
+    id: '/marketing',
+    path: '/marketing',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPaginasRoute =
+  AuthenticatedAdminPaginasRouteImport.update({
+    id: '/paginas',
+    path: '/paginas',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminParceirosRoute =
@@ -220,6 +330,22 @@ const ApiPublicOutboundClickRoute = ApiPublicOutboundClickRouteImport.update({
   path: '/api/public/outbound-click',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStorePromoClickRoute =
+  ApiPublicStorePromoClickRouteImport.update({
+    id: '/api/public/store-promo-click',
+    path: '/api/public/store-promo-click',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicTelegramVisitRoute = ApiPublicTelegramVisitRouteImport.update({
+  id: '/api/public/telegram-visit',
+  path: '/api/public/telegram-visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksFacebookRoute = ApiWebhooksFacebookRouteImport.update({
+  id: '/api/webhooks/facebook',
+  path: '/api/webhooks/facebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogCategoriaSlugRoute = BlogCategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -229,6 +355,16 @@ const BlogTagSlugRoute = BlogTagSlugRouteImport.update({
   id: '/tag/$slug',
   path: '/tag/$slug',
   getParentRoute: () => BlogRoute,
+} as any)
+const CategoriaSlugTipoRoute = CategoriaSlugTipoRouteImport.update({
+  id: '/categoria/$slug_/$tipo',
+  path: '/categoria/$slug/$tipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminBlogIndexRoute =
   AuthenticatedAdminBlogIndexRouteImport.update({
@@ -266,6 +402,12 @@ const AuthenticatedAdminBlogTagsRoute =
     path: '/tags',
     getParentRoute: () => AuthenticatedAdminBlogRoute,
   } as any)
+const AdminIntegracoesFacebookCallbackRoute =
+  AdminIntegracoesFacebookCallbackRouteImport.update({
+    id: '/admin/integracoes/facebook/callback',
+    path: '/admin/integracoes/facebook/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAwinImportRoute = ApiPublicAwinImportRouteImport.update({
   id: '/api/public/awin/import',
   path: '/api/public/awin/import',
@@ -276,16 +418,49 @@ const ApiPublicBlogImageFileRoute = ApiPublicBlogImageFileRouteImport.update({
   path: '/api/public/blog-image/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksFacebookRoute = ApiPublicHooksFacebookRouteImport.update({
+  id: '/api/public/hooks/facebook',
+  path: '/api/public/hooks/facebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksMlPilotRoute = ApiPublicHooksMlPilotRouteImport.update({
+  id: '/api/public/hooks/ml-pilot',
+  path: '/api/public/hooks/ml-pilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksPriceAlertsRoute =
+  ApiPublicHooksPriceAlertsRouteImport.update({
+    id: '/api/public/hooks/price-alerts',
+    path: '/api/public/hooks/price-alerts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncAlgoliaRoute =
   ApiPublicHooksSyncAlgoliaRouteImport.update({
     id: '/api/public/hooks/sync-algolia',
     path: '/api/public/hooks/sync-algolia',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncLomadeeRoute =
-  ApiPublicHooksSyncLomadeeRouteImport.update({
-    id: '/api/public/hooks/sync-lomadee',
-    path: '/api/public/hooks/sync-lomadee',
+const ApiPublicHooksTelegramRoute = ApiPublicHooksTelegramRouteImport.update({
+  id: '/api/public/hooks/telegram',
+  path: '/api/public/hooks/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsSyncAffiliateEarningsRoute =
+  ApiPublicJobsSyncAffiliateEarningsRouteImport.update({
+    id: '/api/public/jobs/sync-affiliate-earnings',
+    path: '/api/public/jobs/sync-affiliate-earnings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWebhooksFacebookRoute =
+  ApiPublicWebhooksFacebookRouteImport.update({
+    id: '/api/public/webhooks/facebook',
+    path: '/api/public/webhooks/facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -296,42 +471,69 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
+  '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
+  '/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
+  '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
   '/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
   '/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRoutesByTo {
@@ -340,40 +542,67 @@ export interface FileRoutesByTo {
   '/auth-callback': typeof AuthCallbackRoute
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog': typeof BlogIndexRoute
+  '/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
+  '/admin/alertas': typeof AuthenticatedAdminAlertasRoute
+  '/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
+  '/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
   '/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
   '/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/admin/blog': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRoutesById {
@@ -385,42 +614,69 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/busca': typeof BuscaRoute
   '/como-comparamos': typeof ComoComparamosRoute
+  '/comparar': typeof CompararRoute
+  '/contato': typeof ContatoRoute
   '/cupons': typeof CuponsRoute
+  '/fale-conosco': typeof FaleConoscoRoute
   '/lojas-monitoradas': typeof LojasMonitoradasRoute
   '/ofertas': typeof OfertasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quedas-de-preco': typeof QuedasDePrecoRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-nos': typeof SobreNosRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/alerta/confirmar': typeof AlertaConfirmarRoute
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/_authenticated/admin/administradores': typeof AuthenticatedAdminAdministradoresRoute
+  '/_authenticated/admin/alertas': typeof AuthenticatedAdminAlertasRoute
+  '/_authenticated/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
   '/_authenticated/admin/cliques': typeof AuthenticatedAdminCliquesRoute
+  '/_authenticated/admin/comentarios': typeof AuthenticatedAdminComentariosRoute
+  '/_authenticated/admin/contato': typeof AuthenticatedAdminContatoRoute
   '/_authenticated/admin/cupons': typeof AuthenticatedAdminCuponsRoute
+  '/_authenticated/admin/faturamento': typeof AuthenticatedAdminFaturamentoRoute
+  '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
+  '/_authenticated/admin/paginas': typeof AuthenticatedAdminPaginasRoute
   '/_authenticated/admin/parceiros': typeof AuthenticatedAdminParceirosRoute
   '/_authenticated/admin/qualidade': typeof AuthenticatedAdminQualidadeRoute
   '/_authenticated/admin/sincronizacao': typeof AuthenticatedAdminSincronizacaoRoute
   '/_authenticated/admin/vitrines': typeof AuthenticatedAdminVitrinesRoute
   '/_authenticated/blog-preview/$id': typeof AuthenticatedBlogPreviewIdRoute
   '/api/public/outbound-click': typeof ApiPublicOutboundClickRoute
+  '/api/public/store-promo-click': typeof ApiPublicStorePromoClickRoute
+  '/api/public/telegram-visit': typeof ApiPublicTelegramVisitRoute
+  '/api/webhooks/facebook': typeof ApiWebhooksFacebookRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
+  '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
   '/_authenticated/admin/blog/autores': typeof AuthenticatedAdminBlogAutoresRoute
   '/_authenticated/admin/blog/categorias': typeof AuthenticatedAdminBlogCategoriasRoute
   '/_authenticated/admin/blog/novo': typeof AuthenticatedAdminBlogNovoRoute
   '/_authenticated/admin/blog/tags': typeof AuthenticatedAdminBlogTagsRoute
+  '/admin/integracoes/facebook/callback': typeof AdminIntegracoesFacebookCallbackRoute
   '/api/public/awin/import': typeof ApiPublicAwinImportRoute
   '/api/public/blog-image/$file': typeof ApiPublicBlogImageFileRoute
+  '/api/public/hooks/facebook': typeof ApiPublicHooksFacebookRoute
+  '/api/public/hooks/ml-pilot': typeof ApiPublicHooksMlPilotRoute
+  '/api/public/hooks/price-alerts': typeof ApiPublicHooksPriceAlertsRoute
   '/api/public/hooks/sync-algolia': typeof ApiPublicHooksSyncAlgoliaRoute
-  '/api/public/hooks/sync-lomadee': typeof ApiPublicHooksSyncLomadeeRoute
+  '/api/public/hooks/telegram': typeof ApiPublicHooksTelegramRoute
+  '/api/public/jobs/sync-affiliate-earnings': typeof ApiPublicJobsSyncAffiliateEarningsRoute
+  '/api/public/webhooks/facebook': typeof ApiPublicWebhooksFacebookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/admin/blog/': typeof AuthenticatedAdminBlogIndexRoute
 }
 export interface FileRouteTypes {
@@ -432,42 +688,69 @@ export interface FileRouteTypes {
     | '/blog'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
+    | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/admin'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog/'
+    | '/admin/administradores'
+    | '/admin/alertas'
+    | '/admin/avaliacoes'
     | '/admin/blog'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/comentarios'
+    | '/admin/contato'
     | '/admin/cupons'
+    | '/admin/faturamento'
+    | '/admin/marketing'
+    | '/admin/paginas'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
     | '/admin/vitrines'
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug/$tipo'
+    | '/lovable/email/events'
     | '/admin/'
     | '/admin/blog/$id'
     | '/admin/blog/autores'
     | '/admin/blog/categorias'
     | '/admin/blog/novo'
     | '/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/facebook'
+    | '/api/public/hooks/ml-pilot'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
+    | '/api/public/webhooks/facebook'
+    | '/lovable/email/transactional/preview'
     | '/admin/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -476,40 +759,67 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
+    | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog'
+    | '/admin/administradores'
+    | '/admin/alertas'
+    | '/admin/avaliacoes'
     | '/admin/busca'
     | '/admin/cliques'
+    | '/admin/comentarios'
+    | '/admin/contato'
     | '/admin/cupons'
+    | '/admin/faturamento'
+    | '/admin/marketing'
+    | '/admin/paginas'
     | '/admin/parceiros'
     | '/admin/qualidade'
     | '/admin/sincronizacao'
     | '/admin/vitrines'
     | '/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug/$tipo'
+    | '/lovable/email/events'
     | '/admin'
     | '/admin/blog/$id'
     | '/admin/blog/autores'
     | '/admin/blog/categorias'
     | '/admin/blog/novo'
     | '/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/facebook'
+    | '/api/public/hooks/ml-pilot'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
+    | '/api/public/webhooks/facebook'
+    | '/lovable/email/transactional/preview'
     | '/admin/blog'
   id:
     | '__root__'
@@ -520,42 +830,69 @@ export interface FileRouteTypes {
     | '/blog'
     | '/busca'
     | '/como-comparamos'
+    | '/comparar'
+    | '/contato'
     | '/cupons'
+    | '/fale-conosco'
     | '/lojas-monitoradas'
     | '/ofertas'
     | '/politica-de-privacidade'
+    | '/quedas-de-preco'
+    | '/quem-somos'
     | '/sitemap.xml'
     | '/sobre-nos'
     | '/termos-de-uso'
     | '/_authenticated/admin'
+    | '/alerta/confirmar'
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
     | '/loja/$slug'
+    | '/o/$code'
     | '/produto/$id'
     | '/blog/'
+    | '/_authenticated/admin/administradores'
+    | '/_authenticated/admin/alertas'
+    | '/_authenticated/admin/avaliacoes'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/busca'
     | '/_authenticated/admin/cliques'
+    | '/_authenticated/admin/comentarios'
+    | '/_authenticated/admin/contato'
     | '/_authenticated/admin/cupons'
+    | '/_authenticated/admin/faturamento'
+    | '/_authenticated/admin/marketing'
+    | '/_authenticated/admin/paginas'
     | '/_authenticated/admin/parceiros'
     | '/_authenticated/admin/qualidade'
     | '/_authenticated/admin/sincronizacao'
     | '/_authenticated/admin/vitrines'
     | '/_authenticated/blog-preview/$id'
     | '/api/public/outbound-click'
+    | '/api/public/store-promo-click'
+    | '/api/public/telegram-visit'
+    | '/api/webhooks/facebook'
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
+    | '/categoria/$slug_/$tipo'
+    | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/blog/$id'
     | '/_authenticated/admin/blog/autores'
     | '/_authenticated/admin/blog/categorias'
     | '/_authenticated/admin/blog/novo'
     | '/_authenticated/admin/blog/tags'
+    | '/admin/integracoes/facebook/callback'
     | '/api/public/awin/import'
     | '/api/public/blog-image/$file'
+    | '/api/public/hooks/facebook'
+    | '/api/public/hooks/ml-pilot'
+    | '/api/public/hooks/price-alerts'
     | '/api/public/hooks/sync-algolia'
-    | '/api/public/hooks/sync-lomadee'
+    | '/api/public/hooks/telegram'
+    | '/api/public/jobs/sync-affiliate-earnings'
+    | '/api/public/webhooks/facebook'
+    | '/lovable/email/transactional/preview'
     | '/_authenticated/admin/blog/'
   fileRoutesById: FileRoutesById
 }
@@ -567,22 +904,41 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   BuscaRoute: typeof BuscaRoute
   ComoComparamosRoute: typeof ComoComparamosRoute
+  CompararRoute: typeof CompararRoute
+  ContatoRoute: typeof ContatoRoute
   CuponsRoute: typeof CuponsRoute
+  FaleConoscoRoute: typeof FaleConoscoRoute
   LojasMonitoradasRoute: typeof LojasMonitoradasRoute
   OfertasRoute: typeof OfertasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  QuedasDePrecoRoute: typeof QuedasDePrecoRoute
+  QuemSomosRoute: typeof QuemSomosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreNosRoute: typeof SobreNosRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
+  AlertaConfirmarRoute: typeof AlertaConfirmarRoute
   AutorEduardoFerreiraRoute: typeof AutorEduardoFerreiraRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   LojaSlugRoute: typeof LojaSlugRoute
+  OCodeRoute: typeof OCodeRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicOutboundClickRoute: typeof ApiPublicOutboundClickRoute
+  ApiPublicStorePromoClickRoute: typeof ApiPublicStorePromoClickRoute
+  ApiPublicTelegramVisitRoute: typeof ApiPublicTelegramVisitRoute
+  ApiWebhooksFacebookRoute: typeof ApiWebhooksFacebookRoute
+  CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
+  AdminIntegracoesFacebookCallbackRoute: typeof AdminIntegracoesFacebookCallbackRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
   ApiPublicBlogImageFileRoute: typeof ApiPublicBlogImageFileRoute
+  ApiPublicHooksFacebookRoute: typeof ApiPublicHooksFacebookRoute
+  ApiPublicHooksMlPilotRoute: typeof ApiPublicHooksMlPilotRoute
+  ApiPublicHooksPriceAlertsRoute: typeof ApiPublicHooksPriceAlertsRoute
   ApiPublicHooksSyncAlgoliaRoute: typeof ApiPublicHooksSyncAlgoliaRoute
-  ApiPublicHooksSyncLomadeeRoute: typeof ApiPublicHooksSyncLomadeeRoute
+  ApiPublicHooksTelegramRoute: typeof ApiPublicHooksTelegramRoute
+  ApiPublicJobsSyncAffiliateEarningsRoute: typeof ApiPublicJobsSyncAffiliateEarningsRoute
+  ApiPublicWebhooksFacebookRoute: typeof ApiPublicWebhooksFacebookRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -636,11 +992,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComoComparamosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comparar': {
+      id: '/comparar'
+      path: '/comparar'
+      fullPath: '/comparar'
+      preLoaderRoute: typeof CompararRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cupons': {
       id: '/cupons'
       path: '/cupons'
       fullPath: '/cupons'
       preLoaderRoute: typeof CuponsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fale-conosco': {
+      id: '/fale-conosco'
+      path: '/fale-conosco'
+      fullPath: '/fale-conosco'
+      preLoaderRoute: typeof FaleConoscoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lojas-monitoradas': {
@@ -662,6 +1039,20 @@ declare module '@tanstack/react-router' {
       path: '/politica-de-privacidade'
       fullPath: '/politica-de-privacidade'
       preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quedas-de-preco': {
+      id: '/quedas-de-preco'
+      path: '/quedas-de-preco'
+      fullPath: '/quedas-de-preco'
+      preLoaderRoute: typeof QuedasDePrecoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -691,6 +1082,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/alerta/confirmar': {
+      id: '/alerta/confirmar'
+      path: '/alerta/confirmar'
+      fullPath: '/alerta/confirmar'
+      preLoaderRoute: typeof AlertaConfirmarRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/autor/eduardo-ferreira': {
       id: '/autor/eduardo-ferreira'
@@ -727,6 +1125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LojaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/o/$code': {
+      id: '/o/$code'
+      path: '/o/$code'
+      fullPath: '/o/$code'
+      preLoaderRoute: typeof OCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produto/$id': {
       id: '/produto/$id'
       path: '/produto/$id'
@@ -739,6 +1144,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/administradores': {
+      id: '/_authenticated/admin/administradores'
+      path: '/administradores'
+      fullPath: '/admin/administradores'
+      preLoaderRoute: typeof AuthenticatedAdminAdministradoresRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/alertas': {
+      id: '/_authenticated/admin/alertas'
+      path: '/alertas'
+      fullPath: '/admin/alertas'
+      preLoaderRoute: typeof AuthenticatedAdminAlertasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/avaliacoes': {
+      id: '/_authenticated/admin/avaliacoes'
+      path: '/avaliacoes'
+      fullPath: '/admin/avaliacoes'
+      preLoaderRoute: typeof AuthenticatedAdminAvaliacoesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/blog': {
@@ -762,11 +1188,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCliquesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/comentarios': {
+      id: '/_authenticated/admin/comentarios'
+      path: '/comentarios'
+      fullPath: '/admin/comentarios'
+      preLoaderRoute: typeof AuthenticatedAdminComentariosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/contato': {
+      id: '/_authenticated/admin/contato'
+      path: '/contato'
+      fullPath: '/admin/contato'
+      preLoaderRoute: typeof AuthenticatedAdminContatoRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/cupons': {
       id: '/_authenticated/admin/cupons'
       path: '/cupons'
       fullPath: '/admin/cupons'
       preLoaderRoute: typeof AuthenticatedAdminCuponsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/faturamento': {
+      id: '/_authenticated/admin/faturamento'
+      path: '/faturamento'
+      fullPath: '/admin/faturamento'
+      preLoaderRoute: typeof AuthenticatedAdminFaturamentoRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/marketing': {
+      id: '/_authenticated/admin/marketing'
+      path: '/marketing'
+      fullPath: '/admin/marketing'
+      preLoaderRoute: typeof AuthenticatedAdminMarketingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/paginas': {
+      id: '/_authenticated/admin/paginas'
+      path: '/paginas'
+      fullPath: '/admin/paginas'
+      preLoaderRoute: typeof AuthenticatedAdminPaginasRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/parceiros': {
@@ -811,6 +1272,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOutboundClickRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/store-promo-click': {
+      id: '/api/public/store-promo-click'
+      path: '/api/public/store-promo-click'
+      fullPath: '/api/public/store-promo-click'
+      preLoaderRoute: typeof ApiPublicStorePromoClickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram-visit': {
+      id: '/api/public/telegram-visit'
+      path: '/api/public/telegram-visit'
+      fullPath: '/api/public/telegram-visit'
+      preLoaderRoute: typeof ApiPublicTelegramVisitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/facebook': {
+      id: '/api/webhooks/facebook'
+      path: '/api/webhooks/facebook'
+      fullPath: '/api/webhooks/facebook'
+      preLoaderRoute: typeof ApiWebhooksFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/categoria/$slug': {
       id: '/blog/categoria/$slug'
       path: '/categoria/$slug'
@@ -824,6 +1306,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/blog/tag/$slug'
       preLoaderRoute: typeof BlogTagSlugRouteImport
       parentRoute: typeof BlogRoute
+    }
+    '/categoria/$slug_/$tipo': {
+      id: '/categoria/$slug_/$tipo'
+      path: '/categoria/$slug/$tipo'
+      fullPath: '/categoria/$slug/$tipo'
+      preLoaderRoute: typeof CategoriaSlugTipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/blog/': {
       id: '/_authenticated/admin/blog/'
@@ -867,6 +1363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBlogTagsRouteImport
       parentRoute: typeof AuthenticatedAdminBlogRoute
     }
+    '/admin/integracoes/facebook/callback': {
+      id: '/admin/integracoes/facebook/callback'
+      path: '/admin/integracoes/facebook/callback'
+      fullPath: '/admin/integracoes/facebook/callback'
+      preLoaderRoute: typeof AdminIntegracoesFacebookCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/awin/import': {
       id: '/api/public/awin/import'
       path: '/api/public/awin/import'
@@ -881,6 +1384,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBlogImageFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/facebook': {
+      id: '/api/public/hooks/facebook'
+      path: '/api/public/hooks/facebook'
+      fullPath: '/api/public/hooks/facebook'
+      preLoaderRoute: typeof ApiPublicHooksFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/ml-pilot': {
+      id: '/api/public/hooks/ml-pilot'
+      path: '/api/public/hooks/ml-pilot'
+      fullPath: '/api/public/hooks/ml-pilot'
+      preLoaderRoute: typeof ApiPublicHooksMlPilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/price-alerts': {
+      id: '/api/public/hooks/price-alerts'
+      path: '/api/public/hooks/price-alerts'
+      fullPath: '/api/public/hooks/price-alerts'
+      preLoaderRoute: typeof ApiPublicHooksPriceAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-algolia': {
       id: '/api/public/hooks/sync-algolia'
       path: '/api/public/hooks/sync-algolia'
@@ -888,11 +1412,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncAlgoliaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/sync-lomadee': {
-      id: '/api/public/hooks/sync-lomadee'
-      path: '/api/public/hooks/sync-lomadee'
-      fullPath: '/api/public/hooks/sync-lomadee'
-      preLoaderRoute: typeof ApiPublicHooksSyncLomadeeRouteImport
+    '/api/public/hooks/telegram': {
+      id: '/api/public/hooks/telegram'
+      path: '/api/public/hooks/telegram'
+      fullPath: '/api/public/hooks/telegram'
+      preLoaderRoute: typeof ApiPublicHooksTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/sync-affiliate-earnings': {
+      id: '/api/public/jobs/sync-affiliate-earnings'
+      path: '/api/public/jobs/sync-affiliate-earnings'
+      fullPath: '/api/public/jobs/sync-affiliate-earnings'
+      preLoaderRoute: typeof ApiPublicJobsSyncAffiliateEarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/facebook': {
+      id: '/api/public/webhooks/facebook'
+      path: '/api/public/webhooks/facebook'
+      fullPath: '/api/public/webhooks/facebook'
+      preLoaderRoute: typeof ApiPublicWebhooksFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -924,10 +1469,18 @@ const AuthenticatedAdminBlogRouteWithChildren =
   )
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAdministradoresRoute: typeof AuthenticatedAdminAdministradoresRoute
+  AuthenticatedAdminAlertasRoute: typeof AuthenticatedAdminAlertasRoute
+  AuthenticatedAdminAvaliacoesRoute: typeof AuthenticatedAdminAvaliacoesRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
   AuthenticatedAdminCliquesRoute: typeof AuthenticatedAdminCliquesRoute
+  AuthenticatedAdminComentariosRoute: typeof AuthenticatedAdminComentariosRoute
+  AuthenticatedAdminContatoRoute: typeof AuthenticatedAdminContatoRoute
   AuthenticatedAdminCuponsRoute: typeof AuthenticatedAdminCuponsRoute
+  AuthenticatedAdminFaturamentoRoute: typeof AuthenticatedAdminFaturamentoRoute
+  AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
+  AuthenticatedAdminPaginasRoute: typeof AuthenticatedAdminPaginasRoute
   AuthenticatedAdminParceirosRoute: typeof AuthenticatedAdminParceirosRoute
   AuthenticatedAdminQualidadeRoute: typeof AuthenticatedAdminQualidadeRoute
   AuthenticatedAdminSincronizacaoRoute: typeof AuthenticatedAdminSincronizacaoRoute
@@ -936,10 +1489,19 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAdministradoresRoute:
+    AuthenticatedAdminAdministradoresRoute,
+  AuthenticatedAdminAlertasRoute: AuthenticatedAdminAlertasRoute,
+  AuthenticatedAdminAvaliacoesRoute: AuthenticatedAdminAvaliacoesRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,
   AuthenticatedAdminCliquesRoute: AuthenticatedAdminCliquesRoute,
+  AuthenticatedAdminComentariosRoute: AuthenticatedAdminComentariosRoute,
+  AuthenticatedAdminContatoRoute: AuthenticatedAdminContatoRoute,
   AuthenticatedAdminCuponsRoute: AuthenticatedAdminCuponsRoute,
+  AuthenticatedAdminFaturamentoRoute: AuthenticatedAdminFaturamentoRoute,
+  AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
+  AuthenticatedAdminPaginasRoute: AuthenticatedAdminPaginasRoute,
   AuthenticatedAdminParceirosRoute: AuthenticatedAdminParceirosRoute,
   AuthenticatedAdminQualidadeRoute: AuthenticatedAdminQualidadeRoute,
   AuthenticatedAdminSincronizacaoRoute: AuthenticatedAdminSincronizacaoRoute,
@@ -987,22 +1549,42 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   BuscaRoute: BuscaRoute,
   ComoComparamosRoute: ComoComparamosRoute,
+  CompararRoute: CompararRoute,
+  ContatoRoute: ContatoRoute,
   CuponsRoute: CuponsRoute,
+  FaleConoscoRoute: FaleConoscoRoute,
   LojasMonitoradasRoute: LojasMonitoradasRoute,
   OfertasRoute: OfertasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  QuedasDePrecoRoute: QuedasDePrecoRoute,
+  QuemSomosRoute: QuemSomosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreNosRoute: SobreNosRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
+  AlertaConfirmarRoute: AlertaConfirmarRoute,
   AutorEduardoFerreiraRoute: AutorEduardoFerreiraRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   LojaSlugRoute: LojaSlugRoute,
+  OCodeRoute: OCodeRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicOutboundClickRoute: ApiPublicOutboundClickRoute,
+  ApiPublicStorePromoClickRoute: ApiPublicStorePromoClickRoute,
+  ApiPublicTelegramVisitRoute: ApiPublicTelegramVisitRoute,
+  ApiWebhooksFacebookRoute: ApiWebhooksFacebookRoute,
+  CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
+  AdminIntegracoesFacebookCallbackRoute: AdminIntegracoesFacebookCallbackRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,
   ApiPublicBlogImageFileRoute: ApiPublicBlogImageFileRoute,
+  ApiPublicHooksFacebookRoute: ApiPublicHooksFacebookRoute,
+  ApiPublicHooksMlPilotRoute: ApiPublicHooksMlPilotRoute,
+  ApiPublicHooksPriceAlertsRoute: ApiPublicHooksPriceAlertsRoute,
   ApiPublicHooksSyncAlgoliaRoute: ApiPublicHooksSyncAlgoliaRoute,
-  ApiPublicHooksSyncLomadeeRoute: ApiPublicHooksSyncLomadeeRoute,
+  ApiPublicHooksTelegramRoute: ApiPublicHooksTelegramRoute,
+  ApiPublicJobsSyncAffiliateEarningsRoute:
+    ApiPublicJobsSyncAffiliateEarningsRoute,
+  ApiPublicWebhooksFacebookRoute: ApiPublicWebhooksFacebookRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

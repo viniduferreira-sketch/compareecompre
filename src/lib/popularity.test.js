@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { calculatePopularity, productGroupId, defaultVariantGrouping } from "./popularity";
+import { calculatePopularity, productGroupId, defaultVariantGrouping, sortedVariantSizes, titleWithoutSize, sizeGroupTitles } from "./popularity";
 
 const product = { objectID: "one", store: "Nike", source: "awin", title: "Tênis Nike Azul tamanho 42", gtin: "7891234567890", status: "active", inStock: true, imageUrl: "https://example.com/shoe.jpg", price: 70, originalPrice: 100 };
 describe("popularity and variants", () => {
-  it("defaults Nike and Adidas on and all other stores off", () => {
-    for (const name of ["Nike", "Nike BR", "adidas BR", "Adidas"]) expect(defaultVariantGrouping(name)).toBe(true);
-    for (const name of ["KaBuM", "Mercado Livre", "Lauri Esporte", "Monsterpub"]) expect(defaultVariantGrouping(name)).toBe(false);
+  it("defaults variant grouping on for every store", () => {
+    for (const name of ["Nike", "Adidas", "KaBuM", "Mercado Livre", "Lauri Esporte", "Monsterpub"]) expect(defaultVariantGrouping(name)).toBe(true);
   });
   it("groups Adidas sizes when enabled and restores singleton keys when disabled", () => {
     const a = { ...product, store: "79926", colour: "Azul", size: "42", parent_product_id: "shoe" };
@@ -44,20 +43,20 @@ describe("popularity and variants", () => {
     expect(productGroupId({ ...product, colour: "Azul", size: "42" })).toBe(productGroupId({ ...product, objectID: "two", title: "Tênis Nike Azul tamanho 40", colour: "Azul", size: "40" }));
     expect(productGroupId({ ...product, colour: "Azul", size: "42" })).not.toBe(productGroupId({ ...product, title: "Tênis Nike Vermelho tamanho 40", colour: "Vermelho", size: "40" }));
   });
-  it("never groups non-Nike parents, other sources or different stores", () => {
-    expect(productGroupId({ ...product, store: "Kabum BR", parent_product_id: "same" })).not.toBe(productGroupId({ ...product, objectID: "two", store: "Kabum BR", parent_product_id: "same" }));
-    expect(productGroupId({ ...product, source: "lomadee", colour: "Azul" })).not.toBe(productGroupId({ ...product, objectID: "two", source: "lomadee", colour: "Azul" }));
+  it("groups same-store variants of every source but never across stores or sources", () => {
+    expect(productGroupId({ ...product, store: "Kabum BR", colour: "Preto", parent_product_id: "same" })).toBe(productGroupId({ ...product, objectID: "two", store: "Kabum BR", colour: "Preto", parent_product_id: "same" }));
+    expect(productGroupId({ ...product, source: "lomadee", colour: "Azul" })).toBe(productGroupId({ ...product, objectID: "two", source: "lomadee", colour: "Azul" }));
     expect(productGroupId({ ...product, colour: "Azul" })).not.toBe(productGroupId({ ...product, store: "Outra", colour: "Azul" }));
+    expect(productGroupId({ ...product, colour: "Azul" })).not.toBe(productGroupId({ ...product, source: "lomadee", colour: "Azul" }));
   });
   it("keeps Nike records without a reliable product or colour singleton", () => {
-    expect(productGroupId({ ...product, colour: null })).toBe("single:one");
+    expect(productGroupId({ ...product, title: "Tênis Nike Azul", colour: null })).toBe("single:one");
     expect(productGroupId({ ...product, title: "", colour: "Azul" })).toBe("single:one");
   });
-  it("does not merge capacities or ML catalog products", () => {
+  it("does not merge capacities", () => {
     expect(productGroupId({ ...product, title: "SSD 1TB" })).not.toBe(productGroupId({ ...product, objectID: "two", title: "SSD 2TB" }));
-    expect(productGroupId({ ...product, source: "mercadolivre" })).not.toBe(productGroupId({ ...product, source: "mercadolivre", objectID: "two" }));
   });
-  it("keeps KaBuM duplicate titles separate without parent evidence", () => {
-    expect(productGroupId({ ...product, store: "Kabum BR" })).not.toBe(productGroupId({ ...product, store: "Kabum BR", objectID: "two" }));
+  it("keeps a store switched off as singletons", () => {
+    expect(productGroupId({ ...product, store: "Kabum BR", colour: "Preto" }, false)).toBe("single:one");
   });
 });

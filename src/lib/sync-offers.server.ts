@@ -1,13 +1,16 @@
+import { isListingBlock, ML_BLOCKED_MESSAGE } from './ml-access';
 import { refineSiteCategory } from "./partner-category";
 import type { SiteCategory } from "./storefront-mix";
 import { getAlgoliaIndexingConfig, CATALOG_FACETS } from "@/lib/algolia-indexing.server";
-import { mercadoLivreIdentifiers } from "./product-identifiers";
+import { sourceBrowseFilter } from "@/lib/search-provider";
+import { mercadoLivreIdentifiers, mercadoLivreSpecs } from "./product-identifiers";
 import { fetchQA_MercadoLivre, type PartnerQA } from "@/lib/partner-qa.server";
 import { ADULT_CONTENT_REASON, getAdultContentMatch } from "./content-policy";
 import { addDiscard, type DiscardReasons } from "./import-discards";
 import { enrichPopularity } from "./popularity.server";
 import { POPULARITY_INDEX_SETTINGS } from "./popularity";
 import { applyStoreDisplay } from "./partner-stores";
+import { withListingFields } from "./listing-fields";
 import { applyPriceReviewToRecords } from "./price-review.server";
 import { comparisonVariant } from './product-comparison';
 
@@ -32,6 +35,7 @@ const MENU_CATEGORIES = [
 type SyncOptions = {
   recordsPerQuery?: number;
   targetPerCategory?: number;
+  revalidationRound?: number;
 };
 
 export type SyncOffersResult = {
@@ -50,7 +54,7 @@ type CatalogProduct = {
   name: string;
   domain_id?: string;
   pictures?: Array<{ url?: string }>;
-  attributes?: Array<{ id?: string; value_name?: string }>;
+  attributes?: Array<{ id?: string; name?: string; value_name?: string }>;
 };
 
 type CatalogItem = {
@@ -81,6 +85,7 @@ type AlgoliaOffer = {
   gtin: string | null;
   model: string | null;
   comparison_variant: Record<string, string>;
+  spec_attributes: Array<{ name: string; value: string; source: "mercadolivre" }>;
   sellerCount: number;
   qa: PartnerQA[];
   source: "mercadolivre";
@@ -137,6 +142,19 @@ function withAffiliate(url: string): string {
   return `${clean}${clean.includes("?") ? "&" : "?"}${AFFILIATE_PARAMS}`;
 }
 
+/** True when Mercado Livre refuses the listing lookup for the first products of a plain search. */
+async function listingsBlocked(headers: Record<string, string>): Promise<boolean> {
+  const search = await fetchWithRetry("https://api.mercadolibre.com/products/search?status=active&site_id=MLB&q=celular&limit=3", { headers });
+  if (!search.ok) return false;
+  const ids = (((await search.json()) as { results?: Array<{ id?: string }> }).results ?? []).flatMap((row) => row.id ? [row.id] : []);
+  if (!ids.length) return false;
+  for (const id of ids) {
+    const items = await fetchWithRetry(`https://api.mercadolibre.com/products/${encodeURIComponent(id)}/items?limit=1`, { headers });
+    if (!isListingBlock(items.status)) return false;
+  }
+  return true;
+}
+
 export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<SyncOffersResult> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const controls = await db.from("partner_stores").select("network,external_id,merchant_name,import_enabled,display_enabled").eq("network", "mercadolivre");
@@ -156,6 +174,14 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   let discovered = 0;
   let skipped = 0;
   const discardReasons: DiscardReasons = {};
+
+  // The listing endpoint is refused by policy for some applications; one probe avoids thousands of refused calls.
+  if (await listingsBlocked(headers)) {
+    console.error("Mercado Livre sync stopped", ML_BLOCKED_MESSAGE);
+    const now = new Date().toISOString();
+    await db.from("catalog_imports").insert({ source: "mercadolivre", status: "failed", error: ML_BLOCKED_MESSAGE, finished_at: now });
+    return { indexed: 0, skipped: 0, discovered: 0, categories: {}, discardReasons: {}, message: ML_BLOCKED_MESSAGE };
+  }
 
   const mapProduct = async (product: CatalogProduct, categoryName: string): Promise<AlgoliaOffer | null> => {
     try {
@@ -206,6 +232,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
         brand,
         ...identifiers,
         comparison_variant: comparisonVariant(product.attributes),
+        spec_attributes: mercadoLivreSpecs(product.attributes),
         sellerCount: items.length,
          qa,
         source: "mercadolivre",
@@ -218,6 +245,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     }
   };
 
+  let searchFailures = 0;
   for (const category of MENU_CATEGORIES) {
     const categoryRecords: AlgoliaOffer[] = [];
     const seenInCategory = new Set<string>();
@@ -235,6 +263,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
         const response = await fetchWithRetry(`https://api.mercadolibre.com/products/search?${params}`, { headers });
         if (!response.ok) {
           console.error("Mercado Livre sync search failed", category.name, query, page, response.status, await response.text());
+          searchFailures += 1;
           break;
         }
 
@@ -286,10 +315,18 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     },
   });
   // Upsert only: existing records are never deleted or replaced during synchronization.
-  const enriched = applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(records)), controls.data ?? []);
+  const enriched = withListingFields(applyStoreDisplay(await applyPriceReviewToRecords(await enrichPopularity(records)), controls.data ?? []));
+  // Compared with the index before it is overwritten.
+  const { recordAttributeLoss } = await import('./attribute-audit.server');
+  await recordAttributeLoss('mercadolivre', enriched);
   await client.saveObjects({ indexName, objects: enriched, batchSize: 500, waitForTasks: true });
   const { recordMercadoLivrePrices } = await import('./price-history.server');
   await recordMercadoLivrePrices(enriched);
+  // Records saved by other importers without listing fields would disappear from store pages; fill them in.
+  await import('./listing-fields.server').then(m => m.healListingFields()).catch(error => console.error('Listing fields heal failed', error));
+  await import('./listing-fields.server').then(m => m.healAttributeFields(20000)).catch(error => console.error('Attribute fields heal failed', error instanceof Error ? error.message : error));
+  await import('./listing-fields.server').then(m => m.healGroupAttributes(3000)).catch(error => console.error('Group attribute heal failed', error instanceof Error ? error.message : error));
+  await import('./listing-fields.server').then(m => m.healTaxonomyFields(5000, controls.data ?? [])).catch(error => console.error('Taxonomy fields heal failed', error));
   await Promise.all([
     client.setSettings({
       indexName: `${indexName}_price_asc`,
@@ -301,7 +338,32 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
     }),
   ]);
 
+  // Products not returned (or returned without sellable stock) this round become unavailable,
+  // never deleted; skipped when any search failed or when more than 30% would be marked.
+  let absentMarked = 0;
+  if (searchFailures === 0) {
+    try {
+      const { planAbsentUnavailable } = await import("./ml-absence");
+      const existing: Array<{ objectID: string; source?: string; status?: string }> = [];
+      await client.browseObjects<{ objectID: string; source?: string; status?: string }>({
+        indexName,
+        browseParams: { query: "", attributesToRetrieve: ["objectID", "source", "status"], hitsPerPage: 1000, ...sourceBrowseFilter("mercadolivre") },
+        aggregator: (batch) => { existing.push(...batch.hits); },
+      });
+      const plan = planAbsentUnavailable(existing, new Set(enriched.map((r) => String(r.objectID))));
+      if (plan.blocked) console.error("Mercado Livre absence brake: over 30% would be unavailable; nothing marked", plan.active);
+      else if (plan.ids.length) {
+        const now = new Date().toISOString();
+        await client.partialUpdateObjects({ indexName, objects: plan.ids.map((objectID) => ({ objectID, status: "unavailable", unavailable_at: now })), createIfNotExists: false, waitForTasks: true });
+        absentMarked = plan.ids.length;
+      }
+    } catch (error) {
+      console.error("Mercado Livre absence marking failed", error instanceof Error ? error.message : error);
+    }
+  } else console.error("Mercado Livre absence marking skipped: search failures", searchFailures);
+
   const result = {
+    absentMarked,
     indexed: records.length,
     skipped,
     discovered,
@@ -315,7 +377,7 @@ export async function syncOffersToAlgolia(options: SyncOptions = {}): Promise<Sy
   // the items API (never by absence from the search). Failures here must not fail the sync.
   try {
     const { revalidateMercadoLivreOffers } = await import("@/lib/ml-revalidate.server");
-    const revalidation = await revalidateMercadoLivreOffers();
+    const revalidation = await revalidateMercadoLivreOffers(options.revalidationRound === undefined ? {} : { round: options.revalidationRound });
     console.info("Mercado Livre revalidation finished", revalidation);
   } catch (error) {
     console.error("Mercado Livre revalidation failed", error);

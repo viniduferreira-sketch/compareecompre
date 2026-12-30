@@ -22,11 +22,11 @@ export const identifierStatsQuery = queryOptions({
   },
 });
 
-const names: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "Awin", lomadee: "Lomadee", unknown: "Sem source (legados)" };
+const names: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "Awin", unknown: "Sem source (legados)" };
 export function CatalogIdentifierStats() {
   const { data, isFetching } = useSuspenseQuery(identifierStatsQuery);
   const client = useQueryClient();
-  const sources = [...new Set(["mercadolivre", "awin", "lomadee", ...Object.keys(data)])];
+  const sources = [...new Set(["mercadolivre", "awin", ...Object.keys(data)])];
   return <section aria-label="Identificadores por parceiro" className="my-8">
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="text-lg font-semibold">Identificadores por parceiro</h2>

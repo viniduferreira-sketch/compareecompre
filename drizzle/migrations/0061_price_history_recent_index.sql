@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS product_price_history_recent ON public.product_price_history (observed_at DESC) INCLUDE (object_id, store, price, id);

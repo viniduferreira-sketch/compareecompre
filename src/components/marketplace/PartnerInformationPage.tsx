@@ -4,7 +4,7 @@ import { Header } from './Header';
 import { SiteFooter } from './SiteFooter';
 
 export const informationCard = 'rounded-lg border border-border bg-card p-6 shadow-card transition-transform duration-200 motion-safe:hover:-translate-y-1 hover:shadow-lift';
-export const contactHref = 'mailto:contato@compareecompre.com.br';
+export const contactHref = 'mailto:contato@compareecompre.com';
 
 export function InformationIcon({ icon: Icon }: { icon: LucideIcon }) {
   return <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="size-6" aria-hidden="true" /></span>;

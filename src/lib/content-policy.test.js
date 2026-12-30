@@ -8,7 +8,6 @@ import {
 } from "./content-policy";
 import { isAwinMerchantAllowed } from "./awin-allowlist";
 import { awinDiscardReason } from "./awin-catalog";
-import { lomadeeDiscardReason } from "./lomadee-catalog";
 
 const awinRow = {
   aw_product_id: "123", merchant_id: "456", product_name: "Notebook", merchant_name: "Kabum BR",
@@ -71,15 +70,8 @@ describe("proteção da importação", () => {
     expect(awinDiscardReason({ ...awinRow, product_name: "Poltrona Adulto" }, ["KaBuM"])).toBeNull();
   });
 
-  it("aplica conteúdo adulto à Lomadee antes do link de afiliado", () => {
-    const product = { id: "1", organizationId: "org", name: "Produto", url: "https://loja.com/p", categories: [{ name: "Sex Shop" }], options: [{ pricing: [{ price: 10 }] }] };
-    expect(lomadeeDiscardReason(product, { name: "Loja" }, null)).toBe(ADULT_CONTENT_REASON);
-  });
-
   it("não amplia o bloqueio para descrições ou palavras-chave", () => {
     expect(awinDiscardReason({ ...awinRow, description: "masturbador", keywords: "sex shop" }, ["KaBuM"])).toBeNull();
-    const product = { id: "1", organizationId: "org", name: "Jogo Adulto", description: "pornografia", keywords: "sex shop", url: "https://loja.com/p", categories: [{ name: "Games" }], options: [{ pricing: [{ price: 10 }] }] };
-    expect(lomadeeDiscardReason(product, { name: "Loja" }, "https://lmdee.link/x")).toBeNull();
   });
 
   it("allowlist vazia falha fechada", () => {

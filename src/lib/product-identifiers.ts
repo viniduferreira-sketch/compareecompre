@@ -9,7 +9,21 @@ export function normalizeModel(value: unknown): string | null {
   return typeof value === "string" ? value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300) || null : null;
 }
 
-export type CatalogAttribute = { id?: string; value_name?: string; values?: Array<{ name?: string }> };
+export type CatalogAttribute = { id?: string; name?: string; value_name?: string | null; values?: Array<{ name?: string }> };
+/**
+ * Mercado Livre technical sheet kept on the index record (spec_attributes) so attribute filters can read RAM, storage,
+ * network or screen when the title omits them. Name/value pairs as the catalog states them, tagged with their source.
+ */
+export function mercadoLivreSpecs(attributes: CatalogAttribute[] = []) {
+  const out: Array<{ name: string; value: string; source: 'mercadolivre' }> = [];
+  for (const attribute of attributes) {
+    const name = attribute.name?.trim(), value = attribute.value_name?.trim();
+    if (!name || !value || value.length > 120 || out.some(item => item.name === name)) continue;
+    out.push({ name, value, source: 'mercadolivre' });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
 export function mercadoLivreIdentifiers(attributes: CatalogAttribute[] = []) {
   const value = (id: string) => attributes.find((a) => a.id === id)?.value_name
     ?? attributes.find((a) => a.id === id)?.values?.[0]?.name;

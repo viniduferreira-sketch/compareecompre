@@ -5,9 +5,9 @@ import { Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Download, RefreshCw, Ticket } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getImportStatus, startAwinImport, startLomadeeSync, startCouponSync, revalidateMlDryRun, revalidateMlApply, mlQualityDryRun, partnerQualityDryRun } from "@/lib/admin-import.functions";
+import { getImportStatus, startAwinImport, revalidateMlDryRun, revalidateMlApply, mlQualityDryRun, partnerQualityDryRun } from "@/lib/admin-import.functions";
 import type { MlQualityResult } from "@/lib/ml-quality.server";
 import type { PartnerQualitySimulation } from "@/lib/partner-quality.server";
 
@@ -18,10 +18,6 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [lomadeePending, setLomadeePending] = useState(false);
-  const syncLomadee = useServerFn(startLomadeeSync);
-  const syncCoupons = useServerFn(startCouponSync);
-  const [couponPending, setCouponPending] = useState(false);
   const dryRunMl = useServerFn(revalidateMlDryRun);
   const applyMl = useServerFn(revalidateMlApply);
   const [mlPending, setMlPending] = useState<"dry" | "apply" | null>(null);
@@ -34,7 +30,7 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
   useEffect(() => { if (notice) toast.success(notice); }, [notice]);
   useEffect(() => { if (error) toast.error(error); }, [error]);
   const mlRunning = imports.some((j) => j.source === "mercadolivre" && (j.status === "queued" || j.status === "running"));
-  const active = imports.some((job) => job.source !== "lomadee" && job.source !== "mercadolivre" && (job.status === "queued" || job.status === "running"));
+  const active = imports.some((job) => job.source !== "mercadolivre" && (job.status === "queued" || job.status === "running"));
   return <div>
     {section === "quality" && <p className="mb-6 rounded-md border border-seal-border bg-seal-soft p-4 text-sm text-seal-foreground">Lojas parceiras confiáveis não passam por filtro de qualidade; use só para auditar.</p>}
     <div className="grid gap-6 lg:grid-cols-2">
@@ -45,18 +41,6 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
         catch (e) { setError(e instanceof Error ? e.message : "Não foi possível iniciar a importação."); }
         finally { setPending(false); }
       }}><Download className="size-4" />{pending ? "Solicitando…" : "Sincronizar catálogo"}</AdminAction>
-      <AdminAction writes={true} description="Atualiza produtos e cupons autorizados da Lomadee, retomando o cursor. Use para atualizar ofertas. Grava dados; cerca de 1 minuto, dependendo da API." variant="secondary" disabled={lomadeePending || couponPending || imports.some((j) => j.source === "lomadee" && j.status === "running")} onClick={async () => {
-        setLomadeePending(true); setError(""); setNotice("");
-        try { const r = await syncLomadee(); setNotice(`Lomadee: ${r.indexed} produtos enviados para a busca, ${r.coupons} cupons atualizados, ${r.skipped} descartados.${r.emptyStores.includes("Shopee") ? " Shopee: nenhum produto disponibilizado pela API nesta rodada." : ""}`); }
-        catch (e) { setError(e instanceof Error ? e.message : "Não foi possível sincronizar a Lomadee."); }
-        finally { setLomadeePending(false); await client.invalidateQueries({ queryKey: ["admin", "awin-imports"] }); }
-      }}><Download className="size-4" />{lomadeePending ? "Sincronizando Lomadee… (até 1 min)" : "Sincronizar Lomadee"}</AdminAction>
-      <AdminAction writes={true} description="Atualiza somente cupons da Lomadee. Use para renovar códigos e validade. Grava dados; cerca de 1 minuto, dependendo da API." variant="outline" disabled={couponPending || lomadeePending || imports.some((j) => j.source === "lomadee" && j.status === "running")} onClick={async () => {
-        setCouponPending(true); setError(""); setNotice("");
-        try { const r = await syncCoupons(); setNotice(`Lomadee: ${r.coupons} cupons atualizados.`); }
-        catch (e) { setError(e instanceof Error ? e.message : "Não foi possível sincronizar os cupons."); }
-        finally { setCouponPending(false); await client.invalidateQueries({ queryKey: ["admin", "awin-imports"] }); }
-      }}><Ticket className="size-4" />{couponPending ? "Sincronizando cupons…" : "Sincronizar cupons"}</AdminAction>
       </>}
       {section === "quality" && <>
       <AdminAction writes={false} description="Consulta até 200 ofertas antigas do Mercado Livre e mostra quais ficariam indisponíveis. Não grava. Pode levar alguns minutos." variant="outline" disabled={mlPending !== null} onClick={async () => {
@@ -77,7 +61,7 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
         catch (e) { setError(e instanceof Error ? e.message : "Não foi possível simular a qualidade do ML."); }
         finally { setQualityPending(false); }
       }}><RefreshCw className="size-4" />{qualityPending ? "Avaliando qualidade… (alguns minutos)" : "Qualidade ML (simulação)"}</AdminAction>
-      <AdminAction writes={false} description="Audita os dados Awin e Lomadee, autorização, disponibilidade e preços comparáveis. Não grava. Pode levar alguns minutos." variant="outline" disabled={partnerQualityPending} onClick={async () => {
+      <AdminAction writes={false} description="Audita os dados Awin, autorização, disponibilidade e preços comparáveis. Não grava. Pode levar alguns minutos." variant="outline" disabled={partnerQualityPending} onClick={async () => {
         setPartnerQualityPending(true); setError(""); setNotice(""); setPartnerQualityResult(null);
         try { const r = await partnerQuality(); setPartnerQualityResult(r); setNotice(r.message); }
         catch (e) { setError(e instanceof Error ? e.message : "Não foi possível simular a qualidade dos parceiros."); }
@@ -130,7 +114,7 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
     )}
     {partnerQualityResult && (
       <section aria-label="Resultado da simulação de qualidade dos parceiros" className="mb-8 rounded-xl border border-border bg-card p-5 text-sm">
-        <h2 className="text-base font-semibold">Qualidade Awin e Lomadee — simulação (nada foi gravado)</h2>
+        <h2 className="text-base font-semibold">Qualidade Awin — simulação (nada foi gravado)</h2>
         <p className="mt-2 text-muted-foreground">
           {partnerQualityResult.evaluated} avaliados · {partnerQualityResult.approved} aprovados · {partnerQualityResult.rejected} rejeitados · {partnerQualityResult.withoutCategory} sem categoria
         </p>
@@ -140,7 +124,7 @@ export function AdminOperations({ section }: { section: "sync" | "quality" }) {
         <ul className="mt-3 flex flex-wrap gap-2">
           {Object.entries(partnerQualityResult.bySource).map(([source, row]) => (
             <li key={source} className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs">
-              {source === "awin" ? "Awin" : "Lomadee"}: {row.evaluated} avaliados, {row.approved} aprovados, {row.rejected} rejeitados
+              {source === "awin" ? "Awin" : source}: {row.evaluated} avaliados, {row.approved} aprovados, {row.rejected} rejeitados
             </li>
           ))}
         </ul>

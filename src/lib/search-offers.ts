@@ -1,6 +1,9 @@
-import { publicSearchClient } from './algolia-public';
+import { publicSearchClient, publicSearchKeys } from './algolia-public';
+import { algoliaEnabled } from './search-provider';
 import { z } from "zod";
-import { selectVisibleOffers } from "./offer-freshness";
+import { HOME_FRESHNESS_DAYS, selectVisibleOffers } from "./offer-freshness";
+
+const HOME_FRESH = { requireVerifiedWithinDays: HOME_FRESHNESS_DAYS };
 import { interleaveByStore } from "./storefront-mix";
 import { storefrontIdentity, type StorefrontRecord } from "./storefront-record";
 import { getPublicStores } from "./partner-stores.functions";
@@ -11,6 +14,7 @@ export type { Offer, OfferFilter, OfferSort } from "./search-offers.functions";
 type AlgoliaOffer = StorefrontRecord & {
   objectID: string;
   title: string;
+  grouped_title?: string | null;
   imageUrl: string | null;
   store: string;
   price: number;
@@ -32,10 +36,8 @@ const RESULTS_PER_PAGE = 40;
 const PUBLIC_OFFER_FILTER = 'price > 0 AND NOT status:"unavailable" AND NOT quality_status:"rejected" AND NOT site_hidden:true AND NOT price_review_status:"pending"';
 
 function getAlgoliaConfig() {
-  const applicationId = import.meta.env["VITE_LOVABLE_CONNECTOR_ALGOLIA_APPLICATION_ID"];
-  const apiKey = import.meta.env["VITE_LOVABLE_CONNECTOR_ALGOLIA_PUBLIC_API_KEY"];
-  if (!applicationId || !apiKey) throw new Error("A busca inteligente não está configurada.");
-  const client = publicSearchClient(applicationId, apiKey);
+  const { app, key } = publicSearchKeys();
+  const client = publicSearchClient(app, key);
   return {
     indexName: INDEX_NAME,
     client: {
@@ -49,9 +51,23 @@ function getAlgoliaConfig() {
           throw error;
         }
         const response = results[0];
-        console.info("[Algolia debug] resposta", { indexName, searchParams, status: 200, nbHits: response?.nbHits, response });
         if (!response) throw new Error("O Algolia não retornou resultados.");
         return response;
+      },
+      /** Many searches in a few HTTP calls (50 per call) instead of one request per search. */
+      async searchMany<T>(requests: Array<{ indexName: string; searchParams: Record<string, unknown> }>) {
+        const out: Array<{ hits: T[] }> = [];
+        for (let i = 0; i < requests.length; i += 50) {
+          const chunk = requests.slice(i, i + 50);
+          try {
+            const { results } = await client.searchForHits<T>({ requests: chunk.map(r => ({ indexName: r.indexName, ...r.searchParams })) });
+            out.push(...chunk.map((_, j) => results[j] ?? { hits: [] as T[] }));
+          } catch (error) {
+            console.error("Algolia multi-search failed", error);
+            out.push(...chunk.map(() => ({ hits: [] as T[] })));
+          }
+        }
+        return out;
       }
     }
   };
@@ -107,7 +123,7 @@ export async function searchOffers({ data: input }: { data: { query: string; lim
           ...(facetFilters.length > 0 ? { facetFilters } : {}),
           typoTolerance: true,
           attributesToRetrieve: [
-            "objectID", "title", "imageUrl", "store", "price", "originalPrice",
+            "objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice",
             "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at",
             "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link",
           ],
@@ -117,7 +133,7 @@ export async function searchOffers({ data: input }: { data: { query: string; lim
         if (!Number.isFinite(hit.price) || hit.price <= 0) return [];
         return [{
           id: hit.objectID,
-          title: hit.title,
+          title: hit.grouped_title || hit.title,
           imageUrl: hit.imageUrl,
           ...storefrontIdentity(hit),
           price: hit.price,
@@ -161,7 +177,7 @@ export async function getHomeOffers(): Promise<{
         { name: "Beleza", query: "" },
         { name: "Esportes", query: "" },
       ];
-      const ATTRS = ["objectID", "title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link"];
+      const ATTRS = ["objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link"];
       const activeFilter = PUBLIC_OFFER_FILTER;
       const publicStores = await getPublicStores();
       const storesResponse = await client.searchSingleIndex<AlgoliaOffer>({
@@ -171,12 +187,16 @@ export async function getHomeOffers(): Promise<{
       const storeNames = Object.keys(storesResponse?.facets?.["store"] ?? {}).filter((name) => name && name !== "null");
       const storeGroups = storeNames.length > 0 ? storeNames.map((name) => [[`store:${name}`]]) : [[]];
       // Each rail asks every active store separately, then interleaves, so one big catalog never fills a rail alone.
-      const perStore = (index: string, params: Record<string, unknown>) => Promise.all(storeGroups.map((facetFilters) =>
-        client.searchSingleIndex<AlgoliaOffer>({
+      const perStore = async (index: string, params: Record<string, unknown>): Promise<Array<{ hits: AlgoliaOffer[] }>> => {
+        if (algoliaEnabled()) return perStoreRequests(index, params);
+        // The database returns the best products of every store in one reading.
+        const all = await client.searchSingleIndex<AlgoliaOffer>({ indexName: index, searchParams: { query: "", hitsPerPage: 800, perStore: 10, distinct: 1, attributesToRetrieve: ATTRS, ...params } });
+        return storeNames.length ? storeNames.map((name) => ({ hits: all.hits.filter((hit) => hit.store === name) })) : [{ hits: all.hits }];
+      };
+      const perStoreRequests = (index: string, params: Record<string, unknown>) => client.searchMany<AlgoliaOffer>(storeGroups.map((facetFilters) => ({
           indexName: index,
           searchParams: { query: "", hitsPerPage: 42, distinct: 1, attributesToRetrieve: ATTRS, ...params, ...(facetFilters.length ? { facetFilters } : {}) },
-        }).catch(() => ({ hits: [] as AlgoliaOffer[] })),
-      ));
+        })));
       const [urgentResponses, priceDropsResponses, popularResponses, categoryResponses] = await Promise.all([
         perStore(indexName, { filters: `${activeFilter} AND discountPercent >= 10` }),
         perStore(`${indexName}_price_asc`, { filters: activeFilter }),
@@ -199,7 +219,7 @@ export async function getHomeOffers(): Promise<{
         if (!Number.isFinite(hit.price) || hit.price <= 0 || !validProductImage(hit.imageUrl)) return [];
         return [{
           id: hit.objectID,
-          title: hit.title,
+          title: hit.grouped_title || hit.title,
           imageUrl: hit.imageUrl,
           ...storefrontIdentity(hit),
           price: hit.price,
@@ -240,9 +260,9 @@ export async function getHomeOffers(): Promise<{
       }
 
       return {
-        urgent: interleaveByStore(urgentResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 14, seed),
-        priceDrops: interleaveByStore(priceDropsResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 14, seed + 1),
-        popular: interleaveByStore(popularResponses.map((r) => selectVisibleOffers(mapHits(r.hits))), 24, seed + 2),
+        urgent: interleaveByStore(urgentResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 14, seed),
+        priceDrops: interleaveByStore(priceDropsResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 14, seed + 1),
+        popular: interleaveByStore(popularResponses.map((r) => selectVisibleOffers(mapHits(r.hits), HOME_FRESH)), 24, seed + 2),
         categoryCovers,
         stores: Object.entries(storesResponse?.facets?.["store"] ?? {})
           .filter(([name]) => name && name !== "null")

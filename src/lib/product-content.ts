@@ -26,3 +26,23 @@ export function partnerAttributes(record: Record<string, unknown>, source: strin
   ] as const) for (const key of keys) add(label, record[key]);
   return attributes;
 }
+/** Product-page technical sheet order; labels not listed keep their partner order after these. */
+export const SPEC_ORDER = ['Marca', 'EAN', 'Cor', 'Tamanho', 'Público', 'Material', 'Código do fabricante'] as const;
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** Technical sheet for the product page: every non-empty feed field (size, audience, material, manufacturer code included). */
+export function productSpecAttributes(record: Record<string, unknown>, source: string) {
+  const attributes = partnerAttributes(record, source);
+  const has = (name: string) => attributes.some(attr => attr.name.toLowerCase() === name.toLowerCase());
+  const add = (name: string, value: unknown) => {
+    const text = Array.isArray(value) ? value.map(partnerDescription).filter(Boolean).join(', ') : partnerDescription(value);
+    if (text && !has(name)) attributes.push({ name, value: name === 'Público' ? capitalize(text) : text, source });
+  };
+  for (const [label, keys] of [
+    ['Tamanho', ['size', 'Fashion:size']], ['Público', ['suitable_for', 'Fashion:suitable_for', 'audience']],
+    ['Material', ['material', 'Fashion:material']], ['Código do fabricante', ['mpn']],
+  ] as const) for (const key of keys) add(label, record[key]);
+  const rank = (name: string) => { const index = (SPEC_ORDER as readonly string[]).indexOf(name); return index < 0 ? SPEC_ORDER.length : index; };
+  return attributes.map((attr, index) => ({ attr, index })).sort((a, b) => rank(a.attr.name) - rank(b.attr.name) || a.index - b.index).map(({ attr }) => attr);
+}

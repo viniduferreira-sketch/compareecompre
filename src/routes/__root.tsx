@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { couponsAvailableQuery } from "@/lib/coupons.queries";
 import {
   Outlet,
   Link,
@@ -9,13 +10,16 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { recordTelegramVisit } from "@/lib/telegram-visit";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieConsent } from "@/components/marketplace/CookieConsent";
-import consentDefaults from '@/lib/consent-defaults.js?raw';
+import { CompareBar } from "@/components/marketplace/CompareControls";
+import consentDefaults from "@/lib/consent-defaults.js?raw";
+import { deferAuthWork } from "@/lib/auth-confirmation";
 
 function NotFoundComponent() {
   return (
@@ -84,19 +88,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Compare e Compre | Preços e ofertas no Brasil" },
       {
         name: "description",
-        content: "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
+        content:
+          "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
       },
       { name: "author", content: "Compare e Compre" },
       { name: "google-site-verification", content: "qTf2cTMkU4LUCRYiH1fddjNLL2PoiQdLVQoXHDViUXM" },
-      { name: "lomadee", content: "2324685" },
       { property: "og:title", content: "Compare e Compre | Preços e ofertas no Brasil" },
       {
         property: "og:description",
-        content: "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
+        content:
+          "Compare preços e ofertas de lojas parceiras no Brasil. Confira a loja de origem de cada produto e acesse seu site para concluir a compra.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -125,6 +129,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  // Tells the header, in the first HTML, whether the Cupons link has anything to show.
+  loader: ({ context }) => context.queryClient.ensureQueryData(couponsAvailableQuery).catch(() => false),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -150,18 +156,30 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
+    const pending = new Set<() => void>();
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      const cancel = deferAuthWork(async () => {
+        pending.delete(cancel);
+        await Promise.all([router.invalidate(), ...(event !== "SIGNED_OUT" ? [queryClient.invalidateQueries()] : [])]);
+      });
+      pending.add(cancel);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      data.subscription.unsubscribe();
+      pending.forEach((cancel) => cancel());
+    };
   }, [router, queryClient]);
+  // Landing from a Telegram post: one anonymous visit per page load.
+  useEffect(() => {
+    recordTelegramVisit();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <CompareBar />
       <CookieConsent />
       <Toaster position="top-right" richColors />
     </QueryClientProvider>

@@ -4,20 +4,25 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Header } from "@/components/marketplace/Header";
-import { HeroCarousel } from "@/components/marketplace/HeroCarousel";
+import { FIRST_BANNER_PRELOAD_LINKS, HeroCarousel } from "@/components/marketplace/HeroCarousel";
 import { SearchResults, type ActiveFilter } from "@/components/marketplace/OfferResults";
 import {categoryByName,categoryHref} from "@/lib/category-pages";
 import {storeSlug} from '@/lib/store-pages';
 import { monitoredStoresQuery } from '@/lib/monitored-stores.queries';
 import { PopularCategories } from "@/components/marketplace/PopularCategories";
+import { departmentTaxonomyQuery } from "@/lib/listing-search.queries";
 import { ProductRail } from "@/components/marketplace/ProductRail";
 import { SiteFooter } from "@/components/marketplace/SiteFooter";
 import { BlogPromotions } from "@/components/marketplace/BlogPromotions";
 import { HomeShowcases } from "@/components/marketplace/HomeShowcases";
 import { homeShowcasesQuery } from "@/lib/home-showcases.queries";
+import { HomeTrustSignals, HomePriceDrops } from "@/components/marketplace/HomeTrust";
 import { MonitoredStores, TrustBanner } from "@/components/marketplace/HomeExperience";
+import { TelegramChannelBanner } from "@/components/marketplace/TelegramChannelBanner";
 import { homeBlogPromotionsQuery } from "@/lib/blog-promotions.queries";
 import { SITE_CATEGORIES } from "@/lib/storefront-mix";
+import { homeStructuredData } from "@/lib/structured-data";
+import approvedLogo from "@/assets/approved-logo.png.asset.json";
 
 
 import {
@@ -29,7 +34,7 @@ import {
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   beforeLoad: ({search})=>{if(search.loja)throw redirect({to:'/loja/$slug',params:{slug:storeSlug(search.loja)},statusCode:301});const category=categoryByName(search.categoria??search.category??search.q??'');if(category)throw redirect({href:categoryHref(category.slug),statusCode:301});if(search.q!==undefined)throw redirect({to:'/busca',search:{q:search.q},statusCode:301});},
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(homeBlogPromotionsQuery()),context.queryClient.ensureQueryData(homeShowcasesQuery())]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(homeBlogPromotionsQuery()),context.queryClient.ensureQueryData(homeShowcasesQuery()),context.queryClient.ensureQueryData(departmentTaxonomyQuery()).catch(() => null)]),
   errorComponent: HomeError,
   notFoundComponent: HomeError,
   head: () => ({
@@ -50,7 +55,8 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://compareecompre.com/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://compareecompre.com/" }],
+    links: [{ rel: "canonical", href: "https://compareecompre.com/" }, ...FIRST_BANNER_PRELOAD_LINKS],
+    scripts: homeStructuredData(approvedLogo.url),
   }),
   validateSearch: (search: Record<string, unknown>): { q?: string|undefined;categoria?:string|undefined;category?:string|undefined;loja?:string|undefined } => ({loja:typeof search['loja']==='string'?search['loja']:undefined,q:typeof search['q']==='string'?search['q']:undefined,categoria:typeof search['categoria']==='string'?search['categoria']:undefined,category:typeof search['category']==='string'?search['category']:undefined}),
   component: Home,
@@ -136,11 +142,15 @@ function Home() {
           />
         ) : (
           <>
+            <h1 className="mx-auto max-w-7xl px-4 pt-5 font-display text-xl font-extrabold leading-tight text-ink sm:px-6 md:text-2xl lg:px-8">Compare preços e descubra se o desconto é real</h1>
             <HeroCarousel onSearch={startSearch} onSelectStore={selectStore} />
+            <HomeTrustSignals />
             <MonitoredStores
               stores={homeOffers.data?.stores ?? []}
               onSelect={selectStore}
             />
+            <HomePriceDrops />
+            <TelegramChannelBanner />
             <HomeShowcases categorySlug="casa" />
             <PopularCategories
               onSearch={startSearch}

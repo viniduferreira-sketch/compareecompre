@@ -6,7 +6,7 @@ import { describeAdultContentMatch, getAdultContentMatch } from "./content-polic
 export type AdultContentAudit = {
   totalRecords: number;
   blocked: number;
-  bySource: Record<"mercadolivre" | "awin" | "lomadee", number>;
+  bySource: Record<"mercadolivre" | "awin", number>;
   examples: Array<{ title: string; store: string; source: string; reason: string }>;
 };
 
@@ -31,7 +31,7 @@ export const auditAdultContent = createServerFn({ method: "POST" })
     const result: AdultContentAudit = {
       totalRecords: 0,
       blocked: 0,
-      bySource: { mercadolivre: 0, awin: 0, lomadee: 0 },
+      bySource: { mercadolivre: 0, awin: 0 },
       examples: [],
     };
     await client.browseObjects<AuditRecord>({
@@ -50,7 +50,7 @@ export const auditAdultContent = createServerFn({ method: "POST" })
             title: hit.title,
           });
           if (!match) continue;
-          const source = hit.source === "awin" || hit.source === "lomadee" || hit.source === "mercadolivre"
+          const source = hit.source === "awin" || hit.source === "mercadolivre"
             ? hit.source
             : "mercadolivre";
           result.blocked += 1;

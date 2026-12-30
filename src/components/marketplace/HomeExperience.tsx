@@ -1,4 +1,4 @@
-import { BadgeCheck, BellRing, Check, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, BellRing, Check, Mail, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -13,26 +13,31 @@ import {storeSlug} from '@/lib/store-pages';
 
 export function TrustBanner() {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center lg:px-8 lg:py-12">
-        <span className="flex size-12 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-glow">
-          <ShieldCheck className="size-6" />
-        </span>
+    <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-10">
+      <div className="grid gap-5 rounded-lg border border-border bg-card p-6 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-8 lg:p-10">
+        <img
+          src="/trust/verified.webp"
+          alt=""
+          width={80}
+          height={80}
+          loading="lazy"
+          className="size-16 shrink-0 object-contain sm:size-20"
+        />
         <div>
-          <p className="text-xs font-bold uppercase text-footer-accent">Compra mais tranquila</p>
-          <h2 className="mt-1 max-w-3xl font-display text-2xl font-extrabold leading-tight md:text-3xl">
-            Compre com segurança. Redirecionamos você apenas para lojas oficiais e verificadas.
+          <p className="text-xs font-bold uppercase text-primary">Compra mais tranquila</p>
+          <h2 className="mt-1 max-w-3xl font-display text-2xl font-extrabold leading-tight text-foreground md:text-3xl">
+            Redirecionamos você apenas para lojas oficiais e verificadas.
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-foreground/75">
-          <BadgeCheck className="size-5 text-footer-accent" /> Verificação contínua
+        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <BadgeCheck className="size-5 text-primary" /> Verificação contínua
         </div>
       </div>
     </section>
   );
 }
 
-export function MonitoredStores({ stores = [], onSelect }: { stores?: Array<{ name: string; count: number; logoUrl?: string | null; searchName?: string; description?: string; registered?: boolean }>; onSelect?: (store: string) => void }) {
+export function MonitoredStores({ stores = [], onSelect }: { stores?: Array<{ name: string; count: number; logoUrl?: string | null; logoBackgroundColor?: string | null | undefined; searchName?: string; description?: string; registered?: boolean }>; onSelect?: (store: string) => void }) {
   const active = stores.filter((store) => store.count > 0);
   return (
     <section className="mx-auto max-w-7xl px-5 py-4 lg:px-8">
@@ -47,9 +52,7 @@ export function MonitoredStores({ stores = [], onSelect }: { stores?: Array<{ na
             className="group flex h-auto w-full flex-col justify-start gap-1.5 whitespace-normal rounded-none p-1 text-center hover:bg-transparent"
           >
             <Link to="/loja/$slug" params={{slug:storeSlug(store.name)}} title={store.description || store.name} aria-label={`Ver ofertas de ${store.name}`}>
-            <span className="flex size-[88px] shrink-0 items-center justify-center rounded-full border border-border bg-card transition-colors duration-200 group-hover:border-primary/40 motion-reduce:transition-none">
-              <StoreLogo store={store.name} logoUrl={store.logoUrl} registryOnly={Boolean(store.registered)} className="h-11 w-[60px] rounded-sm text-[11px]" />
-            </span>
+            <StoreLogo store={store.name} logoUrl={store.logoUrl} backgroundColor={store.logoBackgroundColor} registryOnly={Boolean(store.registered)} className="size-[88px] text-[11px] transition-colors duration-200 group-hover:border-primary/40 motion-reduce:transition-none" />
             <div className="w-full">
               <h3 className="w-full truncate text-xs font-medium leading-4 text-foreground">{store.name}</h3>
               <p className="text-[9px] leading-3 text-muted-foreground">
@@ -166,7 +169,7 @@ export function PriceAlertSignup() {
         )}
           <p className="mt-3 text-xs leading-5 text-primary-foreground">
             Para cancelar, escreva para{" "}
-            <a href="mailto:contato@compareecompre.com.br" className="break-all font-semibold underline underline-offset-2">contato@compareecompre.com.br</a>{" "}
+            <a href="mailto:contato@compareecompre.com" className="break-all font-semibold underline underline-offset-2">contato@compareecompre.com</a>{" "}
             e removemos seu e-mail.
           </p>
         </div>

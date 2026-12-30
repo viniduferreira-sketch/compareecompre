@@ -1,14 +1,14 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, BookOpen } from 'lucide-react';
-import { buyingGuideQuery, technicalSimilarsQuery } from '@/lib/product-buying.queries';
+import { technicalSimilarsQuery } from '@/lib/product-buying.queries';
 import { technicalAttributes } from '@/lib/product-buying';
 import { Button } from '@/components/ui/button';
 import { ProductImage } from './ProductImage';
 import { formatBRL } from './OfferCard';
 
-export function ProductBuying({ id, title }: { id: string; title: string }) {
-  const { data: guide } = useSuspenseQuery(buyingGuideQuery(title));
+export function ProductBuying({ id, title, initialGuide }: { id: string; title: string; initialGuide: { titulo: string; slug: string } | null }) {
+  const guide = initialGuide;
   const { data: products = [] } = useQuery(technicalSimilarsQuery(id));
   const labels = [...new Set(products.flatMap(product => technicalAttributes(product).map(attr => attr.name)))].slice(0, 8);
   if (!guide && products.length < 2) return null;

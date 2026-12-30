@@ -48,8 +48,10 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const render = async () => normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx));
+      // Public pages are answered from a short-lived copy; everything else is rendered as before.
+      const { servePage } = await import("./lib/page-cache.server");
+      return await servePage(request, ctx, render);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

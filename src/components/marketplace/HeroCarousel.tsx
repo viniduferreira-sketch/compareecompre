@@ -20,10 +20,10 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
-import heroKabumDesktopAsset from "@/assets/banners/hero-kabum-desktop.webp.asset.json";
-import heroKabumMobileAsset from "@/assets/banners/hero-kabum-mobile.webp.asset.json";
-import heroNikeDesktopAsset from "@/assets/banners/hero-nike-desktop.webp.asset.json";
-import heroNikeMobileAsset from "@/assets/banners/hero-nike-mobile.webp.asset.json";
+import heroKabumDesktopAsset from "@/assets/banners/hero-kabum-desktop-v2.webp.asset.json";
+import heroKabumMobileAsset from "@/assets/banners/hero-kabum-mobile-v2.webp.asset.json";
+import heroNikeDesktopAsset from "@/assets/banners/hero-nike-desktop-v2.webp.asset.json";
+import heroNikeMobileAsset from "@/assets/banners/hero-nike-mobile-v2.webp.asset.json";
 
 type BannerAction =
   | { type: "page"; value: '/ofertas' }
@@ -33,9 +33,11 @@ type BannerImage = {
   desktop: string;
   mobile: string;
   alt: string;
-  width: number;
-  height: number;
 };
+
+/** Banner artwork matches the box ratios below, so the image is never cropped and the box never jumps. */
+const DESKTOP_SIZE = { width: 2432, height: 880 };
+const MOBILE_SIZE = { width: 768, height: 1460 };
 
 type HomeBanner = {
   id: string;
@@ -69,8 +71,6 @@ export const HOME_BANNERS: HomeBanner[] = [
       desktop: heroKabumDesktopAsset.url,
       mobile: heroKabumMobileAsset.url,
       alt: "Notebook Lenovo, monitor ASUS e placas de vídeo Gigabyte RTX 5070 Ti e RTX 5060 Ti",
-      width: 1408,
-      height: 912,
     },
   },
   {
@@ -88,8 +88,6 @@ export const HOME_BANNERS: HomeBanner[] = [
       desktop: heroNikeDesktopAsset.url,
       mobile: heroNikeMobileAsset.url,
       alt: "Tênis Nike Downshifter 12, Journey Run SE, Dunk Low e Total 90",
-      width: 1408,
-      height: 912,
     },
   },
   {
@@ -111,18 +109,28 @@ export const HOME_BANNERS: HomeBanner[] = [
 
 const ACTIVE_BANNERS = HOME_BANNERS.filter((banner) => banner.active);
 
-function BannerPicture({ image, eager = false }: { image: BannerImage; eager?: boolean }) {
+const FIRST_IMAGE = ACTIVE_BANNERS[0]?.image;
+
+/** Preload links for the first banner image, used by the homepage head. */
+export const FIRST_BANNER_PRELOAD_LINKS = FIRST_IMAGE
+  ? [
+      { rel: "preload", as: "image", type: "image/webp", href: FIRST_IMAGE.mobile, media: "(max-width: 767px)", fetchPriority: "high" as const },
+      { rel: "preload", as: "image", type: "image/webp", href: FIRST_IMAGE.desktop, media: "(min-width: 768px)", fetchPriority: "high" as const },
+    ]
+  : [];
+
+export function BannerPicture({ image, eager = false }: { image: BannerImage; eager?: boolean }) {
   return (
     <picture>
-      <source media="(max-width: 767px)" srcSet={image.mobile} />
+      <source media="(max-width: 767px)" srcSet={image.mobile} width={MOBILE_SIZE.width} height={MOBILE_SIZE.height} />
       <img
         src={image.desktop}
         alt={image.alt}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"
-        width={image.width}
-        height={image.height}
+        width={DESKTOP_SIZE.width}
+        height={DESKTOP_SIZE.height}
         onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
         className="category-scene-image"
       />
@@ -158,13 +166,16 @@ export function HeroCarousel({
         <CarouselContent>
           {ACTIVE_BANNERS.map((banner, index) => {
             const EyebrowIcon = banner.icon;
-            const Heading = index === 0 ? "h1" : "h2";
+            // The page's only H1 sits above the carousel; every banner title is an H2.
+            const Heading = "h2";
             return (
               <CarouselItem key={banner.id} data-banner-id={banner.id}>
                 <div
                   className={cn(
-                    "relative overflow-hidden rounded-xl px-6 py-10 md:min-h-[440px] md:px-14 md:py-16",
-                    banner.primary ? "min-h-[390px] py-11" : banner.partner ? "min-h-[680px]" : "min-h-[570px]",
+                    "relative h-full rounded-xl px-6 py-10 md:px-14 md:py-16",
+                    banner.image
+                      ? "banner-image-box overflow-clip"
+                      : cn("overflow-hidden md:min-h-[440px]", banner.primary ? "min-h-[390px] py-11" : banner.partner ? "min-h-[680px]" : "min-h-[570px]"),
                     banner.steps && "min-h-[590px]",
                     banner.backgroundClass,
                   )}

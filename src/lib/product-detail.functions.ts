@@ -4,13 +4,16 @@ import { z } from "zod";
 import { getMeliToken, withAffiliate } from "@/lib/search-offers.functions";
 import type { PartnerQA } from "@/lib/partner-qa.server";
 import { productIndexability } from "./product-indexability";
-import { partnerDescription } from './product-content';
+import { partnerDescription, productSpecAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
+import { isMedicine, type MedicineInput } from './medicine-policy';
 
 export type ProductAttribute = { name: string; value: string };
 
 export type ProductDetail = {
   seoIndexable: boolean;
+  /** Canonical product id: the main variant of a shared size/colour group, otherwise the product itself. */
+  canonicalId?: string;
   stale: boolean;
   priceHistory: Array<{ date: string; price: number }>;
   source: string;
@@ -25,6 +28,8 @@ export type ProductDetail = {
   id: string;
   title: string;
   images: string[];
+  /** Extra photos from the store's product page (gallery only). */
+  pageImages?: string[];
   price: number | null;
   originalPrice: number | null;
   discountPercent: number | null;
@@ -42,6 +47,8 @@ export type ProductDetail = {
   ean?: string | null;
   comparisonKey?: string | null;
   shippingCost?: number | null;
+  /** Sizes of the same store product and colour when variants are grouped; empty hides the list. */
+  variantSizes?: Array<{ id: string; size: string; price: number | null }>;
 };
 
 function isPartnerQA(value: unknown): value is PartnerQA {
@@ -62,6 +69,7 @@ type IndexedRecord = {
   sellerName?: string | null;
   sellerLevel?: string | null;
   priceReviewStatus?: string | undefined;
+  failed?: true;
 };
 
 async function getIndexedRecord(productId: string): Promise<IndexedRecord> {
@@ -94,7 +102,9 @@ async function getIndexedRecord(productId: string): Promise<IndexedRecord> {
     };
   } catch (error) {
     console.warn("Indexed product record unavailable", productId, error);
-    return { qa: [] };
+    // Only an explicit "does not exist" answer means the product is missing; any other failure is a lookup error.
+    const missing = (error as { status?: unknown } | null)?.status === 404;
+    return missing ? { qa: [] } : { qa: [], failed: true };
   }
 }
 
@@ -116,16 +126,41 @@ type MeliItem = {
 export const getProductDetail = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ id: z.string().min(3).max(130).regex(/^[\w.-]+$/) }).parse(data))
   .handler(async ({ data }): Promise<ProductDetail | null> => {
+    const { readCanonicalProductId } = await import("./product-canonical.server");
+    const [detail, canonicalId] = await Promise.all([readProductDetail(data.id), readCanonicalProductId(data.id)]);
+    return detail ? { ...detail, canonicalId } : null;
+  });
+
+/** Server-only: true when the ID is a product this site already lists (never reaches partner APIs). */
+export async function productInCatalog(id: string): Promise<boolean> {
+  if (!/^[\w.-]{3,130}$/.test(id)) return false;
+  if (id.startsWith("awin-") || id.startsWith("lomadee-")) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.from("partner_catalog").select("object_id").eq("object_id", id).maybeSingle();
+    return Boolean(data);
+  }
+  const indexed = await getIndexedRecord(id);
+  return typeof indexed.record?.["title"] === "string";
+}
+
+async function readProductDetail(id: string): Promise<ProductDetail | null> {
+    const data = { id };
+    {
     if (data.id.startsWith("awin-") || data.id.startsWith("lomadee-")) {
       const { getAwinProductDetail } = await import("@/lib/awin-product.server");
       return getAwinProductDetail(data.id);
     }
     const indexed = await getIndexedRecord(data.id);
+    // A failed lookup is an error (retried, then the error page), never "product not found": a real product must not answer 404.
+    if (indexed.failed) throw new Error("Não foi possível carregar o produto.");
     if (indexed.priceReviewStatus === "pending") return null;
+    // Medicines are never shown, whatever flags the stored record carries.
+    if (indexed.record && isMedicine(indexed.record as MedicineInput)) return null;
     const { readRealPriceHistory } = await import('./price-history.server');
     const history = await readRealPriceHistory(data.id);
     const record: Record<string, unknown> = { ...indexed.record, price_history: history.get(data.id) ?? [] };
-    const policy = productIndexability(record);
+    const { readProductIndexingPermission } = await import('./product-indexing.server');
+    const policy = productIndexability(record, Date.now(), await readProductIndexingPermission(data.id));
     const fallback: ProductDetail | null = typeof record["title"] === "string" ? {
       id: data.id, title: record["title"], source: "mercadolivre", store: "Mercado Livre",
       seoIndexable: policy.indexable, stale: policy.stale, priceHistory: policy.history,
@@ -136,10 +171,10 @@ export const getProductDetail = createServerFn({ method: "POST" })
       price: policy.unavailable ? null : typeof record["price"] === "number" ? record["price"] : null,
       originalPrice: null, discountPercent: null, freeShipping: false,
       affiliateUrl: typeof record["affiliateUrl"] === "string" ? record["affiliateUrl"] : "",
-      sellerCount: 0, description: '',
+      sellerCount: 0, description: partnerDescription(record['description']),
       comparisonKey: comparisonKey(record),
       ean: typeof record['gtin'] === 'string' ? record['gtin'] : null,
-      attributes: [], pros: [], cons: [], qa: indexed.qa,
+      attributes: productSpecAttributes({ ...record, attributes: Array.isArray(record['spec_attributes']) && record['spec_attributes'].length ? record['spec_attributes'] : record['attributes'] }, 'mercadolivre'), pros: [], cons: [], qa: indexed.qa,
     } : null;
     if (policy.unavailable) return fallback;
     const token = await getMeliToken();
@@ -184,7 +219,6 @@ export const getProductDetail = createServerFn({ method: "POST" })
 
     const attributes: ProductAttribute[] = (product.attributes ?? [])
       .filter((attribute) => attribute.name && attribute.value_name)
-      .slice(0, 12)
       .map((attribute) => ({ name: attribute.name as string, value: attribute.value_name as string }));
 
     const images = (product.pictures ?? [])
@@ -218,10 +252,11 @@ export const getProductDetail = createServerFn({ method: "POST" })
       affiliateUrl: withAffiliate(`https://www.mercadolivre.com.br/p/${product.id}`),
       sellerCount,
       category: product.domain_id ?? null,
-      description: partnerDescription(product.short_description?.content),
-      attributes,
+      description: partnerDescription(product.short_description?.content) || fallback?.description || '',
+      attributes: attributes.length ? attributes : fallback?.attributes ?? [],
       pros: [],
       cons: [],
        qa,
     };
-  });
+  }
+}

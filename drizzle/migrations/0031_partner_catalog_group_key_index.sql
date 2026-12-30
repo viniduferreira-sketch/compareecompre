@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS partner_catalog_group_key_idx ON public.partner_catalog ((record->>'group_key'));

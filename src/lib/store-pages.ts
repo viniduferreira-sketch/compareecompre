@@ -7,7 +7,12 @@ import { relatedOffer } from './related-products';
 import { categoryBySlug } from './category-pages';
 
 export const storeSlug = (name: string) => categorySlug(name).replace(/-br$/, '');
-export function storeDisplayName(name: string) { const clean = name.replace(/\s+BR$/i, ''); return storeSlug(clean) === 'kabum' ? 'KaBuM' : storeSlug(clean) === 'adidas' ? 'Adidas' : clean; }
+/** Official display names for feed identifiers that read badly (e.g. "oBoticario BR"). */
+export const STORE_DISPLAY_NAMES: Record<string,string> = { kabum:'KaBuM', adidas:'Adidas', oboticario:'O Boticário' };
+/** Alternative URL slugs that permanently redirect to the official store slug. */
+export const STORE_SLUG_ALIASES: Record<string,string> = { 'o-boticario':'oboticario', 'o-boticario-br':'oboticario', boticario:'oboticario', 'oboticario-br':'oboticario', 'centauro-br':'centauro' };
+export const canonicalStoreSlug = (slug: string) => STORE_SLUG_ALIASES[slug.toLowerCase()] ?? slug;
+export function storeDisplayName(name: string) { const clean = name.replace(/\s+BR$/i, ''); return STORE_DISPLAY_NAMES[storeSlug(clean)] ?? clean; }
 export const STORE_DESCRIPTIONS: Record<string,string> = {
  'mercado-livre':'Um dos maiores marketplaces da América Latina, com produtos de vendedores de todo o Brasil. Aqui mostramos as ofertas que passam pelos nossos filtros de qualidade.',
  kabum:'Loja especializada em tecnologia e games, com foco em hardware, periféricos, notebooks e eletrônicos.',

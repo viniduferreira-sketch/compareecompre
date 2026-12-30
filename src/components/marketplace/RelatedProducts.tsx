@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { OfferCard } from './OfferCard';
 import { alternativesQuery, categoryRelatedQuery, relatedCurrentQuery } from '@/lib/related-products.queries';
-import { relatedOffer, type RelatedHit } from '@/lib/related-products';
+import { relatedOffer, relatedWithPhotos, titleFeatures, type RelatedHit } from '@/lib/related-products';
 
-function RelatedCards({ title, hits }: { title: string; hits: RelatedHit[] }) {
-  if (!hits.length) return null;
+function RelatedCards({ title, hits, withFeatures = false, compareWith }: { title: string; hits: RelatedHit[]; withFeatures?: boolean; compareWith?: { id: string; title: string } }) {
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const visible = relatedWithPhotos(hits, failed);
+  if (!visible.length) return null;
   return <section className="mt-8 border-t border-border pt-7" aria-label={title}>
     <h2 className="mb-5 font-display text-xl font-bold text-foreground">{title}</h2>
     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-4 sm:overflow-visible">
-      {hits.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} /></div>)}
+      {visible.map(hit => <div key={hit.objectID} className="w-[220px] shrink-0 snap-start sm:w-auto"><OfferCard offer={relatedOffer(hit)} onImageUnavailable={() => setFailed(previous => new Set(previous).add(hit.objectID))} features={withFeatures ? titleFeatures(hit.title) : []} {...(compareWith ? { compareWith } : {})} /></div>)}
     </div>
   </section>;
 }
@@ -19,7 +21,7 @@ export function RelatedAlternatives({ id }: { id: string }) {
 }
 function Alternatives({ current }: { current: RelatedHit }) {
   const result = useQuery(alternativesQuery(current));
-  return <RelatedCards title="Alternativas para comparar" hits={result.data ?? []} />;
+  return <RelatedCards title="Alternativas para comparar" hits={result.data ?? []} withFeatures compareWith={{ id: current.objectID, title: current.title }} />;
 }
 export function RelatedCategory({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,5 +40,5 @@ function CategorySelection({ current }: { current: RelatedHit }) {
   const exclude = (alternatives.data ?? []).map(hit => hit.objectID);
   const excludeGroups = (alternatives.data ?? []).flatMap(hit => hit.group_key ? [hit.group_key] : []);
   const query = useQuery({ ...categoryRelatedQuery(current, exclude, excludeGroups), enabled: alternatives.isSuccess });
-  return <RelatedCards title={`Mais em ${current.categoryName ?? current.category ?? 'Produtos'}`} hits={query.data ?? []} />;
+  return <RelatedCards title={`Mais em ${query.data?.label ?? current.categoryName ?? current.category ?? 'Produtos'}`} hits={query.data?.hits ?? []} />;
 }

@@ -1,16 +1,31 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /blog-preview
+
+User-agent: Mediapartners-Google
+Allow: /
+Disallow: /admin
+Disallow: /blog-preview
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /blog-preview
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /admin
+Disallow: /blog-preview
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /admin
+Disallow: /blog-preview
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /blog-preview
 
 Sitemap: https://compareecompre.com/sitemap.xml

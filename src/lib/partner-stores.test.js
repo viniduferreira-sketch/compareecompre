@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyStoreDisplay, storeMatches, logoUrlSchema } from "./partner-stores";
+import { applyStoreDisplay, storeMatches, logoUrlSchema, logoBackgroundSchema } from "./partner-stores";
 const hidden = { network: "awin", external_id: "17729", merchant_name: "Kabum BR", import_enabled: false, display_enabled: false };
 describe("partner controls", () => {
   it("hides only the matching source and store without overwriting quality or availability", () => {
@@ -25,5 +25,13 @@ describe("partner controls", () => {
   });
   it("rejects unsafe protocols, credentials and traversal", () => {
     for (const value of ["javascript:alert(1)", "https://user:password@example.com/logo.png", "/logos/../secret.png", "http://example.com/logo.png"]) expect(logoUrlSchema.safeParse(value).success).toBe(false);
+  });
+  it("allows an empty logo background to keep automatic detection", () => {
+    expect(logoBackgroundSchema.safeParse("").success).toBe(true);
+  });
+  it("accepts a six-digit manual override and rejects incomplete colors", () => {
+    expect(logoBackgroundSchema.safeParse("#0B785B").success).toBe(true);
+    expect(logoBackgroundSchema.safeParse("#fff").success).toBe(false);
+    expect(logoBackgroundSchema.safeParse("green").success).toBe(false);
   });
 });

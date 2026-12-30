@@ -12,6 +12,7 @@ export type Offer = {
   freeShipping: boolean;
   affiliateUrl: string;
   category: string | null;
+  department?: string | null | undefined;
   sellerCount: number;
   source?: string | undefined;
   status?: string | undefined;
