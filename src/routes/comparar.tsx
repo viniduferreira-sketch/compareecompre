@@ -18,7 +18,7 @@ import { COMPARE_BLOCK_MESSAGES, COMPARE_TYPES, comparableSelection, compareRows
 
 type CompareProduct = {
   id: string; title: string; imageUrl: string | null; store: string; storeLogoUrl: string | null; price: number | null;
-  affiliateUrl: string; source: string; category: string | null; available: boolean; verdict: string | null; description: string; extraCodes: string[];
+  affiliateUrl: string; category: string | null; available: boolean; verdict: string | null; description: string; extraCodes: string[];
 };
 
 const compareProductsQuery = (ids: string[]) => queryOptions({
@@ -27,7 +27,7 @@ const compareProductsQuery = (ids: string[]) => queryOptions({
     const details = await Promise.all(ids.map(id => withNetworkRetry(() => getProductDetail({ data: { id } })).catch(() => null)));
     return details.flatMap((d): CompareProduct[] => d ? [{
       id: d.id, title: d.title, imageUrl: productGalleryImages(d.images)[0] ?? null, store: d.store, storeLogoUrl: d.storeLogoUrl ?? null,
-      price: d.status === 'unavailable' ? null : d.price, affiliateUrl: d.affiliateUrl, source: d.source, category: d.categoryName ?? d.category ?? null,
+      price: d.status === 'unavailable' ? null : d.price, affiliateUrl: d.affiliateUrl, category: d.categoryName ?? d.category ?? null,
       available: d.status !== 'unavailable' && Boolean(d.price && d.affiliateUrl),
       verdict: priceVerdictText(priceHistoryStats(d.priceHistory, d.price)?.diffPercent ?? null),
       description: d.description ?? '',
@@ -122,8 +122,8 @@ function ComparePage() {
                 <tr className="border-b border-border">
                   <th scope="row" className={STICKY}><span className="sr-only">Oferta</span></th>
                   {kept.map(p => <td key={p.id} className="px-3 py-3 align-top">
-                    {p.available ? <Button asChild size="sm" className="w-full"><a href={p.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
-                      onClick={() => recordOutboundClick({ id: p.id, source: p.source, store: p.store, category: p.category, title: p.title, price: p.price }, 'compare_dialog_best')}>
+                    {p.available ? <Button asChild size="sm" className="w-full"><a href={p.affiliateUrl} target="_blank" rel="sponsored nofollow noopener noreferrer"
+                      onClick={() => recordOutboundClick({ id: p.id, store: p.store, category: p.category, title: p.title, price: p.price }, 'compare_dialog_best')}>
                       Ver melhor oferta <ExternalLink className="size-3.5" /></a></Button> : null}
                   </td>)}
                 </tr>

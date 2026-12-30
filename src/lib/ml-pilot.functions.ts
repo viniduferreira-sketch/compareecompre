@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { toObjectId } from './product-code';
 
 export type PublicPilotOffer = {
   itemId: string; sellerNickname: string; sellerSales: number | null; reputationLevel: string; officialStore: boolean; mercadoLider: string | null;
@@ -12,7 +13,7 @@ export type PublicPilotOffer = {
 
 /** Public: up to three Mercado Livre offers verified in the last 24 h (none while the pilot is off). */
 export const getPilotOffers = createServerFn({ method: 'GET' })
-  .inputValidator((input: { objectId: string }) => z.object({ objectId: z.string().min(1).max(160) }).parse(input))
+  .inputValidator((input: { objectId: string }) => z.object({ objectId: z.string().min(1).max(260) }).parse(input))
   .handler(async ({ data }): Promise<PublicPilotOffer[]> => {
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'], url = process.env['SUPABASE_URL'];
     if (!key || !url) return [];
@@ -22,7 +23,7 @@ export const getPilotOffers = createServerFn({ method: 'GET' })
       headers.set('apikey', key);
       return fetch(input, { ...init, headers });
     } } });
-    const { data: rows, error } = await db.rpc('ml_pilot_public_offers', { _object_id: data.objectId });
+    const { data: rows, error } = await db.rpc('ml_pilot_public_offers', { _object_id: toObjectId(data.objectId) });
     if (error) { console.error('ML pilot offers unavailable', error.message); return []; }
     return (rows ?? []).map(row => ({ itemId: row.item_id, sellerNickname: row.seller_nickname, sellerSales: row.seller_sales, reputationLevel: row.reputation_level, officialStore: row.official_store,
       mercadoLider: row.mercado_lider, price: Number(row.price), freeShipping: row.free_shipping, affiliateUrl: row.affiliate_url, verifiedAt: row.verified_at }));

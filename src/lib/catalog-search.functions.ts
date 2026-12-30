@@ -21,7 +21,8 @@ const request = z.object({
 export const catalogSearch = createServerFn({ method: 'POST' })
   .inputValidator((input) => z.object({ requests: z.array(request).min(1).max(60) }).parse(input))
   .handler(async ({ data }) => {
-    const { runCatalogRequests } = await import('./catalog-search.server');
-    const results = await runCatalogRequests<Record<string, unknown>>(data.requests as CatalogRequest[]);
-    return { results: results as never };
+    const [{ runCatalogRequests }, { internalCatalogRequests, publicCatalogResults }] = await Promise.all([import('./catalog-search.server'), import('./public-catalog')]);
+    const results = await runCatalogRequests<Record<string, unknown>>(internalCatalogRequests(data.requests as CatalogRequest[]));
+    // Partner networks, their links and IDs never leave the server (see public-catalog.ts).
+    return { results: publicCatalogResults(results) as never };
   });

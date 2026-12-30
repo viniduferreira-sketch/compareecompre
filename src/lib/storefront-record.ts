@@ -7,15 +7,13 @@ export type StorefrontRecord = {
   merchant_logo?: string | null;
   store_logo?: string | null;
   affiliateUrl?: string;
-  aw_deep_link?: string;
   source?: string;
 };
 
 export function storefrontIdentity(record: StorefrontRecord) {
   const store = [record.store, record.merchant_name, record.loja].find((value) => value?.trim())?.trim() ?? "Loja parceira";
   const storeLogoUrl = [record.storeLogoUrl, record.merchant_logo, record.store_logo].find((value) => value?.startsWith("https://")) ?? null;
-  const affiliateUrl = record.source === "awin"
-    ? record.aw_deep_link || record.affiliateUrl || ""
-    : record.affiliateUrl || record.aw_deep_link || "";
+  // Every importer stores the partner link as affiliateUrl; on public pages it is already the site's /ir/ route.
+  const affiliateUrl = record.affiliateUrl || "";
   return { store, storeLogoUrl, affiliateUrl };
 }

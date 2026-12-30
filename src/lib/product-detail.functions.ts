@@ -7,6 +7,7 @@ import { productIndexability } from "./product-indexability";
 import { partnerDescription, productSpecAttributes } from './product-content';
 import { comparisonKey } from './product-comparison';
 import { isMedicine, type MedicineInput } from './medicine-policy';
+import { outboundPath, publicProductId, resolveProductId } from './product-code';
 
 export type ProductAttribute = { name: string; value: string };
 
@@ -123,12 +124,47 @@ type MeliItem = {
   shipping?: { free_shipping?: boolean };
 };
 
+/** Product page data as the browser receives it: own codes and /ir/ links only, with the spec sheet already built. */
+export type PublicProductDetail = Omit<ProductDetail, 'source' | 'attributes' | 'description'> & {
+  description: '';
+  attributes: ProductAttribute[];
+  specs: Array<{ name: string; value: string; derived?: boolean }>;
+};
+
+const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre" };
+
+/** Strips the partner network from a product detail: IDs become /produto/<name>-<code>, links become /ir/<code>. */
+export async function publicProductDetail(objectID: string, detail: ProductDetail, canonicalId: string): Promise<PublicProductDetail> {
+  const { partnerAttributes } = await import('./product-content');
+  const { presentationSpecs } = await import('./product-presentation-specs');
+  // The store's own description is read here only to complete the spec sheet; its text never reaches the page.
+  const specs = presentationSpecs(partnerAttributes({ attributes: detail.attributes, ean: detail.ean }, detail.source), detail.description, detail.source)
+    .map(({ source: _source, ...spec }) => spec);
+  const { source, attributes, description: _description, ...rest } = detail;
+  const via = SOURCE_LABEL[source] ?? detail.store;
+  return {
+    ...rest,
+    id: publicProductId(objectID, detail.title),
+    canonicalId: publicProductId(canonicalId, detail.title),
+    affiliateUrl: detail.affiliateUrl ? outboundPath(objectID) : '',
+    description: '',
+    specs,
+    attributes: attributes.map(({ source: _attributeSource, ...attribute }) => attribute),
+    qa: detail.qa.map(item => ({ ...item, source: via })),
+    rating: detail.rating ? { ...detail.rating, source: via } : detail.rating ?? null,
+    ...(detail.variantSizes ? { variantSizes: detail.variantSizes.map(size => ({ ...size, id: publicProductId(size.id, detail.title) })) } : {}),
+  };
+}
+
 export const getProductDetail = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ id: z.string().min(3).max(130).regex(/^[\w.-]+$/) }).parse(data))
-  .handler(async ({ data }): Promise<ProductDetail | null> => {
+  .inputValidator((data: unknown) => z.object({ id: z.string().min(3).max(260).regex(/^[\w.-]+$/) }).parse(data))
+  .handler(async ({ data }): Promise<PublicProductDetail | null> => {
+    // Accepts the public address part (name-code), a bare code or an old internal ID.
+    const resolved = resolveProductId(data.id);
+    if (!resolved) return null;
     const { readCanonicalProductId } = await import("./product-canonical.server");
-    const [detail, canonicalId] = await Promise.all([readProductDetail(data.id), readCanonicalProductId(data.id)]);
-    return detail ? { ...detail, canonicalId } : null;
+    const [detail, canonicalId] = await Promise.all([readProductDetail(resolved.objectID), readCanonicalProductId(resolved.objectID)]);
+    return detail ? publicProductDetail(resolved.objectID, detail, canonicalId) : null;
   });
 
 /** Server-only: true when the ID is a product this site already lists (never reaches partner APIs). */

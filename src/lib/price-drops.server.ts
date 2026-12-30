@@ -1,3 +1,4 @@
+import { productNetwork, toObjectId } from './product-code';
 import { relatedOffer } from './related-products';
 import { categoryByName } from './category-pages';
 import { searchPublicProducts } from './public-product-search';
@@ -34,13 +35,14 @@ async function readPriceDrops(): Promise<PriceDrop[]> {
     const ids = rows.slice(i, i + 100).map(r => `objectID:${JSON.stringify(r.object_id)}`);
     if (!ids.length) continue;
     const result = await searchPublicProducts({ filters: `(${ids.join(' OR ')}) AND NOT image_missing:true`, limit: 100, extraAttributes: ['sellerCount', 'colour', 'site_type'] });
-    for (const hit of result.hits) hits.set(hit.objectID, hit);
+    // Public search answers with the site's own product codes; the price history is keyed by internal IDs.
+    for (const hit of result.hits) hits.set(toObjectId(hit.objectID), hit);
   }
   const out: PriceDrop[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
     const hit = hits.get(row.object_id);
-    if (!hit || Number(row.drop_percent) > 70 || (hit.source === 'mercadolivre' && Number((hit as { sellerCount?: number }).sellerCount) > 1) || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
+    if (!hit || Number(row.drop_percent) > 70 || (productNetwork(toObjectId(hit.objectID)) === 'mercadolivre' && Number((hit as { sellerCount?: number }).sellerCount) > 1) || Math.abs(Number(hit.price) - Number(row.current_price)) > 0.01) continue;
     const offer = relatedOffer(hit);
     const key = (hit as { group_key?: string }).group_key || hit.objectID;
     if (seen.has(key)) continue;

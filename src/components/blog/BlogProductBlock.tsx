@@ -15,7 +15,8 @@ import type { Offer } from '@/lib/search-offers.functions';
 async function fetchBlogOffers(directive: BlogProductDirective): Promise<Offer[]> {
   if (directive.kind === 'product') {
     const hit = await getPublicProduct<RelatedHit>(directive.id, PUBLIC_PRODUCT_INDEX);
-    return hit ? selectBlogOffers([hit], directive) : [];
+    // The exact lookup already matched the article's product; the hit carries the public product code, not the article's ID.
+    return hit ? selectBlogOffers([hit], { ...directive, id: hit.objectID }) : [];
   }
   const filters = [`price >= ${directive.minPrice}`, ...(directive.maxPrice !== null ? [`price <= ${directive.maxPrice}`] : [])].join(' AND ');
   const facetFilters = [

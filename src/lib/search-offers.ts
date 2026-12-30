@@ -124,8 +124,8 @@ export async function searchOffers({ data: input }: { data: { query: string; lim
           typoTolerance: true,
           attributesToRetrieve: [
             "objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice",
-            "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at",
-            "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link",
+            "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "status", "last_synced_at",
+            "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo",
           ],
         }
       });
@@ -177,7 +177,7 @@ export async function getHomeOffers(): Promise<{
         { name: "Beleza", query: "" },
         { name: "Esportes", query: "" },
       ];
-      const ATTRS = ["objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "source", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo", "aw_deep_link"];
+      const ATTRS = ["objectID", "title", "grouped_title", "imageUrl", "store", "price", "originalPrice", "discountPercent", "freeShipping", "affiliateUrl", "category", "sellerCount", "status", "last_synced_at", "merchant_name", "loja", "storeLogoUrl", "merchant_logo", "store_logo"];
       const activeFilter = PUBLIC_OFFER_FILTER;
       const publicStores = await getPublicStores();
       const storesResponse = await client.searchSingleIndex<AlgoliaOffer>({

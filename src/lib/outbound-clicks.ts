@@ -3,9 +3,10 @@ import { trackOutbound } from './analytics';
 
 const campaignToken = z.string().max(80).regex(/^[a-zA-Z0-9_-]+$/).nullable();
 export const outboundClickSchema = z.object({
-  offer_id: z.string().min(1).max(160).regex(/^[a-zA-Z0-9_:.-]+$/),
-  // "telegram" is the site's own group invitation, recorded next to partner clicks.
-  source: z.enum(["mercadolivre", "lomadee", "awin", "telegram"]),
+  offer_id: z.string().min(1).max(260).regex(/^[a-zA-Z0-9_:.-]+$/),
+  // "telegram" is the site's own group invitation, recorded next to partner clicks. Product pages no longer send
+  // the partner network: the intake works it out on the server from the product code (see outbound-click route).
+  source: z.enum(["telegram"]).optional(),
   store_name: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u),
   category: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N} &.'()_-]+$/u).nullable(),
   page_type: z.enum(["produto", "home", "cupom", "busca", "blog", "loja"]),

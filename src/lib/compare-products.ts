@@ -123,7 +123,7 @@ export function comparableSelection<T extends CompareIdentity>(items: T[]) {
 
 export function parseCompareIds(value: unknown) {
   if (typeof value !== 'string') return [];
-  return [...new Set(value.split(',').map(id => id.trim()).filter(id => /^[\w.-]{3,130}$/.test(id)))].slice(0, COMPARE_LIMIT);
+  return [...new Set(value.split(',').map(id => id.trim()).filter(id => /^[\w.-]{3,260}$/.test(id)))].slice(0, COMPARE_LIMIT);
 }
 
 // ---------- Characteristics read from the title and the store description ----------

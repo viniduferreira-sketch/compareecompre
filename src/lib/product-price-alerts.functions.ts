@@ -8,6 +8,7 @@ import {
   PRODUCT_ALERT_CONSENT_VERSION, productPriceAlertSchema,
 } from "./product-price-alerts";
 import { getProductDetail, productInCatalog } from "./product-detail.functions";
+import { publicProductId, toObjectId } from "./product-code";
 
 const CONFIRM_SEND_ERROR = "Não foi possível enviar o e-mail de confirmação agora. Tente novamente mais tarde.";
 
@@ -33,13 +34,15 @@ export const createProductPriceAlert = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     setResponseHeader("Cache-Control", "no-store");
     try {
-      if (!(await productInCatalog(data.productId))) return { success: false, error: "Este produto está indisponível no momento." };
-      const product = await getProductDetail({ data: { id: data.productId } });
+      // The page sends the public product code; alerts are stored by the internal ID, as before.
+      const productId = toObjectId(data.productId);
+      if (!(await productInCatalog(productId))) return { success: false, error: "Este produto está indisponível no momento." };
+      const product = await getProductDetail({ data: { id: productId } });
       if (!product || product.status === "unavailable" || !product.price || product.price <= 0) {
         return { success: false, error: "Este produto está indisponível no momento." };
       }
       const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-      const existing = await db.from("product_price_alerts").select("id,status,confirmation_sent_at").eq("email", data.email).eq("product_id", data.productId).maybeSingle();
+      const existing = await db.from("product_price_alerts").select("id,status,confirmation_sent_at").eq("email", data.email).eq("product_id", productId).maybeSingle();
       if (existing.error) throw new Error("read failed");
       // Repeated submissions within a few minutes reuse the e-mail already sent.
       if (existing.data && !confirmationResendAllowed(existing.data.confirmation_sent_at)) return { success: true };
@@ -51,7 +54,7 @@ export const createProductPriceAlert = createServerFn({ method: "POST" })
       let alertId = existing.data?.id ?? null;
       if (action === "create") {
         const { data: inserted, error } = await db.from("product_price_alerts").upsert({
-          email: data.email, product_id: data.productId, product_title: product.title, store: product.store,
+          email: data.email, product_id: productId, product_title: product.title, store: product.store,
           reference_price: product.price, consent_at: now, consent_text_version: PRODUCT_ALERT_CONSENT_VERSION,
           status: "pending", confirm_token_hash: tokenHash, confirmation_requested_at: now,
         }, { onConflict: "email,product_id", ignoreDuplicates: true }).select("id");
@@ -113,7 +116,7 @@ export const confirmProductPriceAlert = createServerFn({ method: "POST" })
         ...reactivate, reconfirm_token_hash: null, reconfirm_requested_at: null, updated_at: now,
       }).eq("id", re.id);
       if (upError) throw new Error("Não foi possível confirmar o alerta agora. Tente novamente.");
-      return { status: "confirmed", productId: re.product_id, productTitle: product?.title ?? re.product_title };
+      return { status: "confirmed", productId: publicProductId(re.product_id, product?.title ?? re.product_title), productTitle: product?.title ?? re.product_title };
     }
     if (alert.status === "cancelled") return { status: "invalid" };
     if (alert.status === "pending" && pendingAlertExpired(alert.confirmation_requested_at)) return { status: "invalid" };
@@ -122,7 +125,7 @@ export const confirmProductPriceAlert = createServerFn({ method: "POST" })
       ...(alert.status === "pending" ? { confirmed_at: now } : {}),
     }).eq("id", alert.id);
     if (updateError) throw new Error("Não foi possível confirmar o alerta agora. Tente novamente.");
-    return { status: "confirmed", productId: alert.product_id, productTitle: alert.product_title };
+    return { status: "confirmed", productId: publicProductId(alert.product_id, alert.product_title), productTitle: alert.product_title };
   });
 
 export const getProductPriceAlerts = createServerFn({ method: "POST" })

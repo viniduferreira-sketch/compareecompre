@@ -12,7 +12,6 @@ import { storeSlug } from "@/lib/store-pages";
 import { DESCRIPTION_SUMMARY_BLOCKS, descriptionBlocks, type DescriptionBlock } from "@/lib/product-description";
 import { useMemo, useState } from "react";
 
-const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre", awin: "loja parceira" };
 
 export function RatingStars({ rating }: { rating: { value: number; count: number; source: string } }) {
   const label = `${rating.value.toFixed(1).replace(".", ",")} de 5 estrelas, ${rating.count} avaliações`;
@@ -33,7 +32,7 @@ export function RatingStars({ rating }: { rating: { value: number; count: number
       </span>
       <span className="font-semibold">{rating.value.toFixed(1).replace(".", ",")}</span>
       <span className="text-muted-foreground">
-        ({rating.count.toLocaleString("pt-BR")} avaliações · via {SOURCE_LABEL[rating.source] ?? rating.source})
+        ({rating.count.toLocaleString("pt-BR")} avaliações · via {rating.source})
       </span>
     </div>
   );
@@ -43,7 +42,6 @@ type PricedProduct = {
   id: string;
   title: string;
   category?: string | null;
-  source: string;
   store: string;
   storeLogoUrl?: string | null;
   sellerName?: string | null;
@@ -64,7 +62,6 @@ export function StorePrices({ product, offers }: { product: PricedProduct; offer
             storeLogoUrl: product.storeLogoUrl ?? null,
             price: product.price,
             affiliateUrl: product.affiliateUrl,
-            source: product.source,
             freeShipping: product.freeShipping,
             shippingCost: product.shippingCost ?? null,
             sellerName: product.sellerName ?? null,
@@ -135,7 +132,7 @@ export function StorePrices({ product, offers }: { product: PricedProduct; offer
                         )
                       }
                       target="_blank"
-                      rel="noopener noreferrer sponsored"
+                      rel="sponsored nofollow noopener noreferrer"
                     >
                       Ir à loja <ExternalLink className="size-3.5" />
                     </a>

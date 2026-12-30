@@ -8,7 +8,7 @@ export const PRICE_ALERT_MIN_DROP = 0.05;
 export const productPriceAlertSchema = z.object({
   email: z.string().trim().max(254).email().transform((email) => email.toLowerCase()),
   consent: z.literal(true),
-  productId: z.string().min(3).max(130).regex(/^[\w.-]+$/),
+  productId: z.string().min(3).max(260).regex(/^[\w.-]+$/),
 });
 
 /** True when the current price is at least 5% below the reference price. */
@@ -39,8 +39,9 @@ export function alertCheckAction({ referencePrice, currentPrice, available }: Al
 }
 
 /** Public product link used in alert e-mails. */
-export function productAlertUrl(productId: string) {
-  return `https://compareecompre.com/produto/${encodeURIComponent(productId)}`;
+/** Takes the public address part (name + code, see product-code.ts), never the internal partner ID. */
+export function productAlertUrl(publicId: string) {
+  return `https://compareecompre.com/produto/${encodeURIComponent(publicId)}`;
 }
 
 /** Pending alerts not confirmed within this many days of the signup request are deleted. */

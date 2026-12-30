@@ -21,7 +21,7 @@ const isSolved = (value: unknown): value is Solved => typeof value === 'string' 
 const HTML = /<\s*\/?\s*[a-zA-Z!]/;
 const noHtml = (label: string) => [(v: string) => !HTML.test(v), `${label} não pode conter HTML.`] as const;
 
-const productId = z.string().trim().min(1).max(200);
+const productId = z.string().trim().min(1).max(260);
 
 export const reviewSchema = z.object({
   productId,

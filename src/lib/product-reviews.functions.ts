@@ -2,13 +2,14 @@ import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { toObjectId } from './product-code';
 import { reviewErrorMessage, reviewProductSchema, reviewSchema, reviewStatsSchema, reviewSummary, type AdminReview, type ReviewInput, type ReviewStat, type ReviewSummary } from './product-reviews';
 
 /** Approved reviews of one product (shared by every page of the same EAN). Runs as a visitor. */
 export const listProductReviews = createServerFn({ method: 'GET' }).inputValidator((v: { productId: string }) => reviewProductSchema.parse(v)).handler(async ({ data }): Promise<ReviewSummary> => {
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
-  const result = await db.rpc('product_reviews_public', { _object_id: data.productId });
+  const result = await db.rpc('product_reviews_public', { _object_id: toObjectId(data.productId) });
   if (result.error) throw new Error('Não foi possível carregar as avaliações.');
   return reviewSummary(result.data);
 });
@@ -18,9 +19,11 @@ export const listReviewStats = createServerFn({ method: 'POST' }).inputValidator
   if (!data.ids.length) return {};
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
-  const result = await db.rpc('product_review_stats', { _ids: data.ids });
+  // Cards send the site's own product codes; the reviews table is keyed by the internal ID.
+  const byInternal = new Map(data.ids.map(id => [toObjectId(id), id]));
+  const result = await db.rpc('product_review_stats', { _ids: [...byInternal.keys()] });
   if (result.error) return {}; // cards simply show no stars
-  return Object.fromEntries((result.data ?? []).filter((row) => row.total > 0).map((row) => [row.object_id, { total: row.total, average: Number(row.average) }]));
+  return Object.fromEntries((result.data ?? []).filter((row) => row.total > 0).map((row) => [byInternal.get(row.object_id) ?? row.object_id, { total: row.total, average: Number(row.average) }]));
 });
 
 /** Public form. Runs as a visitor: the database forces "pending", finds the product and applies the spam limits. */
@@ -29,7 +32,7 @@ export const submitProductReview = createServerFn({ method: 'POST' }).inputValid
   const { blogPublicClient } = await import('./blog-public.server');
   const db = blogPublicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
   // product_key, title and source are filled by the database trigger; visitors have no grant to send them.
-  const { error } = await db.from('product_reviews').insert({ object_id: data.productId, rating: data.rating, solved: data.solved, comment: data.comment || null, author_name: data.name } as never);
+  const { error } = await db.from('product_reviews').insert({ object_id: toObjectId(data.productId), rating: data.rating, solved: data.solved, comment: data.comment || null, author_name: data.name } as never);
   if (error) throw new Error(reviewErrorMessage(error.message));
   return { ok: true };
 });

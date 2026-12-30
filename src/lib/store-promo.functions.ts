@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { chooseStorePromo, couponIsCurrent, storePromoReportSchema, type StorePromo } from './store-promo';
 import type { PriceDrop } from './price-drops.functions';
+import { couponCode } from './product-code';
 
 // Short per-isolate cache: the drop list is the same for every store page and changes only with syncs.
 let dropsCache: { at: number; rows: PriceDrop[] } | null = null;
@@ -23,7 +24,8 @@ export const getStorePromo = createServerFn({ method: 'GET' })
       const [{ readVisibleCoupons }, { storeSlug }] = await Promise.all([import('./coupons.server'), import('./store-pages')]);
       const coupons = (await readVisibleCoupons()).filter((c) => couponIsCurrent(c));
       const own = coupons.filter((c) => c.store_slug === data.slug);
-      const pick = (rows: typeof own) => rows.map(({ id, source, store, title, description, code, affiliate_url, expires_at, last_synced_at }) => ({ id, source, store, title, description, code, affiliate_url, expires_at, last_synced_at }));
+      // The page gets the site's own /ir/cupom/<code> link; the provider, its tracked link and coupon ID stay here.
+      const pick = (rows: typeof own) => rows.map(({ id, store, title, description, code, expires_at, last_synced_at }) => ({ id: couponCode(id), store, title, description, code, affiliate_url: `/ir/cupom/${couponCode(id)}`, expires_at, last_synced_at }));
       if (own.length) return chooseStorePromo(pick(own), [], 0);
       const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
       const stores = await db.from('partner_stores').select('merchant_name,name').eq('display_enabled', true);

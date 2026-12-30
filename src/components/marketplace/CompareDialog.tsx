@@ -72,7 +72,7 @@ export function CompareDialog({
                       href={best?.affiliateUrl}
                       onClick={() => { if (best) recordOutboundClick(best, "compare_dialog_best"); }}
                       target="_blank"
-                      rel="noopener noreferrer sponsored"
+                      rel="sponsored nofollow noopener noreferrer"
                     >
                       Ver melhor oferta <ExternalLink className="size-4" />
                     </a>
@@ -112,7 +112,7 @@ export function CompareDialog({
                       <div className="text-right">
                         <p className="font-display text-base font-bold">{formatBRL(item.price)}</p>
                         <Button variant="link" size="sm" className="h-auto p-0" asChild>
-                          <a href={item.affiliateUrl} onClick={() => recordOutboundClick(item, "compare_dialog_alternative")} target="_blank" rel="noopener noreferrer sponsored">
+                          <a href={item.affiliateUrl} onClick={() => recordOutboundClick(item, "compare_dialog_alternative")} target="_blank" rel="sponsored nofollow noopener noreferrer">
                             Ver oferta
                           </a>
                         </Button>

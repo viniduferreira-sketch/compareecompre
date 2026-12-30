@@ -9,7 +9,7 @@ import { HOME_FRESHNESS_DAYS, selectVisibleOffers } from './offer-freshness';
 import { getPublicStores } from './partner-stores.functions';
 import { normalizeRailText } from './rail-products';
 
-const ATTRIBUTES = ['objectID', 'title', 'grouped_title', 'imageUrl', 'store', 'merchant_name', 'loja', 'price', 'originalPrice', 'discountPercent', 'freeShipping', 'affiliateUrl', 'aw_deep_link', 'categoryName', 'category', 'source', 'status', 'last_synced_at', 'group_key', 'popularity_score', 'storeLogoUrl'];
+const ATTRIBUTES = ['objectID', 'title', 'grouped_title', 'imageUrl', 'store', 'merchant_name', 'loja', 'price', 'originalPrice', 'discountPercent', 'freeShipping', 'affiliateUrl', 'categoryName', 'category', 'status', 'last_synced_at', 'group_key', 'popularity_score', 'storeLogoUrl'];
 
 export const homeShowcasesQuery = () => queryOptions({
   queryKey: ['home-showcases'], staleTime: 300000,

@@ -34,6 +34,7 @@ import { Route as AutorEduardoFerreiraRouteImport } from './routes/autor.eduardo
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
+import { Route as IrCodeRouteImport } from './routes/ir.$code'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as OCodeRouteImport } from './routes/o.$code'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
@@ -62,6 +63,7 @@ import { Route as ApiWebhooksFacebookRouteImport } from './routes/api/webhooks/f
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as BlogTagSlugRouteImport } from './routes/blog.tag.$slug'
 import { Route as CategoriaSlugTipoRouteImport } from './routes/categoria.$slug_.$tipo'
+import { Route as IrCupomCodeRouteImport } from './routes/ir.cupom.$code'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminBlogIndexRouteImport } from './routes/_authenticated/admin.blog.index'
 import { Route as AuthenticatedAdminBlogIdRouteImport } from './routes/_authenticated/admin.blog.$id'
@@ -203,6 +205,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IrCodeRoute = IrCodeRouteImport.update({
+  id: '/ir/$code',
+  path: '/ir/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LojaSlugRoute = LojaSlugRouteImport.update({
@@ -361,6 +368,11 @@ const CategoriaSlugTipoRoute = CategoriaSlugTipoRouteImport.update({
   path: '/categoria/$slug/$tipo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IrCupomCodeRoute = IrCupomCodeRouteImport.update({
+  id: '/ir/cupom/$code',
+  path: '/ir/cupom/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -488,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/ir/$code': typeof IrCodeRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
@@ -516,6 +529,7 @@ export interface FileRoutesByFullPath {
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
+  '/ir/cupom/$code': typeof IrCupomCodeRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -558,6 +572,7 @@ export interface FileRoutesByTo {
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/ir/$code': typeof IrCodeRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
@@ -585,6 +600,7 @@ export interface FileRoutesByTo {
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug/$tipo': typeof CategoriaSlugTipoRoute
+  '/ir/cupom/$code': typeof IrCupomCodeRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -631,6 +647,7 @@ export interface FileRoutesById {
   '/autor/eduardo-ferreira': typeof AutorEduardoFerreiraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/ir/$code': typeof IrCodeRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/o/$code': typeof OCodeRoute
   '/produto/$id': typeof ProdutoIdRoute
@@ -659,6 +676,7 @@ export interface FileRoutesById {
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/blog/tag/$slug': typeof BlogTagSlugRoute
   '/categoria/$slug_/$tipo': typeof CategoriaSlugTipoRoute
+  '/ir/cupom/$code': typeof IrCupomCodeRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -705,6 +723,7 @@ export interface FileRouteTypes {
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
+    | '/ir/$code'
     | '/loja/$slug'
     | '/o/$code'
     | '/produto/$id'
@@ -733,6 +752,7 @@ export interface FileRouteTypes {
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
+    | '/ir/cupom/$code'
     | '/lovable/email/events'
     | '/admin/'
     | '/admin/blog/$id'
@@ -775,6 +795,7 @@ export interface FileRouteTypes {
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
+    | '/ir/$code'
     | '/loja/$slug'
     | '/o/$code'
     | '/produto/$id'
@@ -802,6 +823,7 @@ export interface FileRouteTypes {
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug/$tipo'
+    | '/ir/cupom/$code'
     | '/lovable/email/events'
     | '/admin'
     | '/admin/blog/$id'
@@ -847,6 +869,7 @@ export interface FileRouteTypes {
     | '/autor/eduardo-ferreira'
     | '/blog/$slug'
     | '/categoria/$slug'
+    | '/ir/$code'
     | '/loja/$slug'
     | '/o/$code'
     | '/produto/$id'
@@ -875,6 +898,7 @@ export interface FileRouteTypes {
     | '/blog/categoria/$slug'
     | '/blog/tag/$slug'
     | '/categoria/$slug_/$tipo'
+    | '/ir/cupom/$code'
     | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/blog/$id'
@@ -919,6 +943,7 @@ export interface RootRouteChildren {
   AlertaConfirmarRoute: typeof AlertaConfirmarRoute
   AutorEduardoFerreiraRoute: typeof AutorEduardoFerreiraRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
+  IrCodeRoute: typeof IrCodeRoute
   LojaSlugRoute: typeof LojaSlugRoute
   OCodeRoute: typeof OCodeRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
@@ -927,6 +952,7 @@ export interface RootRouteChildren {
   ApiPublicTelegramVisitRoute: typeof ApiPublicTelegramVisitRoute
   ApiWebhooksFacebookRoute: typeof ApiWebhooksFacebookRoute
   CategoriaSlugTipoRoute: typeof CategoriaSlugTipoRoute
+  IrCupomCodeRoute: typeof IrCupomCodeRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   AdminIntegracoesFacebookCallbackRoute: typeof AdminIntegracoesFacebookCallbackRoute
   ApiPublicAwinImportRoute: typeof ApiPublicAwinImportRoute
@@ -1116,6 +1142,13 @@ declare module '@tanstack/react-router' {
       path: '/categoria/$slug'
       fullPath: '/categoria/$slug'
       preLoaderRoute: typeof CategoriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ir/$code': {
+      id: '/ir/$code'
+      path: '/ir/$code'
+      fullPath: '/ir/$code'
+      preLoaderRoute: typeof IrCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loja/$slug': {
@@ -1312,6 +1345,13 @@ declare module '@tanstack/react-router' {
       path: '/categoria/$slug/$tipo'
       fullPath: '/categoria/$slug/$tipo'
       preLoaderRoute: typeof CategoriaSlugTipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ir/cupom/$code': {
+      id: '/ir/cupom/$code'
+      path: '/ir/cupom/$code'
+      fullPath: '/ir/cupom/$code'
+      preLoaderRoute: typeof IrCupomCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/events': {
@@ -1564,6 +1604,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertaConfirmarRoute: AlertaConfirmarRoute,
   AutorEduardoFerreiraRoute: AutorEduardoFerreiraRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
+  IrCodeRoute: IrCodeRoute,
   LojaSlugRoute: LojaSlugRoute,
   OCodeRoute: OCodeRoute,
   ProdutoIdRoute: ProdutoIdRoute,
@@ -1572,6 +1613,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTelegramVisitRoute: ApiPublicTelegramVisitRoute,
   ApiWebhooksFacebookRoute: ApiWebhooksFacebookRoute,
   CategoriaSlugTipoRoute: CategoriaSlugTipoRoute,
+  IrCupomCodeRoute: IrCupomCodeRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   AdminIntegracoesFacebookCallbackRoute: AdminIntegracoesFacebookCallbackRoute,
   ApiPublicAwinImportRoute: ApiPublicAwinImportRoute,

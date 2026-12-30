@@ -9,7 +9,8 @@ test("loja identifies Reserva when the normalized store field is absent", () => 
   assert.equal(storefrontIdentity({ loja: "Reserva" }).store, "Reserva");
 });
 test("Awin uses its own tracked deep link", () => {
-  assert.equal(storefrontIdentity({ source: "awin", aw_deep_link: "https://www.awin1.com/cread.php?id=1", affiliateUrl: "https://example.com" }).affiliateUrl, "https://www.awin1.com/cread.php?id=1");
+  // The partner's deep link is resolved only by the /ir/ route on the server; the storefront uses affiliateUrl.
+  assert.equal(storefrontIdentity({ source: "awin", affiliateUrl: "/ir/fm7rhidcoy9l" }).affiliateUrl, "/ir/fm7rhidcoy9l");
 });
 test("Lomadee preserves its tracked affiliate link", () => {
   assert.equal(storefrontIdentity({ source: "lomadee", affiliateUrl: "https://lmd.to/promofarma" }).affiliateUrl, "https://lmd.to/promofarma");

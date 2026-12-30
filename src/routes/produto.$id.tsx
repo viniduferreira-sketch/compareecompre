@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { departmentLabel } from "@/lib/departments";
-import { notFound, Link, createFileRoute } from "@tanstack/react-router";
+import { notFound, redirect, Link, createFileRoute } from "@tanstack/react-router";
 import {
   BadgeCheck,
   ChevronRight,
@@ -52,14 +52,12 @@ import { getProductDetail } from "@/lib/product-detail.functions";
 import { PilotOffers } from "@/components/marketplace/PilotOffers";
 import { recordOutboundClick } from "@/lib/outbound-clicks";
 import { hasRealPriceHistory } from '@/lib/product-indexability';
-import { partnerAttributes } from '@/lib/product-content';
 import { withNetworkRetry } from '@/lib/network-retry';
 import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { TelegramProductCard } from '@/components/marketplace/TelegramProductCard';
 import { ProductReviews, ProductReviewsLink } from '@/components/marketplace/ProductReviews';
 import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
-import { presentationSpecs } from '@/lib/product-presentation-specs';
 import { historyContext } from '@/lib/product-insights';
 import { productPriceSummary } from '@/lib/product-summary';
 import { getComparedOffers } from '@/lib/product-comparison.functions';
@@ -89,9 +87,13 @@ export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     // An address that cannot be a product ID, or an ID we do not hold, answers 404 with the shared "not found" page.
-    if (!/^[\w.-]{3,130}$/.test(params.id)) throw notFound();
+    if (!/^[\w.-]{3,260}$/.test(params.id)) throw notFound();
     const product = await withNetworkRetry(() => getProductDetail({ data: { id: params.id } }));
     if (!product) throw notFound();
+    // Old addresses (/produto/awin-…, /produto/MLB…) and bare codes answer 301 to /produto/<name>-<code>.
+    // A different name with the right code is served as is: the canonical tag already points to the official address.
+    const codeOf = (value: string) => value.slice(value.lastIndexOf("-") + 1);
+    if (codeOf(params.id) !== codeOf(product.id) || (!params.id.includes("-") && product.id !== params.id)) throw redirect({ to: "/produto/$id", params: { id: product.id }, statusCode: 301 });
     // Blog posts and the buying guide are optional extras: if they fail, the product still renders and the sections stay hidden.
     const extras = await Promise.allSettled([
       context.queryClient.ensureQueryData(productBlogPromotionsQuery(...productBlogTarget(product))),
@@ -112,8 +114,8 @@ export const Route = createFileRoute("/produto/$id")({
     const typeLink = category && typeEntry ? { label: typeEntry.type, href: typeLinkHref(category.slug, category.name, typeEntry) } : null;
     // A subcategory named like its category (Celulares) is linked once.
     const categoryLinks = category ? [...(typeLink ? [typeLink] : []), ...(typeLink?.label === category.label ? [] : [{ label: category.label, href: `/categoria/${category.slug}` }])] : [];
-    // The store's own description is read here only to complete the spec sheet; its text never reaches the page.
-    const specs = presentationSpecs(partnerAttributes({ attributes: product.attributes, ean: product.ean }, product.source), product.description, product.source);
+    // The spec sheet is built on the server (getProductDetail), where the store's description is read and dropped.
+    const specs = product.specs;
     return { ...product, description: '', specs, categoryLinks, comparedOffers: extras[3]?.status === 'fulfilled' ? extras[3].value : [], presentationNow: Date.now(), articles: articles?.status === 'fulfilled' ? articles.value : [], guide: guide?.status === 'fulfilled' ? guide.value : null, storeIdentities: stores?.status === 'fulfilled' ? stores.value : {} };
   },
   notFoundComponent: () => <PageNotFound message="Este produto não existe." />,
@@ -125,7 +127,7 @@ export const Route = createFileRoute("/produto/$id")({
     const description = product
       ? `Confira ${product.title.slice(0, 70)} na ${product.store.slice(0, 30)}. Veja preço, fotos e informações disponíveis; compre no site da loja.`
       : "Este produto não está disponível no momento. Explore outras ofertas das lojas parceiras no Compare e Compre.";
-    const url = `https://compareecompre.com/produto/${encodeURIComponent(params.id)}`;
+    const url = `https://compareecompre.com/produto/${encodeURIComponent(product?.id ?? params.id)}`;
     // Variants of one store product share a canonical: the group's main (cheapest) variant.
     const canonicalUrl = `https://compareecompre.com/produto/${encodeURIComponent(product?.canonicalId ?? params.id)}`;
     const image = product?.images.find((url) => url.startsWith("https://"));
@@ -137,7 +139,8 @@ export const Route = createFileRoute("/produto/$id")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.title,
-          sku: product.id,
+          // The site's own product code, never the partner's ID.
+          sku: product.id.slice(product.id.lastIndexOf("-") + 1),
           ...(product.images.length > 0 ? { image: product.images } : {}),
           ...(validPrice
             ? {
@@ -146,7 +149,7 @@ export const Route = createFileRoute("/produto/$id")({
                   priceCurrency: "BRL",
                   price: validPrice.toFixed(2),
                   availability: product.status === "unavailable" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-                  url: product.affiliateUrl,
+                  url: canonicalUrl,
                   seller: {
                     "@type": "Organization",
                     name: product.store,
@@ -437,7 +440,7 @@ function ProductPage() {
                 <CompareToggle size="page" className="mt-4 w-full" product={{ id: data.id, title: data.title, imageUrl: gallery[0] ?? null, price: data.price, store: data.store,
                   extraCodes: data.attributes.filter(item => /c[oó]digo do fabricante|^modelo$|^mpn$|n[uú]mero de pe[cç]a/i.test(item.name)).map(item => item.value) }} />
                 <Button className="mt-4 h-10 w-full rounded-md bg-brand text-sm text-brand-foreground hover:bg-brand/90" asChild>
-                  <a href={data.affiliateUrl} onClick={() => recordOutboundClick(data, "best_offer")} target="_blank" rel="noopener noreferrer sponsored">
+                  <a href={data.affiliateUrl} onClick={() => recordOutboundClick(data, "best_offer")} target="_blank" rel="sponsored nofollow noopener noreferrer">
                     Ver melhor oferta <ExternalLink className="size-3.5" />
                   </a>
                 </Button>

@@ -1,3 +1,4 @@
+import { publicProductId } from './product-code';
 import { describe, expect, it } from 'vitest';
 import { alertCheckAction, confirmationResendAllowed, pendingAlertExpired, alertSignupAction, priceDropReached, productAlertUrl, productPriceAlertSchema } from './product-price-alerts';
 
@@ -25,8 +26,10 @@ describe('product price alerts', () => {
     expect(alertCheckAction({ referencePrice: 200, currentPrice: 150, available: false })).toBe('wait');
     expect(alertCheckAction({ referencePrice: 200, currentPrice: null, available: true })).toBe('wait');
   });
-  it('links to the product page on the site', () => {
-    expect(productAlertUrl('awin-30511-46828802580')).toBe('https://compareecompre.com/produto/awin-30511-46828802580');
+  it('links to the product page on the site without naming the partner network', () => {
+    const url = productAlertUrl(publicProductId('awin-30511-46828802580', 'Fone Bluetooth JBL Tune 520BT'));
+    expect(url).toMatch(/^https:\/\/compareecompre\.com\/produto\/fone-bluetooth-jbl-tune-520bt-[0-9a-z]{12}$/);
+    expect(url).not.toContain('awin');
   });
   it('deletes pending alerts only after 7 days without confirmation', () => {
     const now = new Date('2026-11-17T12:00:00Z');

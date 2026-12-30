@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Coupon shown in the store-page block; linked to the store by network + merchant identifier, never by name. */
-export type StorePromoCoupon = { id: string; source: string; store: string; title: string; description: string | null; code: string; affiliate_url: string; expires_at: string | null; last_synced_at: string };
+export type StorePromoCoupon = { id: string; source?: string | undefined; store: string; title: string; description: string | null; code: string; affiliate_url: string; expires_at: string | null; last_synced_at: string };
 export type StorePromoDrop = { id: string; title: string; imageUrl: string | null; previousPrice: number; currentPrice: number; dropPercent: number; productType?: string | null };
 export type StorePromo =
   | { kind: 'coupons'; coupons: StorePromoCoupon[]; total: number }

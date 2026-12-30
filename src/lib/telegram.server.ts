@@ -1,3 +1,4 @@
+import { publicProductId, toObjectId } from './product-code';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { searchPublicProducts } from './public-product-search';
@@ -71,7 +72,8 @@ async function catalogHits(ids: string[]) {
     const chunk = ids.slice(i, i + 50);
     if (!chunk.length) continue;
     const result = await searchPublicProducts({ filters: `(${chunk.map(id => `objectID:${JSON.stringify(id)}`).join(' OR ')})`, limit: 100 });
-    for (const hit of result.hits) out.set(hit.objectID, { ...relatedOffer(hit), brand: hit.brand ?? null });
+    // Public search answers with the site's own product codes; posts and history keep internal IDs.
+    for (const hit of result.hits) out.set(toObjectId(hit.objectID), { ...relatedOffer(hit), brand: hit.brand ?? null });
   }
   return out;
 }
@@ -197,10 +199,10 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
     for (const drop of drops) {
       if (picked.length >= DRAFTS_PER_SOURCE) break;
       const store = storeDisplayName(drop.store);
-      if ((perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(drop.id, store, drop.currentPrice)) continue;
+      if ((perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(toObjectId(drop.id), store, drop.currentPrice)) continue;
       perStore.set(store, (perStore.get(store) ?? 0) + 1);
-      picked.push({ source: 'quedas', dedupe: `quedas:${drop.id}:${drop.currentPrice}`, objectId: drop.id, title: drop.title, store, department: drop.category ? departmentLabel(drop.category) : null, brand: null,
-        fallbackImage: drop.imageUrl, pagePath: `/produto/${drop.id}`, price: drop.currentPrice, previous: drop.previousPrice, percent: drop.dropPercent, seenAt: now, details: { changedAt: drop.changedAt } });
+      picked.push({ source: 'quedas', dedupe: `quedas:${toObjectId(drop.id)}:${drop.currentPrice}`, objectId: toObjectId(drop.id), title: drop.title, store, department: drop.category ? departmentLabel(drop.category) : null, brand: null,
+        fallbackImage: drop.imageUrl, pagePath: `/produto/${publicProductId(drop.id, drop.title)}`, price: drop.currentPrice, previous: drop.previousPrice, percent: drop.dropPercent, seenAt: now, details: { changedAt: drop.changedAt } });
     }
     const hits = await catalogHits(picked.map(p => p.objectId));
     await inBatches(picked.map(p => ({ ...p, brand: hits.get(p.objectId)?.brand ?? null })), 2, draft);
@@ -224,7 +226,7 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
       const mainStore = storeDisplayName(offer.store);
       const seller = mlSellerLabel(c);
       picked.push({ source: 'mercadolivre', dedupe: `mercadolivre:${c.object_id}:${c.item_id}:${price}`, objectId: c.object_id, title: offer.title, store: 'Mercado Livre', department: departmentOf.get(c.object_id) ?? offer.category, brand: offer.brand,
-        fallbackImage: offer.imageUrl, pagePath: `/produto/${c.object_id}`, price, previous: Number(c.our_price), percent: Number(c.cheaper_percent), seenAt: new Date(c.verified_at),
+        fallbackImage: offer.imageUrl, pagePath: `/produto/${publicProductId(c.object_id, offer.title)}`, price, previous: Number(c.our_price), percent: Number(c.cheaper_percent), seenAt: new Date(c.verified_at),
         details: { itemId: c.item_id, seller, mainStore, mainPrice: Number(c.our_price) }, seller, mainStore });
     }
     await inBatches(picked, 2, draft);
@@ -243,10 +245,10 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
       const store = storeDisplayName(offer.store);
       const brand = (hit.brand ?? '').trim();
       const brandKey = brand.toLocaleLowerCase('pt-BR');
-      if (!brand || brands.has(brandKey) || (perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(hit.objectID, store, price)) continue;
+      if (!brand || brands.has(brandKey) || (perStore.get(store) ?? 0) >= DRAFTS_PER_STORE || !usable(toObjectId(hit.objectID), store, price)) continue;
       brands.add(brandKey); perStore.set(store, (perStore.get(store) ?? 0) + 1);
-      picked.push({ source: 'desconto_loja', dedupe: `desconto_loja:${hit.objectID}:${price}`, objectId: hit.objectID, title: offer.title, store, department: offer.category ? departmentLabel(offer.category) : null, brand,
-        fallbackImage: offer.imageUrl, pagePath: `/produto/${hit.objectID}`, price, previous: original, percent: Number(hit.discountPercent ?? ((original - price) / original) * 100), seenAt: now, details: { storeDiscount: true } });
+      picked.push({ source: 'desconto_loja', dedupe: `desconto_loja:${toObjectId(hit.objectID)}:${price}`, objectId: toObjectId(hit.objectID), title: offer.title, store, department: offer.category ? departmentLabel(offer.category) : null, brand,
+        fallbackImage: offer.imageUrl, pagePath: `/produto/${publicProductId(hit.objectID, offer.title)}`, price, previous: original, percent: Number(hit.discountPercent ?? ((original - price) / original) * 100), seenAt: now, details: { storeDiscount: true } });
     }
     await inBatches(picked, 2, draft);
   } catch (error) { await telegramLog(db, 'error', `Rascunhos de desconto da loja: ${error instanceof Error ? error.message : 'erro'}`); }

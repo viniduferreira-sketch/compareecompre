@@ -58,7 +58,7 @@ export async function checkPriceAlerts({ limit = 100 }: { limit?: number } = {})
             previousPrice: brl.format(referencePrice),
             currentPrice: brl.format(currentPrice),
             dropPercent: dropPercent(referencePrice, currentPrice),
-            productUrl: productAlertUrl(productId),
+            productUrl: productAlertUrl(detail.id),
             checkedAt: when.format(new Date(detail.last_synced_at ?? now)).replace(", ", " às "),
           },
           idempotencyKey: `price-drop-alert-${alert.id}-${Math.round(currentPrice * 100)}`,

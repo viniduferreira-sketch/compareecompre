@@ -16,7 +16,7 @@ function PromoCoupon({ coupon, slug, className }: { coupon: StorePromoCoupon; sl
       className="flex h-7 min-w-0 items-center gap-1.5 rounded-md md:h-8 border border-dashed border-primary/45 bg-card pl-1 pr-2 text-xs hover:border-primary"
       onClick={() => {
         recordStorePromoClick('loja_cupom', slug, 'ir_para_loja');
-        recordOutboundClick({ id: coupon.id, source: coupon.source, store: coupon.store, title: coupon.title }, 'loja_cupom');
+        recordOutboundClick({ id: coupon.id, store: coupon.store, title: coupon.title }, 'loja_cupom');
         void navigator.clipboard?.writeText(coupon.code).then(() => {
           setCopied(true);
           if (timer.current) clearTimeout(timer.current);

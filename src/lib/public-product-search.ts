@@ -2,7 +2,7 @@ import { publicSearchClient, publicSearchKeys } from './algolia-public';
 import { RELATED_VISIBILITY, type RelatedHit } from './related-products';
 
 export const PUBLIC_PRODUCT_INDEX = 'produtos_mercado_livre';
-export const PUBLIC_PRODUCT_ATTRIBUTES = ['objectID','title','grouped_title','price','originalPrice','discountPercent','imageUrl','store','merchant_name','loja','source','categoryName','category','brand','productType','audience','popularity_score','group_key','last_synced_at','affiliateUrl','aw_deep_link','storeLogoUrl','merchant_logo','store_logo','freeShipping','status','quality_status','site_hidden','price_review_status'];
+export const PUBLIC_PRODUCT_ATTRIBUTES = ['objectID','title','grouped_title','price','originalPrice','discountPercent','imageUrl','store','merchant_name','loja','categoryName','category','brand','productType','audience','popularity_score','group_key','last_synced_at','affiliateUrl','storeLogoUrl','merchant_logo','store_logo','freeShipping','status','quality_status','site_hidden','price_review_status'];
 
 /** Bounded public-key requests: never recursively load or serialize the whole catalog. */
 export async function searchPublicProducts(options: {
