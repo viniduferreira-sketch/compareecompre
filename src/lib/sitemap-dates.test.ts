@@ -6,9 +6,15 @@ describe('sitemap dates', () => {
   it('fixed pages take the date of their own content', () => {
     const sources = { catalog: '2026-12-17T12:20:01Z', blog: '2026-12-18T09:00:00Z' };
     expect(staticPageLastmod('/politica-de-privacidade', sources)).toBe('2026-12-18');
-    expect(staticPageLastmod('/quedas-de-preco', sources)).toBe('2026-12-17T12:20:01Z');
+    expect(staticPageLastmod('/quedas-de-preco', sources)).toBe('2026-12-17');
     expect(staticPageLastmod('/blog', sources)).toBe('2026-12-18T09:00:00Z');
     expect(staticPageLastmod('/', sources)).toBe('2026-12-18T09:00:00Z');
+  });
+  it('never publishes exact catalog operation timing on offer pages or the homepage', () => {
+    const sources = { catalog: '2026-12-20T14:32:19Z' };
+    for (const path of ['/', '/ofertas', '/quedas-de-preco', '/lojas-monitoradas']) {
+      expect(staticPageLastmod(path, sources)).toBe('2026-12-20');
+    }
   });
   it('never invents a date when the source is missing', () => {
     expect(staticPageLastmod('/ofertas', {})).toBeUndefined();

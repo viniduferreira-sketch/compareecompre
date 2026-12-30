@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS partner_catalog_public_updated_idx ON public.partner_catalog(last_synced_at DESC) WHERE public.catalog_record_public(record);
