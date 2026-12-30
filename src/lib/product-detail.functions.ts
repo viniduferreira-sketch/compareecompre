@@ -137,6 +137,7 @@ const SOURCE_LABEL: Record<string, string> = { mercadolivre: "Mercado Livre" };
 export async function publicProductDetail(objectID: string, detail: ProductDetail, canonicalId: string): Promise<PublicProductDetail> {
   const { partnerAttributes } = await import('./product-content');
   const { presentationSpecs } = await import('./product-presentation-specs');
+  const { publicLogoUrl } = await import('./public-catalog');
   // The store's own description is read here only to complete the spec sheet; its text never reaches the page.
   const specs = presentationSpecs(partnerAttributes({ attributes: detail.attributes, ean: detail.ean }, detail.source), detail.description, detail.source)
     .map(({ source: _source, ...spec }) => spec);
@@ -147,6 +148,7 @@ export async function publicProductDetail(objectID: string, detail: ProductDetai
     id: publicProductId(objectID, detail.title),
     canonicalId: publicProductId(canonicalId, detail.title),
     affiliateUrl: detail.affiliateUrl ? outboundPath(objectID) : '',
+    storeLogoUrl: publicLogoUrl(detail.storeLogoUrl ?? null),
     description: '',
     specs,
     attributes: attributes.map(({ source: _attributeSource, ...attribute }) => attribute),

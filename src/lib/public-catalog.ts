@@ -29,6 +29,18 @@ function opaque(value: string): string {
   return `g${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
 
+/**
+ * Store logos: /logos/<network>-<store>.<ext> is answered as /logos/lojas/<store>.<ext> (same file, copied there),
+ * and partner-hosted logo images that name the network are dropped so cards use the registered logo or initials.
+ */
+export function publicLogoUrl<T extends string | null | undefined>(url: T): T | null {
+  if (typeof url !== 'string' || !url) return url;
+  const local = /^\/logos\/(?:awin|lomadee|mercadolivre)-([\w.-]+)$/.exec(url);
+  if (local) return `/logos/lojas/${local[1]}` as T;
+  return /awin|lomadee|zanox|productserve/i.test(url) ? null : url;
+}
+const LOGO_FIELDS = new Set(['storeLogoUrl', 'merchant_logo', 'store_logo', 'logo_url']);
+
 const isHidden = (key: string) => HIDDEN_FIELDS.has(key) || HIDDEN_PREFIXES.some(prefix => key.startsWith(prefix));
 
 /** One product record as the browser may see it. */
@@ -42,6 +54,7 @@ export function publicHit<T>(hit: T): T {
     if (isHidden(key)) continue;
     if (key === 'objectID' && internalId) out[key] = publicProductId(internalId, title);
     else if (key === 'affiliateUrl') out[key] = internalId && value ? outboundPath(internalId) : '';
+    else if (LOGO_FIELDS.has(key)) out[key] = publicLogoUrl(value as string | null | undefined);
     else if (key === 'group_key') out[key] = typeof value === 'string' && value ? opaque(value) : value;
     else if (key === '_highlightResult' || key === '_snippetResult') continue;
     else out[key] = value;

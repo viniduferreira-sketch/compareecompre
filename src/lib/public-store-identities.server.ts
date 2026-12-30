@@ -1,3 +1,4 @@
+import { publicLogoUrl } from './public-catalog';
 // Existing registry is admin-only; expose only the approved display-enabled identity projection.
 export async function readPublicStoreIdentities(){
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
@@ -7,5 +8,6 @@ export async function readPublicStoreIdentities(){
   if(result.error)throw new Error('Não foi possível ler as lojas públicas.');
   rows.push(...result.data??[]);if((result.data?.length??0)<500)break;
  }
- return Object.fromEntries(rows.map(row=>[row.merchant_name,{name:row.name,logo_url:row.logo_url,logo_background_color:row.logo_background_color,description:row.description}]));
+ // Logo files are also published under /logos/lojas/ without the partner prefix (see publicLogoUrl).
+ return Object.fromEntries(rows.map(row=>[row.merchant_name,{name:row.name,logo_url:publicLogoUrl(row.logo_url),logo_background_color:row.logo_background_color,description:row.description}]));
 }
