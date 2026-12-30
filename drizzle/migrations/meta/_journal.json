@@ -652,6 +652,20 @@
       "when": 1797590100152,
       "tag": "0092_product_reviews_keep_own_page",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798603779597,
+      "tag": "0093_selected_security_visibility_and_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798603964857,
+      "tag": "0094_public_catalog_content_date_index",
+      "breakpoints": true
     }
   ]
 }

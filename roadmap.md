@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Segurança selecionada: confirmar com o usuário a mudança de identificação nos alertas de preço (cadastro de e-mail alheio e troca de reconfirmação).
+- [x] Segurança selecionada: restrições de leitura pública, datas de moderação/aprovação, agendamentos e sitemap; 39 testes passaram, leitura anônima real conferida, produto/blog/sitemap conferidos no navegador sem AdSense interferindo. Não publicado; restrições do Lovable Cloud já aplicadas.
+
 - [x] URLs limpas de blog, categoria e subcategoria respondem 200 sem redirecionar; canônicas limpas.
 - [x] Bloco "Guias e Análises do Blog" na home, com autor.
 - [x] Trava de 7 dias nas vitrines da home.

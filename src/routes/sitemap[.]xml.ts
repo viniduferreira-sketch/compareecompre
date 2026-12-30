@@ -33,10 +33,10 @@ async function buildSitemap(): Promise<SitemapResult> {
   }
   const blogUpdated=latestDate(...visiblePosts.map(post=>post.atualizado_em));
 
-  // Offer pages change when a store import completes; a failed lookup only leaves their date out.
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-  const lastImport=await supabaseAdmin.from('catalog_imports').select('finished_at').eq('status','completed').not('finished_at','is',null).order('finished_at',{ascending:false}).limit(1).maybeSingle();
-  const catalogUpdated=lastImport.error?undefined:lastImport.data?.finished_at;
+  // Only public product dates contribute; never read private import operations for public metadata.
+  const lastProduct=await db.from('partner_catalog').select('last_synced_at').order('last_synced_at',{ascending:false}).limit(1).maybeSingle();
+  if(lastProduct.error)throw new Error('Não foi possível consultar a data do conteúdo público.');
+  const catalogUpdated=lastProduct.data?.last_synced_at;
 
   const sources={catalog:catalogUpdated,blog:blogUpdated};
   for(const path of sitemapStaticPaths(router))add(path,staticPageLastmod(path,sources));

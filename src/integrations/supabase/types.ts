@@ -2857,6 +2857,7 @@ export type Database = {
           size: string
         }[]
       }
+      catalog_record_public: { Args: { r: Json }; Returns: boolean }
       catalog_search: { Args: { _req: Json }; Returns: Json }
       catalog_search_multi: {
         Args: { _fresh?: boolean; _requests: Json }
@@ -2966,6 +2967,10 @@ export type Database = {
         Returns: number
       }
       count_blog_view: { Args: { _id: string }; Returns: undefined }
+      coupon_store_public: {
+        Args: { _merchant: string; _source: string; _store: string }
+        Returns: boolean
+      }
       expire_idle_awin_jobs: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3068,6 +3073,7 @@ export type Database = {
           name: string
         }[]
       }
+      public_price_parent: { Args: { _id: string }; Returns: boolean }
       recent_price_drops: {
         Args: { _days?: number; _max_percent?: number; _min_percent?: number }
         Returns: {

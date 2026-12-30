@@ -32,9 +32,14 @@ export const saveFacebookPost = createServerFn({ method: 'POST' }).middleware([r
     if (data.publish_now && !(process.env['FACEBOOK_PAGE_ID'] && process.env['FACEBOOK_PAGE_ACCESS_TOKEN'])) throw new Error('Configure as credenciais do Facebook antes de publicar agora. Você pode agendar enquanto isso.');
     const now = new Date().toISOString();
     const fields = { text: data.text, image_url: data.image_url || null, link_url: data.link_url || null, scheduled_at: data.publish_now ? now : data.scheduled_at ?? now, updated_at: now };
+    // The privileged immediate-send path is available only after the authenticated admin check above.
+    // Ordinary admin writes retain the database's future-schedule validation.
+    const writer = data.publish_now
+      ? (await import('@/integrations/supabase/client.server')).supabaseAdmin
+      : context.supabase;
     const result = data.id
-      ? await context.supabase.from('facebook_posts').update(fields).eq('id', data.id).eq('status', 'agendado').gt('scheduled_at', now).select('id').maybeSingle()
-      : await context.supabase.from('facebook_posts').insert(fields).select('id').single();
+      ? await writer.from('facebook_posts').update(fields).eq('id', data.id).eq('status', 'agendado').gt('scheduled_at', now).select('id').maybeSingle()
+      : await writer.from('facebook_posts').insert(fields).select('id').single();
     if (result.error) throw new Error(result.error.message);
     if (!result.data) throw new Error('Este post já chegou ao horário de envio ou mudou de status. Atualize a fila.');
     if (data.publish_now) {
