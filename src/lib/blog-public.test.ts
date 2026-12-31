@@ -11,3 +11,12 @@ describe('Public Blog',()=>{
  it('structured data preserves editorial modified timestamp',()=>{const schema=JSON.parse(articleHead(post).scripts[0]?.children??'{}');expect(schema.dateModified).toBe('2026-11-02T00:00:00Z');expect(schema.datePublished).toBe('2026-11-01T00:00:00Z');});
  it('paginated category pages canonicalize to themselves',()=>{expect(blogListHead('Informática','/blog/categoria/informatica',2).links).toEqual([{rel:'canonical',href:'https://compareecompre.com/blog/categoria/informatica?pagina=2'}]);});
 });
+import { RETIRED_BLOG_POST_SLUGS } from './blog-public';
+describe('merged blog articles', () => {
+  it('point every retired address to a live article, never to another retired one', () => {
+    for (const [from, to] of Object.entries(RETIRED_BLOG_POST_SLUGS)) {
+      expect(to).not.toBe(from);
+      expect(RETIRED_BLOG_POST_SLUGS[to]).toBeUndefined();
+    }
+  });
+});

@@ -10,6 +10,22 @@ export const BLOG_ORIGIN='https://compareecompre.com';
 export const BLOG_CATEGORY_MIN_POSTS=3;
 export const isBlogCategoryIndexable=(visiblePosts:number)=>visiblePosts>=BLOG_CATEGORY_MIN_POSTS;
 /** Blog categories merged into the site's departments: old addresses redirect permanently (old slug → new slug). */
+/**
+ * Articles merged into a fuller one on the same subject (2026-12-31): the old address answers 301 to the article that
+ * now holds its content, and leaves the sitemap. The merged post itself may stay in the database untouched.
+ */
+export const RETIRED_BLOG_POST_SLUGS:Readonly<Record<string,string>>={
+ 'melhor-fone-de-ouvido-bluetooth-como-escolher':'como-escolher-fone-de-ouvido',
+ 'melhor-cafeteira-como-escolher':'como-escolher-cafeteira',
+ 'tenis-de-corrida-academia-ou-casual-qual-escolher':'como-escolher-tenis-de-corrida',
+ 'melhor-protetor-solar-facial-como-escolher':'como-escolher-protetor-solar',
+ 'melhor-smartphone-intermediario-como-escolher':'como-escolher-celular-custo-beneficio',
+ 'ssd-nvme-ou-sata-qual-escolher-para-o-seu-pc':'como-escolher-ssd',
+ 'caixa-de-som-bluetooth-ipx-potencia-rms-e-codec':'como-escolher-caixa-de-som-bluetooth',
+ 'presentes-de-natal-para-gamers-o-que-vale-a-pena':'presente-de-natal-gamer-como-acertar-sem-errar-plataforma',
+ 'melhor-air-fryer-como-escolher':'como-escolher-air-fryer',
+ 'melhor-tenis-de-corrida-como-escolher':'como-escolher-tenis-de-corrida',
+};
 export const RETIRED_BLOG_CATEGORY_SLUGS:Readonly<Record<string,string>>={'casa-e-cozinha':'casa','moda-e-esporte':'esportes','beleza-e-saude':'beleza',audio:'eletronicos',informatica:'eletronicos',tvs:'eletronicos'};
 export function readingMinutes(html:string){return Math.max(1,Math.ceil(html.replace(/<[^>]*>/g,' ').replace(/&[^;]+;/g,' ').trim().split(/\s+/).filter(Boolean).length/200));}
 export function blogDate(value:string|null){return value?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'';}

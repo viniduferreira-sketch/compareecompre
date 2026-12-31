@@ -6,7 +6,7 @@ import {
   type SitemapEntry,
 } from "@/lib/sitemap";
 import { blogCategoryStats, latestDate, staticPageLastmod } from "@/lib/sitemap-dates";
-import { isBlogCategoryIndexable } from "@/lib/blog-public";
+import { isBlogCategoryIndexable, RETIRED_BLOG_POST_SLUGS } from "@/lib/blog-public";
 
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
@@ -47,7 +47,7 @@ async function buildSitemap(): Promise<SitemapResult> {
 
   // Product URLs are intentionally excluded, even for individually authorized indexing exceptions.
 
-  for(const post of visiblePosts)add(`/blog/${post.slug}`,post.atualizado_em);
+  for(const post of visiblePosts)if(!RETIRED_BLOG_POST_SLUGS[post.slug])add(`/blog/${post.slug}`,post.atualizado_em);
   // Blog tag pages are noindex,follow. A blog category is listed only from 3 visible articles; below that its page is noindex, follow.
   const categoryStats=blogCategoryStats(visiblePosts);
   for(let offset=0;;offset+=500){
