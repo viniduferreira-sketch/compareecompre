@@ -22,6 +22,7 @@ import { TelegramChannelBanner } from "@/components/marketplace/TelegramChannelB
 import { homeBlogPromotionsQuery } from "@/lib/blog-promotions.queries";
 import { SITE_CATEGORIES } from "@/lib/storefront-mix";
 import { homeStructuredData } from "@/lib/structured-data";
+import { HomeIntro, HomeMethod } from "@/components/marketplace/HomePortal";
 import approvedLogo from "@/assets/approved-logo.png.asset.json";
 
 
@@ -143,14 +144,13 @@ function Home() {
         ) : (
           <>
             <h1 className="mx-auto max-w-7xl px-4 pt-5 font-display text-xl font-extrabold leading-tight text-ink sm:px-6 md:text-2xl lg:px-8">Compare preços e descubra se o desconto é real</h1>
+            <HomeIntro />
             <HeroCarousel onSearch={startSearch} onSelectStore={selectStore} />
             <HomeTrustSignals />
-            <MonitoredStores
-              stores={homeOffers.data?.stores ?? []}
-              onSelect={selectStore}
-            />
+            {/* Portal order: our own content (guides, real price drops, method) before the product rails. */}
+            <BlogPromotions posts={blogPosts} variant="home" />
             <HomePriceDrops />
-            <TelegramChannelBanner />
+            <HomeMethod />
             <HomeShowcases categorySlug="casa" />
             <PopularCategories
               onSearch={startSearch}
@@ -167,9 +167,13 @@ function Home() {
               ranked
               showcase
             />
-            <TrustBanner />
+            <TelegramChannelBanner />
             <HomeShowcases excludeCategorySlug="casa" />
-            <BlogPromotions posts={blogPosts} variant="home" />
+            <MonitoredStores
+              stores={homeOffers.data?.stores ?? []}
+              onSelect={selectStore}
+            />
+            <TrustBanner />
           </>
         )}
       </main>

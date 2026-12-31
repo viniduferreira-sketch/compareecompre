@@ -26,6 +26,8 @@ export const RETIRED_BLOG_POST_SLUGS:Readonly<Record<string,string>>={
  'melhor-air-fryer-como-escolher':'como-escolher-air-fryer',
  'melhor-tenis-de-corrida-como-escolher':'como-escolher-tenis-de-corrida',
 };
+/** PostgREST list for .not('slug','in',…): retired articles stay out of every public list, related posts and guides. */
+export const RETIRED_POST_FILTER=`(${Object.keys(RETIRED_BLOG_POST_SLUGS).join(',')})`;
 export const RETIRED_BLOG_CATEGORY_SLUGS:Readonly<Record<string,string>>={'casa-e-cozinha':'casa','moda-e-esporte':'esportes','beleza-e-saude':'beleza',audio:'eletronicos',informatica:'eletronicos',tvs:'eletronicos'};
 export function readingMinutes(html:string){return Math.max(1,Math.ceil(html.replace(/<[^>]*>/g,' ').replace(/&[^;]+;/g,' ').trim().split(/\s+/).filter(Boolean).length/200));}
 export function blogDate(value:string|null){return value?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'';}

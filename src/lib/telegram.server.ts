@@ -1,4 +1,5 @@
 import { publicProductId, toObjectId } from './product-code';
+import { RETIRED_POST_FILTER } from './blog-public';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { searchPublicProducts } from './public-product-search';
@@ -255,7 +256,7 @@ export async function generateDrafts(db: Db, options: { replaceOpenDrafts?: bool
 
   // 4. Blog: every article published after the Telegram queue was created.
   try {
-    const { data: posts, error } = await db.from('posts').select('id,slug,titulo,resumo,imagem_url,publicado_em,categorias(nome)').eq('status', 'publicado')
+    const { data: posts, error } = await db.from('posts').select('id,slug,titulo,resumo,imagem_url,publicado_em,categorias(nome)').eq('status', 'publicado').not('slug', 'in', RETIRED_POST_FILTER)
       .lte('publicado_em', now.toISOString()).gte('publicado_em', settings.blog_since).order('publicado_em', { ascending: true }).limit(20);
     if (error) throw new Error(error.message);
     for (const p of posts ?? []) {

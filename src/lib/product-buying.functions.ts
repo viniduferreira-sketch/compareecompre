@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { RETIRED_POST_FILTER } from './blog-public';
 import { z } from 'zod';
 import { buyingTopic } from './product-buying';
 
@@ -10,7 +11,7 @@ export const getBuyingGuide = createServerFn({ method: 'GET' })
     if (!topic || !url || !key) return null;
     const { blogPublicClient } = await import('./blog-public.server');
     const result = await blogPublicClient(url, key).from('posts').select('titulo,slug')
-      .eq('slug', `como-escolher-${topic[0]}`).eq('status', 'publicado')
+      .eq('slug', `como-escolher-${topic[0]}`).eq('status', 'publicado').not('slug', 'in', RETIRED_POST_FILTER)
       .lte('publicado_em', new Date().toISOString()).maybeSingle();
     if (result.error) { console.error('Buying guide unavailable', result.error.code); return null; }
     return result.data;

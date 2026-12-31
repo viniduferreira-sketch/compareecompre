@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { RETIRED_POST_FILTER } from './blog-public';
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { parseCategoryContent, CATEGORY_BLOG_SLUGS, selectBuyingGuides } from './category-content';
@@ -17,7 +18,7 @@ export const getCategoryContent = createServerFn({ method: 'GET' })
     const categories = await db.from('categorias').select('id').in('slug', [...(CATEGORY_BLOG_SLUGS[data.slug] ?? [])]);
     if (categories.error) throw new Error('Não foi possível carregar as categorias dos guias.');
     const now = new Date();
-    const publicPosts = () => db.from('posts').select('*').eq('status', 'publicado').not('publicado_em', 'is', null).lte('publicado_em', now.toISOString()).order('publicado_em', { ascending: false });
+    const publicPosts = () => db.from('posts').select('*').eq('status', 'publicado').not('slug', 'in', RETIRED_POST_FILTER).not('publicado_em', 'is', null).lte('publicado_em', now.toISOString()).order('publicado_em', { ascending: false });
     const [posts, general] = await Promise.all([
       categories.data?.length ? publicPosts().in('categoria_id', categories.data.map(c => c.id)).limit(4) : Promise.resolve({ data: [], error: null }),
       publicPosts().in('slug', [...GENERAL_BLOG_GUIDES]).limit(2),

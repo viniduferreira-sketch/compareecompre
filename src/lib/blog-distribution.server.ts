@@ -1,4 +1,5 @@
 import type { Database } from '@/integrations/supabase/types';
+import { RETIRED_POST_FILTER } from './blog-public';
 import { blogPublicClient, enrichArticles } from './blog-public.server';
 import type { DistributablePost } from './blog-distribution';
 
@@ -12,7 +13,7 @@ export async function publishedPosts(): Promise<{ db: ReturnType<typeof blogPubl
   const db = blogPublicClient(url, key);
   const now = new Date().toISOString();
   const [posts, categories] = await Promise.all([
-    db.from('posts').select('*,post_tags(tags(nome))').eq('status', 'publicado').not('publicado_em', 'is', null).lte('publicado_em', now).order('publicado_em', { ascending: false }).limit(1000),
+    db.from('posts').select('*,post_tags(tags(nome))').eq('status', 'publicado').not('slug', 'in', RETIRED_POST_FILTER).not('publicado_em', 'is', null).lte('publicado_em', now).order('publicado_em', { ascending: false }).limit(1000),
     db.from('categorias').select('id,nome,slug'),
   ]);
   if (posts.error || categories.error) throw new Error('Não foi possível carregar os artigos.');
