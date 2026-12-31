@@ -1,3 +1,4 @@
+import { pageAllowsAds } from "@/lib/ad-pages";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { couponsAvailableQuery } from "@/lib/coupons.queries";
 import {
@@ -81,7 +82,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -122,11 +123,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       { children: consentDefaults },
       { src: "https://www.dwin1.com/pub.332305.min.js", async: true },
-      {
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1986579833464428",
-        async: true,
-        crossOrigin: "anonymous",
-      },
+      // AdSense only on pages with our own text (src/lib/ad-pages.ts).
+      ...(pageAllowsAds(matches[matches.length - 1]?.pathname ?? "/")
+        ? [{ src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1986579833464428", async: true, crossOrigin: "anonymous" as const }]
+        : []),
     ],
   }),
   // Tells the header, in the first HTML, whether the Cupons link has anything to show.

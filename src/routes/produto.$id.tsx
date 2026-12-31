@@ -57,7 +57,7 @@ import { publicStorePagesQuery } from '@/lib/public-stores.queries';
 import { productGalleryImages } from '@/lib/product-gallery';
 import { TelegramProductCard } from '@/components/marketplace/TelegramProductCard';
 import { ProductReviews, ProductReviewsLink } from '@/components/marketplace/ProductReviews';
-import { averageComparisonText, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
+import { averageComparisonText, discountVerdict, priceAxisDomain, priceHistoryStats, priceVerdictText } from '@/lib/price-history-stats';
 import { historyContext } from '@/lib/product-insights';
 import { productPriceSummary } from '@/lib/product-summary';
 import { getComparedOffers } from '@/lib/product-comparison.functions';
@@ -267,6 +267,7 @@ function ProductPage() {
   const yDomain = useMemo(() => priceAxisDomain(history.map(point => point.price)), [history]);
   const yAxisWidth = Math.max(...yDomain.map(value => formatAxisBRL(value).length)) * 7 + 12;
   const priceVerdict = priceVerdictText(historyStats?.diffPercent ?? null);
+  const discountSeal = useMemo(() => discountVerdict(data?.priceHistory ?? [], data?.price, data?.originalPrice), [data?.priceHistory, data?.price, data?.originalPrice]);
   const specs = data?.specs ?? [];
   const specRows = specs.map(item => [item.name, item.value] as const);
   const { data: comparedOffers = [] } = useQuery({ ...comparedOffersQuery(data?.comparisonKey), initialData: data?.comparedOffers ?? [], refetchOnWindowFocus: false });
@@ -394,6 +395,12 @@ function ProductPage() {
                       {data.price ? formatBRL(data.price) : "Indisponível"}
                     </p>
                     <PriceVerification verifiedAt={data.last_synced_at} className="mt-2" />
+                    {discountSeal ? (
+                      <p className={cn("mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-md px-2 py-1 text-xs", discountSeal.kind === "real" ? "bg-savings/10 text-savings" : "bg-destructive/10 text-destructive")} title={discountSeal.detail}>
+                        <span className="font-bold">{discountSeal.label}</span>
+                        <span className="font-medium">{discountSeal.detail}</span>
+                      </p>
+                    ) : null}
                     {priceVerdict ? (
                       <p className={cn("mt-1 text-xs font-semibold", (historyStats?.diffPercent ?? 0) < 0 ? "text-savings" : "text-muted-foreground")}>
                         {priceVerdict}

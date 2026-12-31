@@ -51,3 +51,28 @@ export function priceAxisDomain(prices: number[]): [number, number] {
   const pad = max > min ? (max - min) * 0.1 : Math.max(min * 0.05, 1);
   return [Math.max(0, Math.floor(min - pad)), Math.ceil(max + pad)];
 }
+
+/** Days of our own price history needed before the site judges a discount. */
+export const DISCOUNT_VERDICT_MIN_DAYS = 7;
+
+export type DiscountVerdict = { kind: "real" | "inflated"; label: string; detail: string };
+
+/**
+ * "Desconto real" seal, from our own registered prices (never the store's word):
+ * - real: today's price is at least 5% below the average we registered (7+ days of history);
+ * - inflated: the store shows a "de" price at least 10% above the highest price we ever registered,
+ *   and today's price is not below our average, so the announced discount never existed in our records.
+ * Anything else gets no seal.
+ */
+export function discountVerdict(points: PricePoint[], currentPrice: number | null | undefined, originalPrice?: number | null): DiscountVerdict | null {
+  const stats = priceHistoryStats(points, currentPrice);
+  if (!stats || stats.days < DISCOUNT_VERDICT_MIN_DAYS || !(typeof currentPrice === "number" && currentPrice > 0)) return null;
+  const belowAverage = Math.round((1 - currentPrice / stats.average) * 100);
+  if (belowAverage >= 5) {
+    return { kind: "real", label: "Desconto real", detail: `${belowAverage}% abaixo da média dos últimos ${stats.days} dias que registramos.` };
+  }
+  if (typeof originalPrice === "number" && originalPrice > currentPrice && originalPrice >= stats.max * 1.1 && currentPrice >= stats.average * 0.97) {
+    return { kind: "inflated", label: "Desconto inflado", detail: `O preço "de" anunciado pela loja nunca apareceu nos ${stats.days} dias que registramos; o maior foi ${stats.max.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
+  }
+  return null;
+}
